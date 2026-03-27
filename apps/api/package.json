@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "api:generate": "orval --config orval.config.ts"
+  },
+  "dependencies": {
+    "@repo/db": "workspace:*",
+    "@hono/node-server": "^1.19.14",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.2.3",
+    "hono": "^4.12.15",
+    "jose": "^6.1.2",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "orval": "^8.8.1",
+    "tsx": "^4.7.1",
+    "typescript": "^5.8.3"
+  }
+}
