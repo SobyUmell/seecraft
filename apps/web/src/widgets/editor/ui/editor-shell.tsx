@@ -1,0 +1,347 @@
+"use client"
+
+import { Editor } from "@craftjs/core"
+import { useMemo, useState } from "react"
+import { useQueryClient } from "@tanstack/react-query"
+import {
+  getGetProjectByIdQueryKey,
+  getGetProjectsQueryKey,
+  useCreateProject,
+  useGetProjectById,
+  useGetProjects,
+  usePublishProject,
+  useUpdateProject,
+} from "@/src/shared/api/generated/seecraft"
+import { defaultEditorContent } from "@/src/entities/project/model/default-content"
+import { Button } from "@workspace/ui/components/button"
+import { ThemeToggleButton } from "@/src/features/theme/ui/theme-toggle-button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
+import { EditorCanvas } from "./editor-canvas"
+import { ProjectPreview } from "./project-preview"
+import { ProjectsSidebar } from "./projects-sidebar"
+import { Toolbox } from "./toolbox"
+import type { EditorViewport } from "./editor-responsive"
+import { EditorViewportProvider } from "./editor-viewport-context"
+
+type EditorShellProps = {
+  displayName: string
+  onSignOut: () => void
+}
+
+type EditorWorkspaceProps = {
+  initialContent: Record<string, unknown> | null
+  canSave: boolean
+  statusMessage?: string
+  onSave: (content: Record<string, unknown>) => void
+  onPreview: (content: Record<string, unknown>) => void
+  isSaving: boolean
+  viewport: EditorViewport
+  onViewportChange: (viewport: EditorViewport) => void
+}
+
+function EditorWorkspace({
+  initialContent,
+  canSave,
+  statusMessage,
+  onSave,
+  onPreview,
+  isSaving,
+  viewport,
+  onViewportChange,
+}: EditorWorkspaceProps) {
+  return (
+    <Editor
+      resolver={{
+        Canvas,
+        TextBlock,
+        ButtonBlock,
+        InputBlock,
+      }}
+    >
+      <EditorViewportProvider viewport={viewport}>
+        <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+          <EditorCanvas
+            initialContent={initialContent}
+            canSave={canSave}
+            statusMessage={statusMessage}
+            onSave={onSave}
+            onPreview={onPreview}
+            isSaving={isSaving}
+            viewport={viewport}
+          />
+
+          <div className="h-[calc(100svh-130px)] min-h-[420px]">
+            <Toolbox viewport={viewport} onViewportChange={onViewportChange} />
+          </div>
+        </div>
+      </EditorViewportProvider>
+    </Editor>
+  )
+}
+
+export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
+  const queryClient = useQueryClient()
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
+    null
+  )
+  const [previewContent, setPreviewContent] = useState<Record<
+    string,
+    unknown
+  > | null>(null)
+  const [actionMessage, setActionMessage] = useState<string | null>(null)
+  const [viewport, setViewport] = useState<EditorViewport>("desktop")
+
+  const projectsQuery = useGetProjects()
+  const createProjectMutation = useCreateProject()
+  const updateProjectMutation = useUpdateProject()
+  const publishProjectMutation = usePublishProject()
+
+  const projects = useMemo(
+    () => projectsQuery.data?.data.projects ?? [],
+    [projectsQuery.data?.data.projects]
+  )
+
+  const activeProjectId = selectedProjectId ?? projects[0]?.id ?? null
+
+  const projectDetailsQuery = useGetProjectById(activeProjectId ?? "", {
+    query: {
+      queryKey: getGetProjectByIdQueryKey(activeProjectId ?? ""),
+      enabled: Boolean(activeProjectId),
+    },
+  })
+
+  async function createProject() {
+    const response = await createProjectMutation.mutateAsync({
+      data: {
+        title: `Untitled ${projects.length + 1}`,
+        content: defaultEditorContent,
+      },
+    })
+
+    await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
+    setSelectedProjectId(response.data.id)
+  }
+
+  async function saveProject(content: Record<string, unknown>) {
+    if (!activeProjectId) {
+      return
+    }
+
+    const currentProject = projectDetailsQuery.data?.data
+    await updateProjectMutation.mutateAsync({
+      projectId: activeProjectId,
+      data: {
+        title: currentProject?.title ?? "Untitled",
+        description: currentProject?.description ?? undefined,
+        content,
+      },
+    })
+
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+      projectDetailsQuery.refetch(),
+    ])
+  }
+
+  async function togglePublish() {
+    if (!activeProjectId) {
+      return
+    }
+
+    const current = projectDetailsQuery.data?.data
+    if (!current) {
+      return
+    }
+
+    try {
+      await publishProjectMutation.mutateAsync({
+        projectId: activeProjectId,
+        data: {
+          isPublished: !current.isPublished,
+        },
+      })
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+        projectDetailsQuery.refetch(),
+      ])
+
+      setActionMessage(
+        !current.isPublished ? "Project published" : "Project unpublished"
+      )
+    } catch (error) {
+      setActionMessage(
+        error instanceof Error ? error.message : "Publish action failed"
+      )
+    }
+  }
+
+  async function copyPublicLink() {
+    if (!activeProjectId || typeof window === "undefined") {
+      return
+    }
+
+    try {
+      const publicUrl = `${window.location.origin}/preview/${activeProjectId}`
+      await window.navigator.clipboard.writeText(publicUrl)
+      setActionMessage("Preview link copied")
+    } catch {
+      setActionMessage("Could not copy link")
+    }
+  }
+
+  return (
+    <div className="min-h-svh bg-[radial-gradient(circle_at_top,_#e8efff,_#f5f7fc_38%,_#e2e8f7_100%)] p-4 sm:p-6 dark:bg-[radial-gradient(circle_at_top,_#1f2840,_#161c2f_42%,_#0f1321_100%)]">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/80 px-4 py-3 backdrop-blur">
+        <div>
+          <h1 className="text-lg font-semibold">Visual Editor</h1>
+          <p className="text-xs text-muted-foreground">
+            Welcome, {displayName}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {projectDetailsQuery.data?.data ? (
+            <>
+              <Button
+                variant={
+                  projectDetailsQuery.data.data.isPublished
+                    ? "default"
+                    : "outline"
+                }
+                size="sm"
+                onClick={() => {
+                  void togglePublish()
+                }}
+                disabled={publishProjectMutation.isPending}
+              >
+                {projectDetailsQuery.data.data.isPublished
+                  ? "Published"
+                  : "Publish"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void copyPublicLink()
+                }}
+                disabled={!projectDetailsQuery.data.data.isPublished}
+              >
+                Copy preview link
+              </Button>
+            </>
+          ) : null}
+          <ThemeToggleButton />
+          <Button variant="outline" onClick={onSignOut}>
+            Sign out
+          </Button>
+        </div>
+      </header>
+
+      {actionMessage ? (
+        <p className="mb-3 text-sm text-muted-foreground">{actionMessage}</p>
+      ) : null}
+
+      {projectsQuery.isLoading ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Loading projects...</CardTitle>
+            <CardDescription>Preparing your workspace</CardDescription>
+          </CardHeader>
+        </Card>
+      ) : null}
+
+      {projectsQuery.isError ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Could not load projects</CardTitle>
+            <CardDescription>
+              Check your API connection and database, then retry.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              onClick={() => {
+                void projectsQuery.refetch()
+              }}
+            >
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!projectsQuery.isLoading &&
+      !projectsQuery.isError &&
+      projects.length === 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>No projects yet</CardTitle>
+            <CardDescription>
+              Create your first project to start editing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              onClick={createProject}
+              disabled={createProjectMutation.isPending}
+            >
+              {createProjectMutation.isPending
+                ? "Creating..."
+                : "Create first project"}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!projectsQuery.isLoading &&
+      !projectsQuery.isError &&
+      projects.length > 0 ? (
+        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+          <div className="h-[calc(100svh-130px)] min-h-[420px]">
+            <ProjectsSidebar
+              projects={projects}
+              selectedProjectId={activeProjectId}
+              onSelectProject={setSelectedProjectId}
+              onCreateProject={createProject}
+            />
+          </div>
+
+          <EditorWorkspace
+            initialContent={
+              (projectDetailsQuery.data?.data.content as Record<
+                string,
+                unknown
+              > | null) ?? null
+            }
+            canSave={Boolean(activeProjectId) && !projectDetailsQuery.isLoading}
+            statusMessage={
+              projectDetailsQuery.isLoading
+                ? "Loading project content..."
+                : "Drag components from the toolbox and save your changes."
+            }
+            onSave={saveProject}
+            onPreview={(content) => setPreviewContent(content)}
+            isSaving={updateProjectMutation.isPending}
+            viewport={viewport}
+            onViewportChange={setViewport}
+          />
+        </div>
+      ) : null}
+
+      {previewContent ? (
+        <ProjectPreview
+          content={previewContent}
+          initialViewport={viewport}
+          onClose={() => setPreviewContent(null)}
+        />
+      ) : null}
+    </div>
+  )
+}
