@@ -6,7 +6,11 @@ import { useIsClient } from "@/src/shared/lib/use-is-client"
 import { clearAccessToken } from "@/src/shared/lib/token-storage"
 import { EditorShell } from "@/src/widgets/editor/ui/editor-shell"
 
-export function EditorPage() {
+type EditorPageProps = {
+  projectId?: string | null
+}
+
+export function EditorPage({ projectId = null }: EditorPageProps) {
   const isClient = useIsClient()
   const session = useSession()
 
@@ -39,6 +43,7 @@ export function EditorPage() {
 
   return (
     <EditorShell
+      projectId={projectId}
       displayName={session.user.displayName}
       onSignOut={() => {
         clearAccessToken()
