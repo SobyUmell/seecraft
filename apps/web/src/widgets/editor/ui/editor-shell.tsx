@@ -1,7 +1,8 @@
 "use client"
 
 import { Editor } from "@craftjs/core"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import {
   getGetProjectByIdQueryKey,
@@ -31,11 +32,13 @@ import type { EditorViewport } from "./editor-responsive"
 import { EditorViewportProvider } from "./editor-viewport-context"
 
 type EditorShellProps = {
+  projectId?: string | null
   displayName: string
   onSignOut: () => void
 }
 
 type EditorWorkspaceProps = {
+  projectId: string | null
   initialContent: Record<string, unknown> | null
   canSave: boolean
   statusMessage?: string
@@ -47,6 +50,7 @@ type EditorWorkspaceProps = {
 }
 
 function EditorWorkspace({
+  projectId,
   initialContent,
   canSave,
   statusMessage,
@@ -66,8 +70,9 @@ function EditorWorkspace({
       }}
     >
       <EditorViewportProvider viewport={viewport}>
-        <div className="grid gap-4 xl:grid-cols-[1fr_320px]">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
           <EditorCanvas
+            projectId={projectId}
             initialContent={initialContent}
             canSave={canSave}
             statusMessage={statusMessage}
@@ -86,11 +91,13 @@ function EditorWorkspace({
   )
 }
 
-export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
+export function EditorShell({
+  projectId = null,
+  displayName,
+  onSignOut,
+}: EditorShellProps) {
+  const router = useRouter()
   const queryClient = useQueryClient()
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(
-    null
-  )
   const [previewContent, setPreviewContent] = useState<Record<
     string,
     unknown
@@ -107,8 +114,9 @@ export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
     () => projectsQuery.data?.data.projects ?? [],
     [projectsQuery.data?.data.projects]
   )
+  const firstProjectId = projects[0]?.id ?? null
 
-  const activeProjectId = selectedProjectId ?? projects[0]?.id ?? null
+  const activeProjectId = projectId ?? firstProjectId
 
   const projectDetailsQuery = useGetProjectById(activeProjectId ?? "", {
     query: {
@@ -116,6 +124,25 @@ export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
       enabled: Boolean(activeProjectId),
     },
   })
+
+  useEffect(() => {
+    if (
+      projectId ||
+      projectsQuery.isLoading ||
+      projectsQuery.isError ||
+      !firstProjectId
+    ) {
+      return
+    }
+
+    router.replace(`/projects/${firstProjectId}`)
+  }, [
+    firstProjectId,
+    projectId,
+    projectsQuery.isError,
+    projectsQuery.isLoading,
+    router,
+  ])
 
   async function createProject() {
     const response = await createProjectMutation.mutateAsync({
@@ -126,7 +153,7 @@ export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
     })
 
     await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
-    setSelectedProjectId(response.data.id)
+    router.push(`/projects/${response.data.id}`)
   }
 
   async function saveProject(content: Record<string, unknown>) {
@@ -196,6 +223,13 @@ export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
       setActionMessage("Could not copy link")
     }
   }
+
+  function navigateToProject(nextProjectId: string) {
+    router.push(`/projects/${nextProjectId}`)
+  }
+
+  const isActiveProjectUnavailable =
+    Boolean(projectId) && projectDetailsQuery.isError
 
   return (
     <div className="min-h-svh bg-[radial-gradient(circle_at_top,_#e8efff,_#f5f7fc_38%,_#e2e8f7_100%)] p-4 sm:p-6 dark:bg-[radial-gradient(circle_at_top,_#1f2840,_#161c2f_42%,_#0f1321_100%)]">
@@ -308,30 +342,48 @@ export function EditorShell({ displayName, onSignOut }: EditorShellProps) {
             <ProjectsSidebar
               projects={projects}
               selectedProjectId={activeProjectId}
-              onSelectProject={setSelectedProjectId}
+              onSelectProject={navigateToProject}
               onCreateProject={createProject}
             />
           </div>
 
-          <EditorWorkspace
-            initialContent={
-              (projectDetailsQuery.data?.data.content as Record<
-                string,
-                unknown
-              > | null) ?? null
-            }
-            canSave={Boolean(activeProjectId) && !projectDetailsQuery.isLoading}
-            statusMessage={
-              projectDetailsQuery.isLoading
-                ? "Loading project content..."
-                : "Drag components from the toolbox and save your changes."
-            }
-            onSave={saveProject}
-            onPreview={(content) => setPreviewContent(content)}
-            isSaving={updateProjectMutation.isPending}
-            viewport={viewport}
-            onViewportChange={setViewport}
-          />
+          {isActiveProjectUnavailable ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Project unavailable</CardTitle>
+                <CardDescription>
+                  This project could not be loaded. Pick another project from
+                  the sidebar.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <EditorWorkspace
+              key={activeProjectId ?? "no-project"}
+              projectId={activeProjectId}
+              initialContent={
+                (projectDetailsQuery.data?.data.content as Record<
+                  string,
+                  unknown
+                > | null) ?? null
+              }
+              canSave={
+                Boolean(activeProjectId) &&
+                !projectDetailsQuery.isLoading &&
+                !projectDetailsQuery.isError
+              }
+              statusMessage={
+                projectDetailsQuery.isLoading
+                  ? "Loading project content..."
+                  : "Drag components from the toolbox and save your changes."
+              }
+              onSave={saveProject}
+              onPreview={(content) => setPreviewContent(content)}
+              isSaving={updateProjectMutation.isPending}
+              viewport={viewport}
+              onViewportChange={setViewport}
+            />
+          )}
         </div>
       ) : null}
 

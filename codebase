@@ -1,0 +1,980 @@
+# codebase
+
+Curated snapshot of the main application blocks for AI analysis.
+
+Included:
+- API bootstrap and core auth/project routes
+- Prisma schema
+- editor entry flow, main editor shell, preview renderer, and default content model
+
+Excluded on purpose:
+- generated clients and build output
+- low-level editor support files and generic UI package
+- environment files and dependencies
+
+## apps/api/src/index.ts
+```ts
+import "dotenv/config"
+import { serve } from "@hono/node-server"
+import { Hono } from "hono"
+import { cors } from "hono/cors"
+import { authRouter } from "./routes/auth.js"
+import { publicProjectsRouter } from "./routes/public-projects.js"
+import { projectsRouter } from "./routes/projects.js"
+
+const app = new Hono()
+
+app.use(
+  "*",
+  cors({
+    origin: ["http://localhost:3000"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+)
+
+app.get("/health", (c) => c.json({ status: "ok" }))
+app.route("/api/auth", authRouter)
+app.route("/api/public/projects", publicProjectsRouter)
+app.route("/api/projects", projectsRouter)
+
+const port = Number(process.env.API_PORT ?? 3001)
+
+serve(
+  {
+    fetch: app.fetch,
+    port,
+  },
+  (info) => {
+    console.log(`Server is running on http://localhost:${info.port}`)
+  }
+)
+```
+
+## apps/api/src/routes/auth.ts
+```ts
+import { prisma } from "@repo/db"
+import bcrypt from "bcryptjs"
+import { Hono } from "hono"
+import { HTTPException } from "hono/http-exception"
+import { z } from "zod"
+import { createAccessToken } from "../lib/auth.js"
+import { authMiddleware } from "../middleware/auth.js"
+import type { AppBindings } from "../types.js"
+
+const registerSchema = z.object({
+  email: z.email(),
+  password: z.string().min(8),
+  displayName: z.string().min(2).max(60),
+})
+
+const loginSchema = z.object({
+  email: z.email(),
+  password: z.string().min(8),
+})
+
+export const authRouter = new Hono<AppBindings>()
+
+authRouter.post("/register", async (c) => {
+  const body = await c.req.json()
+  const payload = registerSchema.parse(body)
+  const existingUser = await prisma.user.findUnique({
+    where: { email: payload.email },
+  })
+
+  if (existingUser) {
+    throw new HTTPException(409, { message: "User already exists" })
+  }
+
+  const passwordHash = await bcrypt.hash(payload.password, 10)
+
+  const user = await prisma.user.create({
+    data: {
+      email: payload.email,
+      displayName: payload.displayName,
+      passwordHash,
+    },
+  })
+
+  const token = await createAccessToken({
+    sub: user.id,
+    email: user.email,
+  })
+
+  return c.json(
+    {
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.displayName,
+      },
+    },
+    201
+  )
+})
+
+authRouter.post("/login", async (c) => {
+  const body = await c.req.json()
+  const payload = loginSchema.parse(body)
+  const user = await prisma.user.findUnique({
+    where: { email: payload.email },
+  })
+
+  if (!user) {
+    throw new HTTPException(401, { message: "Invalid credentials" })
+  }
+
+  const isValidPassword = await bcrypt.compare(
+    payload.password,
+    user.passwordHash
+  )
+  if (!isValidPassword) {
+    throw new HTTPException(401, { message: "Invalid credentials" })
+  }
+
+  const token = await createAccessToken({
+    sub: user.id,
+    email: user.email,
+  })
+
+  return c.json({
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+    },
+  })
+})
+
+authRouter.get("/me", authMiddleware, async (c) => {
+  const auth = c.get("auth")
+  const user = await prisma.user.findUnique({
+    where: { id: auth.userId },
+    select: { id: true, email: true, displayName: true },
+  })
+
+  if (!user) {
+    throw new HTTPException(404, { message: "User not found" })
+  }
+
+  return c.json(user)
+})
+```
+
+## apps/api/src/routes/projects.ts
+```ts
+import { prisma } from "@repo/db"
+import { Hono } from "hono"
+import { HTTPException } from "hono/http-exception"
+import { z } from "zod"
+import { authMiddleware } from "../middleware/auth.js"
+import type { AppBindings } from "../types.js"
+
+const projectSchema = z.object({
+  title: z.string().min(2).max(120),
+  description: z.string().max(500).optional(),
+  content: z.any(),
+})
+
+const publishSchema = z.object({
+  isPublished: z.boolean(),
+})
+
+export const projectsRouter = new Hono<AppBindings>()
+
+projectsRouter.use("*", authMiddleware)
+
+projectsRouter.get("/", async (c) => {
+  const auth = c.get("auth")
+  const projects = await prisma.project.findMany({
+    where: { ownerId: auth.userId },
+    orderBy: { updatedAt: "desc" },
+  })
+
+  return c.json({ projects })
+})
+
+projectsRouter.post("/", async (c) => {
+  const auth = c.get("auth")
+  const body = await c.req.json()
+  const payload = projectSchema.parse(body)
+
+  const project = await prisma.project.create({
+    data: {
+      ownerId: auth.userId,
+      title: payload.title,
+      description: payload.description,
+      content: payload.content,
+    },
+  })
+
+  return c.json(project, 201)
+})
+
+projectsRouter.get("/:projectId", async (c) => {
+  const auth = c.get("auth")
+  const projectId = c.req.param("projectId")
+
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ownerId: auth.userId,
+    },
+  })
+
+  if (!project) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  return c.json(project)
+})
+
+projectsRouter.put("/:projectId", async (c) => {
+  const auth = c.get("auth")
+  const projectId = c.req.param("projectId")
+  const body = await c.req.json()
+  const payload = projectSchema.parse(body)
+
+  const existing = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ownerId: auth.userId,
+    },
+  })
+
+  if (!existing) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  const project = await prisma.project.update({
+    where: { id: projectId },
+    data: {
+      title: payload.title,
+      description: payload.description,
+      content: payload.content,
+    },
+  })
+
+  return c.json(project)
+})
+
+projectsRouter.patch("/:projectId/publish", async (c) => {
+  const auth = c.get("auth")
+  const projectId = c.req.param("projectId")
+  const body = await c.req.json()
+  const payload = publishSchema.parse(body)
+
+  const existing = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ownerId: auth.userId,
+    },
+  })
+
+  if (!existing) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  const project = await prisma.project.update({
+    where: { id: projectId },
+    data: {
+      isPublished: payload.isPublished,
+    },
+  })
+
+  return c.json(project)
+})
+```
+
+## packages/database/prisma/schema.prisma
+```prisma
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  displayName  String
+  projects     Project[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Project {
+  id          String   @id @default(cuid())
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  isPublished Boolean  @default(false)
+  content     Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+}
+```
+
+## apps/web/src/entities/project/model/default-content.ts
+```ts
+export const defaultEditorContent = {
+  ROOT: {
+    type: { resolvedName: "div" },
+    isCanvas: true,
+    props: {
+      className:
+        "min-h-[480px] rounded-xl border border-dashed border-border bg-card p-8 shadow-inner",
+    },
+    displayName: "div",
+    custom: {},
+    hidden: false,
+    nodes: ["node-text-1", "node-button-1"],
+    linkedNodes: {},
+  },
+  "node-text-1": {
+    type: { resolvedName: "TextBlock" },
+    isCanvas: false,
+    props: {
+      text: "Start editing your landing page",
+      fontSize: 32,
+      color: "var(--foreground)",
+    },
+    displayName: "Text",
+    custom: {},
+    hidden: false,
+    parent: "ROOT",
+    nodes: [],
+    linkedNodes: {},
+  },
+  "node-button-1": {
+    type: { resolvedName: "ButtonBlock" },
+    isCanvas: false,
+    props: {
+      text: "Call to action",
+      variant: "default",
+    },
+    displayName: "Button",
+    custom: {},
+    hidden: false,
+    parent: "ROOT",
+    nodes: [],
+    linkedNodes: {},
+  },
+}
+```
+
+## apps/web/src/fsd-pages/editor-page/ui/editor-page.tsx
+```tsx
+"use client"
+
+import { useSession } from "@/src/entities/session/model/use-session"
+import { AuthPanel } from "@/src/features/auth/ui/auth-panel"
+import { useIsClient } from "@/src/shared/lib/use-is-client"
+import { clearAccessToken } from "@/src/shared/lib/token-storage"
+import { EditorShell } from "@/src/widgets/editor/ui/editor-shell"
+
+type EditorPageProps = {
+  projectId?: string | null
+}
+
+export function EditorPage({ projectId = null }: EditorPageProps) {
+  const isClient = useIsClient()
+  const session = useSession()
+
+  if (!isClient) {
+    return (
+      <div className="grid min-h-svh place-items-center text-sm">
+        Loading session...
+      </div>
+    )
+  }
+
+  if (session.token && session.isLoading) {
+    return (
+      <div className="grid min-h-svh place-items-center text-sm">
+        Loading session...
+      </div>
+    )
+  }
+
+  if (!session.isAuthenticated || !session.user) {
+    return (
+      <AuthPanel
+        onAuthenticated={() => {
+          session.refresh()
+          void session.refetch()
+        }}
+      />
+    )
+  }
+
+  return (
+    <EditorShell
+      projectId={projectId}
+      displayName={session.user.displayName}
+      onSignOut={() => {
+        clearAccessToken()
+        session.refresh()
+      }}
+    />
+  )
+}
+```
+
+## apps/web/src/widgets/editor/ui/editor-shell.tsx
+```tsx
+"use client"
+
+import { Editor } from "@craftjs/core"
+import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useQueryClient } from "@tanstack/react-query"
+import {
+  getGetProjectByIdQueryKey,
+  getGetProjectsQueryKey,
+  useCreateProject,
+  useGetProjectById,
+  useGetProjects,
+  usePublishProject,
+  useUpdateProject,
+} from "@/src/shared/api/generated/seecraft"
+import { defaultEditorContent } from "@/src/entities/project/model/default-content"
+import { Button } from "@workspace/ui/components/button"
+import { ThemeToggleButton } from "@/src/features/theme/ui/theme-toggle-button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
+import { EditorCanvas } from "./editor-canvas"
+import { ProjectPreview } from "./project-preview"
+import { ProjectsSidebar } from "./projects-sidebar"
+import { Toolbox } from "./toolbox"
+import type { EditorViewport } from "./editor-responsive"
+import { EditorViewportProvider } from "./editor-viewport-context"
+
+type EditorShellProps = {
+  projectId?: string | null
+  displayName: string
+  onSignOut: () => void
+}
+
+type EditorWorkspaceProps = {
+  projectId: string | null
+  initialContent: Record<string, unknown> | null
+  canSave: boolean
+  statusMessage?: string
+  onSave: (content: Record<string, unknown>) => void
+  onPreview: (content: Record<string, unknown>) => void
+  isSaving: boolean
+  viewport: EditorViewport
+  onViewportChange: (viewport: EditorViewport) => void
+}
+
+function EditorWorkspace({
+  projectId,
+  initialContent,
+  canSave,
+  statusMessage,
+  onSave,
+  onPreview,
+  isSaving,
+  viewport,
+  onViewportChange,
+}: EditorWorkspaceProps) {
+  return (
+    <Editor
+      resolver={{
+        Canvas,
+        TextBlock,
+        ButtonBlock,
+        InputBlock,
+      }}
+    >
+      <EditorViewportProvider viewport={viewport}>
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <EditorCanvas
+            projectId={projectId}
+            initialContent={initialContent}
+            canSave={canSave}
+            statusMessage={statusMessage}
+            onSave={onSave}
+            onPreview={onPreview}
+            isSaving={isSaving}
+            viewport={viewport}
+          />
+
+          <div className="h-[calc(100svh-130px)] min-h-[420px]">
+            <Toolbox viewport={viewport} onViewportChange={onViewportChange} />
+          </div>
+        </div>
+      </EditorViewportProvider>
+    </Editor>
+  )
+}
+
+export function EditorShell({
+  projectId = null,
+  displayName,
+  onSignOut,
+}: EditorShellProps) {
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const [previewContent, setPreviewContent] = useState<Record<
+    string,
+    unknown
+  > | null>(null)
+  const [actionMessage, setActionMessage] = useState<string | null>(null)
+  const [viewport, setViewport] = useState<EditorViewport>("desktop")
+
+  const projectsQuery = useGetProjects()
+  const createProjectMutation = useCreateProject()
+  const updateProjectMutation = useUpdateProject()
+  const publishProjectMutation = usePublishProject()
+
+  const projects = useMemo(
+    () => projectsQuery.data?.data.projects ?? [],
+    [projectsQuery.data?.data.projects]
+  )
+  const firstProjectId = projects[0]?.id ?? null
+
+  const activeProjectId = projectId ?? firstProjectId
+
+  const projectDetailsQuery = useGetProjectById(activeProjectId ?? "", {
+    query: {
+      queryKey: getGetProjectByIdQueryKey(activeProjectId ?? ""),
+      enabled: Boolean(activeProjectId),
+    },
+  })
+
+  useEffect(() => {
+    if (
+      projectId ||
+      projectsQuery.isLoading ||
+      projectsQuery.isError ||
+      !firstProjectId
+    ) {
+      return
+    }
+
+    router.replace(`/projects/${firstProjectId}`)
+  }, [
+    firstProjectId,
+    projectId,
+    projectsQuery.isError,
+    projectsQuery.isLoading,
+    router,
+  ])
+
+  async function createProject() {
+    const response = await createProjectMutation.mutateAsync({
+      data: {
+        title: `Untitled ${projects.length + 1}`,
+        content: defaultEditorContent,
+      },
+    })
+
+    await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
+    router.push(`/projects/${response.data.id}`)
+  }
+
+  async function saveProject(content: Record<string, unknown>) {
+    if (!activeProjectId) {
+      return
+    }
+
+    const currentProject = projectDetailsQuery.data?.data
+    await updateProjectMutation.mutateAsync({
+      projectId: activeProjectId,
+      data: {
+        title: currentProject?.title ?? "Untitled",
+        description: currentProject?.description ?? undefined,
+        content,
+      },
+    })
+
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+      projectDetailsQuery.refetch(),
+    ])
+  }
+
+  async function togglePublish() {
+    if (!activeProjectId) {
+      return
+    }
+
+    const current = projectDetailsQuery.data?.data
+    if (!current) {
+      return
+    }
+
+    try {
+      await publishProjectMutation.mutateAsync({
+        projectId: activeProjectId,
+        data: {
+          isPublished: !current.isPublished,
+        },
+      })
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+        projectDetailsQuery.refetch(),
+      ])
+
+      setActionMessage(
+        !current.isPublished ? "Project published" : "Project unpublished"
+      )
+    } catch (error) {
+      setActionMessage(
+        error instanceof Error ? error.message : "Publish action failed"
+      )
+    }
+  }
+
+  async function copyPublicLink() {
+    if (!activeProjectId || typeof window === "undefined") {
+      return
+    }
+
+    try {
+      const publicUrl = `${window.location.origin}/preview/${activeProjectId}`
+      await window.navigator.clipboard.writeText(publicUrl)
+      setActionMessage("Preview link copied")
+    } catch {
+      setActionMessage("Could not copy link")
+    }
+  }
+
+  function navigateToProject(nextProjectId: string) {
+    router.push(`/projects/${nextProjectId}`)
+  }
+
+  const isActiveProjectUnavailable =
+    Boolean(projectId) && projectDetailsQuery.isError
+
+  return (
+    <div className="min-h-svh bg-[radial-gradient(circle_at_top,_#e8efff,_#f5f7fc_38%,_#e2e8f7_100%)] p-4 sm:p-6 dark:bg-[radial-gradient(circle_at_top,_#1f2840,_#161c2f_42%,_#0f1321_100%)]">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/80 px-4 py-3 backdrop-blur">
+        <div>
+          <h1 className="text-lg font-semibold">Visual Editor</h1>
+          <p className="text-xs text-muted-foreground">
+            Welcome, {displayName}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {projectDetailsQuery.data?.data ? (
+            <>
+              <Button
+                variant={
+                  projectDetailsQuery.data.data.isPublished
+                    ? "default"
+                    : "outline"
+                }
+                size="sm"
+                onClick={() => {
+                  void togglePublish()
+                }}
+                disabled={publishProjectMutation.isPending}
+              >
+                {projectDetailsQuery.data.data.isPublished
+                  ? "Published"
+                  : "Publish"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  void copyPublicLink()
+                }}
+                disabled={!projectDetailsQuery.data.data.isPublished}
+              >
+                Copy preview link
+              </Button>
+            </>
+          ) : null}
+          <ThemeToggleButton />
+          <Button variant="outline" onClick={onSignOut}>
+            Sign out
+          </Button>
+        </div>
+      </header>
+
+      {actionMessage ? (
+        <p className="mb-3 text-sm text-muted-foreground">{actionMessage}</p>
+      ) : null}
+
+      {projectsQuery.isLoading ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Loading projects...</CardTitle>
+            <CardDescription>Preparing your workspace</CardDescription>
+          </CardHeader>
+        </Card>
+      ) : null}
+
+      {projectsQuery.isError ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>Could not load projects</CardTitle>
+            <CardDescription>
+              Check your API connection and database, then retry.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              onClick={() => {
+                void projectsQuery.refetch()
+              }}
+            >
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!projectsQuery.isLoading &&
+      !projectsQuery.isError &&
+      projects.length === 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle>No projects yet</CardTitle>
+            <CardDescription>
+              Create your first project to start editing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button
+              onClick={createProject}
+              disabled={createProjectMutation.isPending}
+            >
+              {createProjectMutation.isPending
+                ? "Creating..."
+                : "Create first project"}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {!projectsQuery.isLoading &&
+      !projectsQuery.isError &&
+      projects.length > 0 ? (
+        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
+          <div className="h-[calc(100svh-130px)] min-h-[420px]">
+            <ProjectsSidebar
+              projects={projects}
+              selectedProjectId={activeProjectId}
+              onSelectProject={navigateToProject}
+              onCreateProject={createProject}
+            />
+          </div>
+
+          {isActiveProjectUnavailable ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Project unavailable</CardTitle>
+                <CardDescription>
+                  This project could not be loaded. Pick another project from
+                  the sidebar.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <EditorWorkspace
+              key={activeProjectId ?? "no-project"}
+              projectId={activeProjectId}
+              initialContent={
+                (projectDetailsQuery.data?.data.content as Record<
+                  string,
+                  unknown
+                > | null) ?? null
+              }
+              canSave={
+                Boolean(activeProjectId) &&
+                !projectDetailsQuery.isLoading &&
+                !projectDetailsQuery.isError
+              }
+              statusMessage={
+                projectDetailsQuery.isLoading
+                  ? "Loading project content..."
+                  : "Drag components from the toolbox and save your changes."
+              }
+              onSave={saveProject}
+              onPreview={(content) => setPreviewContent(content)}
+              isSaving={updateProjectMutation.isPending}
+              viewport={viewport}
+              onViewportChange={setViewport}
+            />
+          )}
+        </div>
+      ) : null}
+
+      {previewContent ? (
+        <ProjectPreview
+          content={previewContent}
+          initialViewport={viewport}
+          onClose={() => setPreviewContent(null)}
+        />
+      ) : null}
+    </div>
+  )
+}
+```
+
+## apps/web/src/widgets/editor/ui/project-renderer.tsx
+```tsx
+"use client"
+
+import { useEffect, useState } from "react"
+import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
+import {
+  getButtonBlockStyle,
+  getCanvasStyle,
+  getInputBlockStyle,
+  getTextBlockStyle,
+  resolveResponsiveProps,
+  resolveViewportFromWidth,
+  type EditorViewport,
+} from "./editor-responsive"
+
+type SerializedNode = {
+  type?: string | { resolvedName?: string }
+  props?: Record<string, unknown>
+  nodes?: string[]
+}
+
+type SerializedTree = Record<string, SerializedNode>
+
+function getResolvedName(type: SerializedNode["type"]) {
+  if (!type) {
+    return undefined
+  }
+
+  if (typeof type === "string") {
+    return type
+  }
+
+  return type.resolvedName
+}
+
+function renderNode(
+  tree: SerializedTree,
+  nodeId: string,
+  viewport: EditorViewport
+): React.ReactNode {
+  const node = tree[nodeId]
+  if (!node) {
+    return null
+  }
+
+  const nodeType = getResolvedName(node.type)
+  const children = (node.nodes ?? []).map((childId) =>
+    renderNode(tree, childId, viewport)
+  )
+  const props = node.props ?? {}
+  const resolved = resolveResponsiveProps(props, viewport)
+
+  if (nodeType === "TextBlock") {
+    return (
+      <p
+        key={nodeId}
+        className="my-2 leading-tight"
+        style={getTextBlockStyle(props, viewport)}
+      >
+        {String(resolved.text ?? "Text")}
+      </p>
+    )
+  }
+
+  if (nodeType === "ButtonBlock") {
+    return (
+      <div key={nodeId} className="my-4">
+        <Button
+          variant={
+            (resolved.variant as "default" | "outline" | "secondary") ??
+            "default"
+          }
+          className={resolved.fullWidth ? "w-full" : undefined}
+          style={getButtonBlockStyle(props, viewport)}
+        >
+          {String(resolved.text ?? "Button")}
+        </Button>
+      </div>
+    )
+  }
+
+  if (nodeType === "InputBlock") {
+    return (
+      <div key={nodeId} className="my-3">
+        <Input
+          placeholder={String(resolved.placeholder ?? "Input")}
+          disabled
+          style={getInputBlockStyle(props, viewport)}
+        />
+      </div>
+    )
+  }
+
+  if (nodeType === "Canvas" || nodeType === "div") {
+    return (
+      <div
+        key={nodeId}
+        className={String(resolved.className ?? "")}
+        style={getCanvasStyle(props, viewport)}
+      >
+        {children}
+      </div>
+    )
+  }
+
+  return null
+}
+
+type ProjectRendererProps = {
+  content: Record<string, unknown>
+  viewport?: EditorViewport
+}
+
+export function ProjectRenderer({ content, viewport }: ProjectRendererProps) {
+  const tree = content as SerializedTree
+  const [detectedViewport, setDetectedViewport] = useState<EditorViewport>(
+    viewport ?? "desktop"
+  )
+
+  useEffect(() => {
+    if (viewport || typeof window === "undefined") {
+      return
+    }
+
+    function syncViewport() {
+      setDetectedViewport(resolveViewportFromWidth(window.innerWidth))
+    }
+
+    syncViewport()
+    window.addEventListener("resize", syncViewport)
+
+    return () => window.removeEventListener("resize", syncViewport)
+  }, [viewport])
+
+  return <>{renderNode(tree, "ROOT", viewport ?? detectedViewport)}</>
+}
+```

@@ -47,7 +47,10 @@ export function TextBlock(props: TextBlockProps) {
         props as unknown as Record<string, unknown>,
         viewport
       )}
-      className={cn("my-2 leading-tight", selected ? "ring-2 ring-ring" : "")}
+      className={cn(
+        "my-2 rounded-xl px-1 py-1 leading-tight transition-all hover:ring-1 hover:ring-border/80",
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
     >
       {String(resolved.text ?? props.text)}
     </p>
@@ -99,7 +102,10 @@ export function ButtonBlock(props: ButtonBlockProps) {
           connect(drag(ref))
         }
       }}
-      className={cn("my-4 rounded-xl", selected ? "ring-2 ring-ring" : "")}
+      className={cn(
+        "my-4 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
     >
       <Button
         variant={
@@ -161,9 +167,9 @@ export function Canvas(props: CanvasProps) {
         }
       }}
       className={cn(
-        "min-h-[360px] rounded-xl border",
+        "min-h-[360px] rounded-3xl border transition-all hover:border-border",
         String(resolved.className ?? props.className ?? ""),
-        selected ? "ring-2 ring-ring" : ""
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
       style={getCanvasStyle(
         props as unknown as Record<string, unknown>,
@@ -207,7 +213,10 @@ export function InputBlock(props: InputBlockProps) {
           connect(drag(ref))
         }
       }}
-      className={cn("my-3 rounded-xl", selected ? "ring-2 ring-ring" : "")}
+      className={cn(
+        "my-3 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
     >
       <Input
         placeholder={String(resolved.placeholder ?? props.placeholder)}
