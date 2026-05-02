@@ -1,0 +1,153 @@
+- generic [ref=e1]:
+  - generic [ref=e13]:
+    - banner [ref=e14]:
+      - generic [ref=e15]:
+        - heading "Visual Editor" [level=1] [ref=e16]
+        - paragraph [ref=e17]: Welcome, sobar
+      - generic [ref=e18]:
+        - button "Published" [ref=e19]
+        - button "Open" [ref=e20]
+        - button "Copy preview link" [ref=e21]
+        - button "Toggle theme" [ref=e22]:
+          - img
+          - generic [ref=e23]: Dark
+        - button "Sign out" [ref=e24]
+    - generic [ref=e25]:
+      - generic [ref=e27]:
+        - generic [ref=e28]:
+          - generic [ref=e29]: Projects
+          - button "New" [ref=e30]
+        - generic [ref=e31]:
+          - button "Untitled 2 Updated 4/30/2026" [ref=e32]:
+            - paragraph [ref=e33]: Untitled 2
+            - paragraph [ref=e34]: Updated 4/30/2026
+          - button "Untitled 1 Updated 4/27/2026" [ref=e35]:
+            - paragraph [ref=e36]: Untitled 1
+            - paragraph [ref=e37]: Updated 4/27/2026
+      - generic [ref=e38]:
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e41]:
+              - generic [ref=e42]:
+                - generic [ref=e43]: Canvas studio
+                - paragraph [ref=e44]: Zoom, inspect, reorder, and fine-tune the stage before you save.
+              - generic [ref=e45]:
+                - button "Preview" [ref=e46]:
+                  - img
+                  - text: Preview
+                - button "Save" [ref=e47]:
+                  - img
+                  - text: Save
+            - generic [ref=e48]:
+              - button "Undo" [ref=e49]:
+                - img
+                - text: Undo
+              - button "Redo" [ref=e50]:
+                - img
+                - text: Redo
+              - button [ref=e52]:
+                - img
+              - button "100%" [ref=e53]
+              - button [ref=e54]:
+                - img
+          - generic [ref=e55]:
+            - generic [ref=e56]:
+              - generic [ref=e57]:
+                - img [ref=e58]
+                - text: desktop canvas
+              - generic [ref=e60]:
+                - generic [ref=e61]: Width
+                - textbox "Canvas width in pixels" [ref=e62]: "1180"
+                - generic [ref=e63]: px
+              - generic [ref=e64]: 4 editable items
+              - generic [ref=e65]: "Selected: Nothing selected"
+            - generic [ref=e68]: Page
+            - paragraph [ref=e69]: Drag components from the toolbox and save your changes.
+            - paragraph [ref=e70]: Hold Space or drag the empty stage background to pan. Width stays between 320px and 1920px.
+            - generic [ref=e77]:
+              - paragraph [ref=e78]: Start editing your landing page
+              - button "Call to action" [ref=e80]
+              - button "Button" [ref=e82]
+              - textbox "Your email" [ref=e84]
+        - generic [ref=e86]:
+          - generic [ref=e87]:
+            - generic [ref=e88]:
+              - generic [ref=e89]:
+                - generic [ref=e90]:
+                  - generic [ref=e91]: Canvas controls
+                  - paragraph [ref=e92]: Build with insert presets, inspect the layer stack, and tune each element for the current device breakpoint.
+                - generic [ref=e93]:
+                  - img [ref=e94]
+                  - text: desktop
+              - generic [ref=e96]:
+                - button "Desktop" [ref=e97]:
+                  - img [ref=e98]
+                  - text: Desktop
+                - button "Tablet" [ref=e100]:
+                  - img [ref=e101]
+                  - text: Tablet
+                - button "Mobile" [ref=e103]:
+                  - img [ref=e104]
+                  - text: Mobile
+              - generic [ref=e106]:
+                - generic [ref=e107]:
+                  - generic [ref=e108]: Elements
+                  - generic [ref=e109]: "4"
+                - generic [ref=e110]:
+                  - generic [ref=e111]: Sections
+                  - generic [ref=e112]: "0"
+                - generic [ref=e113]:
+                  - generic [ref=e114]: Selected
+                  - generic [ref=e115]: "0"
+            - generic [ref=e116]:
+              - button "Insert" [active] [ref=e117]:
+                - img [ref=e118]
+                - text: Insert
+              - button "Layers" [ref=e121]:
+                - img [ref=e122]
+                - text: Layers
+              - button "Style" [ref=e125]:
+                - img [ref=e126]
+                - text: Style
+          - generic [ref=e295]:
+            - generic [ref=e296]:
+              - generic [ref=e297]: Insert presets
+              - paragraph [ref=e298]: Drag onto the stage or click to add. Each preset starts with sensible defaults and stays editable in the style inspector.
+            - generic [ref=e299]:
+              - button "Text Heading Large display copy for hero sections and headline stacks." [ref=e300]:
+                - generic [ref=e301]:
+                  - img [ref=e303]
+                  - generic [ref=e305]: Text
+                - generic [ref=e306]: Heading
+                - paragraph [ref=e307]: Large display copy for hero sections and headline stacks.
+              - button "Copy Paragraph Supporting body text with responsive typography controls." [ref=e308]:
+                - generic [ref=e309]:
+                  - img [ref=e311]
+                  - generic [ref=e315]: Copy
+                - generic [ref=e316]: Paragraph
+                - paragraph [ref=e317]: Supporting body text with responsive typography controls.
+              - button "CTA Button Call-to-action buttons with size, padding, and color controls." [ref=e318]:
+                - generic [ref=e319]:
+                  - img [ref=e321]
+                  - generic [ref=e324]: CTA
+                - generic [ref=e325]: Button
+                - paragraph [ref=e326]: Call-to-action buttons with size, padding, and color controls.
+              - button "Form Input A form field for signups, contact forms, and email capture." [ref=e327]:
+                - generic [ref=e328]:
+                  - img [ref=e330]
+                  - generic [ref=e335]: Form
+                - generic [ref=e336]: Input
+                - paragraph [ref=e337]: A form field for signups, contact forms, and email capture.
+              - button "Layout Section A nested canvas block for hero panels, cards, and grouped layouts." [ref=e338]:
+                - generic [ref=e339]:
+                  - img [ref=e341]
+                  - generic [ref=e343]: Layout
+                - generic [ref=e344]: Section
+                - paragraph [ref=e345]: A nested canvas block for hero panels, cards, and grouped layouts.
+  - generic [ref=e196]:
+    - img [ref=e198]
+    - button "Open Tanstack query devtools" [ref=e246] [cursor=pointer]:
+      - img [ref=e247]
+  - button "Open Next.js Dev Tools" [ref=e8] [cursor=pointer]:
+    - img [ref=e9]
+  - alert [ref=e12]: Visual Editor
