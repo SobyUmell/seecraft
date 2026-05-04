@@ -1,7 +1,6 @@
 "use client"
 
 import { useGetPublicProjectById } from "@/src/shared/api/generated/seecraft"
-import { ThemeToggleButton } from "@/src/features/theme/ui/theme-toggle-button"
 import {
   Card,
   CardDescription,
@@ -40,23 +39,9 @@ export function PublicPreviewPage({ projectId }: PublicPreviewPageProps) {
     )
   }
 
-  const project = projectQuery.data.data
-
   return (
-    <div className="min-h-svh bg-[radial-gradient(circle_at_top,_#e8efff,_#f5f7fc_38%,_#e2e8f7_100%)] p-4 sm:p-6 dark:bg-[radial-gradient(circle_at_top,_#1f2840,_#161c2f_42%,_#0f1321_100%)]">
-      <header className="mx-auto mb-4 flex w-full max-w-5xl items-center justify-between rounded-2xl border border-border/70 bg-card/80 px-4 py-3 backdrop-blur">
-        <div>
-          <h1 className="text-lg font-semibold">{project.title}</h1>
-          <p className="text-xs text-muted-foreground">
-            Public project preview
-          </p>
-        </div>
-        <ThemeToggleButton />
-      </header>
-
-      <main className="mx-auto w-full max-w-5xl rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <ProjectRenderer content={project.content as Record<string, unknown>} />
-      </main>
-    </div>
+    <ProjectRenderer
+      content={projectQuery.data.data.content as Record<string, unknown>}
+    />
   )
 }

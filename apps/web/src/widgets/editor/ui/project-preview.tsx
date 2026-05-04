@@ -9,25 +9,28 @@ import {
   CardTitle,
 } from "@workspace/ui/components/card"
 import {
+  clampCanvasWidth,
   editorViewportOptions,
-  getViewportCanvasWidth,
-  type EditorViewport,
+  getViewportPresetWidth,
+  resolveViewportFromWidth,
 } from "./editor-responsive"
 import { ProjectRenderer } from "./project-renderer"
 
 type ProjectPreviewProps = {
   content: Record<string, unknown>
   onClose: () => void
-  initialViewport: EditorViewport
+  initialCanvasWidth: number
 }
 
 export function ProjectPreview({
   content,
   onClose,
-  initialViewport,
+  initialCanvasWidth,
 }: ProjectPreviewProps) {
-  const [viewport, setViewport] = useState<EditorViewport>(initialViewport)
-  const viewportWidth = getViewportCanvasWidth(viewport)
+  const [canvasWidth, setCanvasWidth] = useState(
+    clampCanvasWidth(initialCanvasWidth)
+  )
+  const viewport = resolveViewportFromWidth(canvasWidth)
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 p-4 backdrop-blur-sm">
@@ -35,13 +38,18 @@ export function ProjectPreview({
         <CardHeader className="flex-row items-center justify-between gap-4">
           <div className="grid gap-2">
             <CardTitle>Project preview</CardTitle>
+            <p className="text-xs text-muted-foreground">
+              Inspecting {canvasWidth}px / {viewport}
+            </p>
             <div className="flex flex-wrap gap-2">
               {editorViewportOptions.map((option) => (
                 <Button
                   key={option.value}
                   size="sm"
                   variant={viewport === option.value ? "default" : "outline"}
-                  onClick={() => setViewport(option.value)}
+                  onClick={() =>
+                    setCanvasWidth(getViewportPresetWidth(option.value))
+                  }
                 >
                   {option.label}
                 </Button>
@@ -55,7 +63,7 @@ export function ProjectPreview({
         <CardContent className="overflow-auto">
           <div
             className="mx-auto min-h-[480px] max-w-full rounded-xl border border-border bg-card p-8 transition-all duration-200"
-            style={{ width: viewportWidth ? `${viewportWidth}px` : "100%" }}
+            style={{ width: `${canvasWidth}px` }}
           >
             <ProjectRenderer content={content} viewport={viewport} />
           </div>
