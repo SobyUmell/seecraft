@@ -3,12 +3,10 @@
 import { Element, Frame, useEditor } from "@craftjs/core"
 import {
   Eye,
-  Grid3x3,
   Monitor,
   Redo2,
   Save,
   Smartphone,
-  Square,
   Tablet,
   Undo2,
   ZoomIn,
@@ -16,6 +14,7 @@ import {
 } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
+import { Input } from "@workspace/ui/components/input"
 import {
   Card,
   CardContent,
@@ -26,7 +25,9 @@ import { cn } from "@workspace/ui/lib/utils"
 import { ButtonBlock, TextBlock } from "./craft-nodes"
 import { cloneNodeTree, getNodeLabel } from "./editor-node-utils"
 import {
-  getViewportCanvasWidth,
+  clampCanvasWidth,
+  maxEditorCanvasWidth,
+  minEditorCanvasWidth,
   type EditorViewport,
 } from "./editor-responsive"
 
@@ -35,13 +36,18 @@ type NodeType = string | { resolvedName?: string }
 type SerializedNode = {
   type?: NodeType
   displayName?: string
+  isCanvas?: boolean
   nodes?: string[]
 }
 
-const desktopStageWidth = 1180
 const minZoom = 0.7
 const maxZoom = 1.5
 const zoomStep = 0.1
+const viewportIcons = {
+  desktop: Monitor,
+  tablet: Tablet,
+  mobile: Smartphone,
+}
 
 function getResolvedName(type: NodeType | undefined) {
   if (!type) {
@@ -94,6 +100,10 @@ function normalizeSerializedContent(content: Record<string, unknown>) {
     if (resolvedName === "Input") {
       setResolvedName(node, "InputBlock")
     }
+
+    if (resolvedName === "Canvas") {
+      node.isCanvas = true
+    }
   }
 
   const root = normalized.ROOT
@@ -122,18 +132,6 @@ function clampZoom(value: number) {
   return Math.min(maxZoom, Math.max(minZoom, value))
 }
 
-function getViewportIcon(viewport: EditorViewport) {
-  if (viewport === "tablet") {
-    return Tablet
-  }
-
-  if (viewport === "mobile") {
-    return Smartphone
-  }
-
-  return Monitor
-}
-
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) {
     return false
@@ -156,6 +154,8 @@ type EditorCanvasProps = {
   isSaving: boolean
   canSave: boolean
   statusMessage?: string
+  canvasWidth: number
+  onCanvasWidthChange: (width: number) => void
   viewport: EditorViewport
 }
 
@@ -167,6 +167,8 @@ export function EditorCanvas({
   isSaving,
   canSave,
   statusMessage,
+  canvasWidth,
+  onCanvasWidthChange,
   viewport,
 }: EditorCanvasProps) {
   const { actions, query, selectedNodeId, nodes } = useEditor((state) => {
@@ -177,15 +179,23 @@ export function EditorCanvas({
       nodes: state.nodes,
     }
   })
-  const viewportWidth = getViewportCanvasWidth(viewport)
-  const stageWidth = viewportWidth ?? desktopStageWidth
-  const ViewportIcon = getViewportIcon(viewport)
+  const stageWidth = canvasWidth
+  const ViewportIcon = viewportIcons[viewport]
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const stageViewportRef = useRef<HTMLDivElement | null>(null)
   const lastLoadedContentKeyRef = useRef<string | null>(null)
+  const panStateRef = useRef<{
+    pointerId: number
+    startX: number
+    startY: number
+    scrollLeft: number
+    scrollTop: number
+  } | null>(null)
   const [zoom, setZoom] = useState(1)
-  const [showGrid, setShowGrid] = useState(true)
-  const [showFrame, setShowFrame] = useState(true)
   const [stageHeight, setStageHeight] = useState(0)
+  const [draftCanvasWidth, setDraftCanvasWidth] = useState(String(canvasWidth))
+  const [isPanKeyPressed, setIsPanKeyPressed] = useState(false)
+  const [isPanning, setIsPanning] = useState(false)
   const historyActions = actions.history as {
     undo?: () => void
     redo?: () => void
@@ -229,6 +239,10 @@ export function EditorCanvas({
   }, [nodes, selectedNodeId])
 
   useEffect(() => {
+    setDraftCanvasWidth(String(canvasWidth))
+  }, [canvasWidth])
+
+  useEffect(() => {
     if (!projectId || !serializedInitialContent) {
       return
     }
@@ -246,6 +260,52 @@ export function EditorCanvas({
       return
     }
   }, [actions, projectId, serializedInitialContent])
+
+  useEffect(() => {
+    function resetPanState() {
+      const scrollViewport = stageViewportRef.current
+      const activePointerId = panStateRef.current?.pointerId
+
+      if (
+        scrollViewport &&
+        activePointerId !== undefined &&
+        scrollViewport.hasPointerCapture(activePointerId)
+      ) {
+        scrollViewport.releasePointerCapture(activePointerId)
+      }
+
+      panStateRef.current = null
+      setIsPanning(false)
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code === "Space" && !isTypingTarget(event.target)) {
+        setIsPanKeyPressed(true)
+      }
+    }
+
+    function handleKeyUp(event: KeyboardEvent) {
+      if (event.code === "Space") {
+        setIsPanKeyPressed(false)
+      }
+    }
+
+    function handleWindowBlur() {
+      setIsPanKeyPressed(false)
+      resetPanState()
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("keyup", handleKeyUp)
+    window.addEventListener("blur", handleWindowBlur)
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown)
+      window.removeEventListener("keyup", handleKeyUp)
+      window.removeEventListener("blur", handleWindowBlur)
+      resetPanState()
+    }
+  }, [])
 
   useEffect(() => {
     if (!stageRef.current || typeof ResizeObserver === "undefined") {
@@ -267,7 +327,27 @@ export function EditorCanvas({
     observer.observe(element)
 
     return () => observer.disconnect()
-  }, [nodes, showFrame])
+  }, [nodes])
+
+  function serializeContent() {
+    return JSON.parse(query.serialize()) as Record<string, unknown>
+  }
+
+  function handleSave() {
+    if (!canSave) {
+      return
+    }
+
+    onSave(serializeContent())
+  }
+
+  function handlePreview() {
+    if (!canSave) {
+      return
+    }
+
+    onPreview(serializeContent())
+  }
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -275,7 +355,11 @@ export function EditorCanvas({
 
       if (isMetaKey && event.key.toLowerCase() === "s") {
         event.preventDefault()
-        handleSave()
+
+        if (canSave) {
+          onSave(JSON.parse(query.serialize()) as Record<string, unknown>)
+        }
+
         return
       }
 
@@ -314,27 +398,7 @@ export function EditorCanvas({
     window.addEventListener("keydown", handleKeyDown)
 
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [actions, historyActions, selectedNodeId])
-
-  function serializeContent() {
-    return JSON.parse(query.serialize()) as Record<string, unknown>
-  }
-
-  function handleSave() {
-    if (!canSave) {
-      return
-    }
-
-    onSave(serializeContent())
-  }
-
-  function handlePreview() {
-    if (!canSave) {
-      return
-    }
-
-    onPreview(serializeContent())
-  }
+  }, [actions, canSave, historyActions, onSave, query, selectedNodeId])
 
   function duplicateSelectedNode() {
     if (!selectedNodeId || selectedNodeId === "ROOT") {
@@ -358,6 +422,105 @@ export function EditorCanvas({
 
   function changeZoom(delta: number) {
     setZoom((currentZoom) => clampZoom(currentZoom + delta))
+  }
+
+  function commitCanvasWidth(value: string) {
+    if (!value) {
+      setDraftCanvasWidth(String(stageWidth))
+      return
+    }
+
+    const parsedWidth = Number(value)
+    if (!Number.isFinite(parsedWidth)) {
+      setDraftCanvasWidth(String(stageWidth))
+      return
+    }
+
+    const clampedWidth = clampCanvasWidth(parsedWidth)
+    setDraftCanvasWidth(String(clampedWidth))
+    onCanvasWidthChange(clampedWidth)
+  }
+
+  function handleStageViewportPointerDown(
+    event: React.PointerEvent<HTMLDivElement>
+  ) {
+    const scrollViewport = stageViewportRef.current
+    if (!scrollViewport) {
+      return
+    }
+
+    const target = event.target
+    const isStageTarget =
+      target instanceof HTMLElement &&
+      Boolean(target.closest("[data-canvas-stage='true']"))
+    const isPanSurface =
+      target instanceof HTMLElement &&
+      Boolean(target.closest("[data-pan-surface='true']"))
+    const shouldPan =
+      event.button === 1 ||
+      isPanKeyPressed ||
+      (event.button === 0 && isPanSurface && !isStageTarget)
+
+    if (!shouldPan) {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+
+    scrollViewport.setPointerCapture(event.pointerId)
+    panStateRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: scrollViewport.scrollLeft,
+      scrollTop: scrollViewport.scrollTop,
+    }
+    setIsPanning(true)
+  }
+
+  function handleStageViewportPointerMove(
+    event: React.PointerEvent<HTMLDivElement>
+  ) {
+    const scrollViewport = stageViewportRef.current
+    const panState = panStateRef.current
+
+    if (
+      !scrollViewport ||
+      !panState ||
+      panState.pointerId !== event.pointerId
+    ) {
+      return
+    }
+
+    event.preventDefault()
+
+    scrollViewport.scrollLeft =
+      panState.scrollLeft - (event.clientX - panState.startX)
+    scrollViewport.scrollTop =
+      panState.scrollTop - (event.clientY - panState.startY)
+  }
+
+  function handleStageViewportPointerUp(
+    event: React.PointerEvent<HTMLDivElement>
+  ) {
+    const scrollViewport = stageViewportRef.current
+    const panState = panStateRef.current
+
+    if (
+      !scrollViewport ||
+      !panState ||
+      panState.pointerId !== event.pointerId
+    ) {
+      return
+    }
+
+    if (scrollViewport.hasPointerCapture(event.pointerId)) {
+      scrollViewport.releasePointerCapture(event.pointerId)
+    }
+
+    panStateRef.current = null
+    setIsPanning(false)
   }
 
   return (
@@ -413,25 +576,6 @@ export function EditorCanvas({
 
           <Button
             size="sm"
-            variant={showGrid ? "default" : "ghost"}
-            onClick={() => setShowGrid((currentValue) => !currentValue)}
-          >
-            <Grid3x3 className="size-3.5" />
-            Grid
-          </Button>
-          <Button
-            size="sm"
-            variant={showFrame ? "default" : "ghost"}
-            onClick={() => setShowFrame((currentValue) => !currentValue)}
-          >
-            <Square className="size-3.5" />
-            Frame
-          </Button>
-
-          <div className="mx-1 hidden h-6 w-px bg-border/70 sm:block" />
-
-          <Button
-            size="sm"
             variant="ghost"
             onClick={() => changeZoom(-zoomStep)}
           >
@@ -460,9 +604,32 @@ export function EditorCanvas({
             <ViewportIcon className="size-3.5" />
             {viewport} canvas
           </span>
-          <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1.5">
-            {stageWidth}px wide stage
-          </span>
+          <label className="inline-flex items-center gap-2 rounded-full border border-border/70 bg-background/80 px-3 py-1.5 text-foreground">
+            <span className="text-muted-foreground">Width</span>
+            <Input
+              type="text"
+              inputMode="numeric"
+              value={draftCanvasWidth}
+              onChange={(event) => {
+                setDraftCanvasWidth(event.target.value.replace(/\D/g, ""))
+              }}
+              onBlur={() => commitCanvasWidth(draftCanvasWidth)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  commitCanvasWidth(draftCanvasWidth)
+                  event.currentTarget.blur()
+                }
+
+                if (event.key === "Escape") {
+                  setDraftCanvasWidth(String(stageWidth))
+                  event.currentTarget.blur()
+                }
+              }}
+              aria-label="Canvas width in pixels"
+              className="h-7 w-18 border-0 bg-transparent px-0 text-right text-xs shadow-none focus-visible:ring-0"
+            />
+            <span className="text-muted-foreground">px</span>
+          </label>
           <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1.5">
             {nodeCount} editable items
           </span>
@@ -504,19 +671,34 @@ export function EditorCanvas({
           <p className="text-xs text-muted-foreground">{statusMessage}</p>
         ) : null}
 
-        <div className="relative flex-1 overflow-auto rounded-[28px] border border-white/70 bg-[radial-gradient(circle_at_top,_rgba(200,214,255,0.55),_rgba(248,250,252,0.95)_34%,_rgba(226,232,240,0.95)_100%)] p-4 shadow-inner dark:border-white/10 dark:bg-[radial-gradient(circle_at_top,_rgba(44,61,104,0.5),_rgba(15,23,42,0.96)_34%,_rgba(2,6,23,0.96)_100%)]">
-          {showGrid ? (
-            <div
-              className="pointer-events-none absolute inset-0 opacity-25"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, rgba(148,163,184,0.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.24) 1px, transparent 1px)",
-                backgroundSize: "24px 24px",
-              }}
-            />
-          ) : null}
+        <p className="text-xs text-muted-foreground">
+          Hold{" "}
+          <kbd className="rounded border border-border/70 bg-background px-1.5 py-0.5 font-mono text-[11px]">
+            Space
+          </kbd>{" "}
+          or drag the empty stage background to pan. Width stays between{" "}
+          {minEditorCanvasWidth}px and {maxEditorCanvasWidth}px.
+        </p>
 
-          <div className="relative mx-auto min-h-full w-max px-4 pb-8">
+        <div
+          ref={stageViewportRef}
+          onPointerDownCapture={handleStageViewportPointerDown}
+          onPointerMove={handleStageViewportPointerMove}
+          onPointerUp={handleStageViewportPointerUp}
+          onPointerCancel={handleStageViewportPointerUp}
+          className={cn(
+            "flex-1 overflow-auto rounded-[28px] border border-border/70 bg-muted/30 p-4",
+            isPanning
+              ? "cursor-grabbing select-none"
+              : isPanKeyPressed
+                ? "cursor-grab"
+                : undefined
+          )}
+        >
+          <div
+            data-pan-surface="true"
+            className="mx-auto min-h-full w-max px-4 pb-8"
+          >
             <div
               className="transition-[height,width] duration-150"
               style={{
@@ -526,35 +708,17 @@ export function EditorCanvas({
             >
               <div
                 ref={stageRef}
+                data-canvas-stage="true"
                 className="origin-top transition-transform duration-150"
                 style={{ transform: `scale(${zoom})`, width: stageWidth }}
               >
-                <div
-                  className={cn(
-                    "overflow-hidden border border-white/75 bg-card shadow-[0_30px_80px_rgba(15,23,42,0.16)] dark:border-white/10 dark:shadow-[0_30px_80px_rgba(2,6,23,0.6)]",
-                    showFrame ? "rounded-[28px]" : "rounded-2xl"
-                  )}
-                >
-                  {showFrame ? (
-                    <div className="flex items-center justify-between border-b border-border/70 bg-background/88 px-4 py-3 backdrop-blur">
-                      <div className="flex items-center gap-2">
-                        <span className="size-2.5 rounded-full bg-rose-400" />
-                        <span className="size-2.5 rounded-full bg-amber-400" />
-                        <span className="size-2.5 rounded-full bg-emerald-400" />
-                      </div>
-                      <div className="rounded-full border border-border/70 bg-background/80 px-3 py-1 text-[11px] font-medium text-muted-foreground">
-                        {viewport}.seecraft.local
-                      </div>
-                      <div className="w-12" />
-                    </div>
-                  ) : null}
-
-                  <div className="bg-card/95 p-6 sm:p-8">
+                <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+                  <div className="bg-background p-6 sm:p-8">
                     <Frame>
                       <Element
                         is="div"
                         canvas
-                        className="min-h-[480px] rounded-3xl border border-dashed border-border/80 bg-card p-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
+                        className="min-h-[480px] rounded-2xl border border-border bg-background p-8"
                       >
                         <TextBlock
                           text="Start editing your landing page"

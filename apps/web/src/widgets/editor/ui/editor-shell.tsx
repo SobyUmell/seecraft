@@ -28,7 +28,13 @@ import { EditorCanvas } from "./editor-canvas"
 import { ProjectPreview } from "./project-preview"
 import { ProjectsSidebar } from "./projects-sidebar"
 import { Toolbox } from "./toolbox"
-import type { EditorViewport } from "./editor-responsive"
+import {
+  clampCanvasWidth,
+  defaultEditorCanvasWidth,
+  getViewportPresetWidth,
+  resolveViewportFromWidth,
+  type EditorViewport,
+} from "./editor-responsive"
 import { EditorViewportProvider } from "./editor-viewport-context"
 
 type EditorShellProps = {
@@ -45,6 +51,8 @@ type EditorWorkspaceProps = {
   onSave: (content: Record<string, unknown>) => void
   onPreview: (content: Record<string, unknown>) => void
   isSaving: boolean
+  canvasWidth: number
+  onCanvasWidthChange: (width: number) => void
   viewport: EditorViewport
   onViewportChange: (viewport: EditorViewport) => void
 }
@@ -57,6 +65,8 @@ function EditorWorkspace({
   onSave,
   onPreview,
   isSaving,
+  canvasWidth,
+  onCanvasWidthChange,
   viewport,
   onViewportChange,
 }: EditorWorkspaceProps) {
@@ -79,6 +89,8 @@ function EditorWorkspace({
             onSave={onSave}
             onPreview={onPreview}
             isSaving={isSaving}
+            canvasWidth={canvasWidth}
+            onCanvasWidthChange={onCanvasWidthChange}
             viewport={viewport}
           />
 
@@ -103,7 +115,7 @@ export function EditorShell({
     unknown
   > | null>(null)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
-  const [viewport, setViewport] = useState<EditorViewport>("desktop")
+  const [canvasWidth, setCanvasWidth] = useState(defaultEditorCanvasWidth)
 
   const projectsQuery = useGetProjects()
   const createProjectMutation = useCreateProject()
@@ -113,6 +125,10 @@ export function EditorShell({
   const projects = useMemo(
     () => projectsQuery.data?.data.projects ?? [],
     [projectsQuery.data?.data.projects]
+  )
+  const viewport = useMemo(
+    () => resolveViewportFromWidth(canvasWidth),
+    [canvasWidth]
   )
   const firstProjectId = projects[0]?.id ?? null
 
@@ -210,13 +226,33 @@ export function EditorShell({
     }
   }
 
+  function getPublicPreviewUrl(projectId: string) {
+    if (typeof window === "undefined") {
+      return `/preview/${projectId}`
+    }
+
+    return new URL(`/preview/${projectId}`, window.location.origin).toString()
+  }
+
+  function openPublicPreview() {
+    if (!activeProjectId || typeof window === "undefined") {
+      return
+    }
+
+    window.open(
+      getPublicPreviewUrl(activeProjectId),
+      "_blank",
+      "noopener,noreferrer"
+    )
+  }
+
   async function copyPublicLink() {
     if (!activeProjectId || typeof window === "undefined") {
       return
     }
 
     try {
-      const publicUrl = `${window.location.origin}/preview/${activeProjectId}`
+      const publicUrl = getPublicPreviewUrl(activeProjectId)
       await window.navigator.clipboard.writeText(publicUrl)
       setActionMessage("Preview link copied")
     } catch {
@@ -226,6 +262,14 @@ export function EditorShell({
 
   function navigateToProject(nextProjectId: string) {
     router.push(`/projects/${nextProjectId}`)
+  }
+
+  function handleViewportChange(nextViewport: EditorViewport) {
+    setCanvasWidth(getViewportPresetWidth(nextViewport))
+  }
+
+  function handleCanvasWidthChange(nextWidth: number) {
+    setCanvasWidth(clampCanvasWidth(nextWidth))
   }
 
   const isActiveProjectUnavailable =
@@ -258,6 +302,14 @@ export function EditorShell({
                 {projectDetailsQuery.data.data.isPublished
                   ? "Published"
                   : "Publish"}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={openPublicPreview}
+                disabled={!projectDetailsQuery.data.data.isPublished}
+              >
+                Open
               </Button>
               <Button
                 variant="outline"
@@ -380,8 +432,10 @@ export function EditorShell({
               onSave={saveProject}
               onPreview={(content) => setPreviewContent(content)}
               isSaving={updateProjectMutation.isPending}
+              canvasWidth={canvasWidth}
+              onCanvasWidthChange={handleCanvasWidthChange}
               viewport={viewport}
-              onViewportChange={setViewport}
+              onViewportChange={handleViewportChange}
             />
           )}
         </div>
@@ -390,7 +444,7 @@ export function EditorShell({
       {previewContent ? (
         <ProjectPreview
           content={previewContent}
-          initialViewport={viewport}
+          initialCanvasWidth={canvasWidth}
           onClose={() => setPreviewContent(null)}
         />
       ) : null}

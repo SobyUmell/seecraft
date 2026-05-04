@@ -2,6 +2,10 @@ import type { CSSProperties } from "react"
 
 export type EditorViewport = "desktop" | "tablet" | "mobile"
 
+export const defaultEditorCanvasWidth = 1180
+export const minEditorCanvasWidth = 320
+export const maxEditorCanvasWidth = 1920
+
 export const editorViewportOptions: Array<{
   value: EditorViewport
   label: string
@@ -33,7 +37,8 @@ export function resolveResponsiveProps(
     return {}
   }
 
-  const { responsive: _responsive, ...baseProps } = props
+  const baseProps = { ...props }
+  delete baseProps.responsive
   const responsive = getResponsiveOverrides(props)
   const resolved = { ...baseProps }
 
@@ -58,6 +63,25 @@ export function resolveViewportFromWidth(width: number): EditorViewport {
   }
 
   return "desktop"
+}
+
+export function getViewportPresetWidth(viewport: EditorViewport) {
+  if (viewport === "tablet") {
+    return 768
+  }
+
+  if (viewport === "mobile") {
+    return 390
+  }
+
+  return defaultEditorCanvasWidth
+}
+
+export function clampCanvasWidth(width: number) {
+  return Math.min(
+    maxEditorCanvasWidth,
+    Math.max(minEditorCanvasWidth, Math.round(width))
+  )
 }
 
 export function getViewportCanvasWidth(viewport: EditorViewport) {

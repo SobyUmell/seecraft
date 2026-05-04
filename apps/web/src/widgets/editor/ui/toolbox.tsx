@@ -1,6 +1,6 @@
 "use client"
 
-import { useEditor } from "@craftjs/core"
+import { Element, useEditor } from "@craftjs/core"
 import {
   ChevronDown,
   ChevronUp,
@@ -53,17 +53,10 @@ type NativeSelectProps = React.ComponentProps<"select">
 type EditorPanel = "insert" | "layers" | "style"
 
 const defaultFontFamily = "Inter, sans-serif"
-
-function getViewportIcon(viewport: EditorViewport) {
-  if (viewport === "tablet") {
-    return Tablet
-  }
-
-  if (viewport === "mobile") {
-    return Smartphone
-  }
-
-  return Monitor
+const viewportIcons: Record<EditorViewport, typeof Monitor> = {
+  desktop: Monitor,
+  tablet: Tablet,
+  mobile: Smartphone,
 }
 
 function getLayerIcon(kind: string) {
@@ -197,7 +190,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
       }
     })
 
-  const ViewportIcon = getViewportIcon(viewport)
+  const ViewportIcon = viewportIcons[viewport]
   const selectedProps = selectedNode?.data.props as
     | Record<string, unknown>
     | undefined
@@ -428,7 +421,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
 
           <div className="grid grid-cols-3 gap-2">
             {editorViewportOptions.map((option) => {
-              const OptionIcon = getViewportIcon(option.value)
+              const OptionIcon = viewportIcons[option.value]
 
               return (
                 <button
@@ -659,7 +652,9 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
                 type="button"
                 onClick={() =>
                   insertComponent(
-                    <Canvas
+                    <Element
+                      is={Canvas}
+                      canvas
                       className="bg-accent/40"
                       padding={24}
                       borderRadius={24}
@@ -671,7 +666,9 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
                   if (ref) {
                     connectors.create(
                       ref,
-                      <Canvas
+                      <Element
+                        is={Canvas}
+                        canvas
                         className="bg-accent/40"
                         padding={24}
                         borderRadius={24}
