@@ -1,5 +1,4 @@
 import { env } from "../config/env"
-import { getAccessToken } from "../lib/token-storage"
 
 async function parseErrorMessage(response: Response): Promise<string> {
   try {
@@ -27,12 +26,11 @@ export async function customInstance<T>(
   path: string,
   options?: RequestInit
 ): Promise<T> {
-  const token = getAccessToken()
   const response = await fetch(`${env.apiUrl}${path}`, {
     ...options,
+    credentials: "include",
     headers: {
       ...(options?.headers ?? {}),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   })
 

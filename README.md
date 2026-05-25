@@ -25,7 +25,7 @@ packages/
 
 ## 2) Stack Responsibilities
 
-- `apps/api` owns all business API endpoints and auth token issuance.
+- `apps/api` owns all business API endpoints and Better Auth route handling.
 - `packages/database` owns the Prisma schema and DB access client.
 - `apps/web` owns feature-sliced frontend architecture and editor UX.
 - `Orval` reads `apps/api/openapi.yaml` and generates React Query hooks into the frontend.
@@ -35,28 +35,25 @@ packages/
 ### Main files
 
 - `apps/api/src/index.ts` - app bootstrap, CORS setup, route mounting.
-- `apps/api/src/routes/auth.ts` - register, login, current user endpoints.
 - `apps/api/src/routes/projects.ts` - CRUD endpoints for projects.
-- `apps/api/src/middleware/auth.ts` - Bearer token validation middleware.
-- `apps/api/src/lib/auth.ts` - JWT creation/verification via `jose`.
+- `apps/api/src/middleware/auth.ts` - Better Auth session middleware.
+- `apps/api/src/lib/auth.ts` - Better Auth server configuration.
 - `apps/api/openapi.yaml` - OpenAPI source of truth for Orval generation.
 
 ### API endpoints
 
 - `GET /health`
-- `POST /api/auth/register`
-- `POST /api/auth/login`
-- `GET /api/auth/me` (Bearer token required)
-- `GET /api/projects` (Bearer token required)
-- `POST /api/projects` (Bearer token required)
-- `GET /api/projects/:projectId` (Bearer token required)
-- `PUT /api/projects/:projectId` (Bearer token required)
+- `GET|POST /api/auth/*` (Better Auth endpoints)
+- `GET /api/projects` (Better Auth session required)
+- `POST /api/projects` (Better Auth session required)
+- `GET /api/projects/:projectId` (Better Auth session required)
+- `PUT /api/projects/:projectId` (Better Auth session required)
 
 ### Authentication design
 
-- Auth is email/password using `bcryptjs` password hashes.
-- API issues signed JWT access tokens (`HS256`, 7 days).
-- Frontend stores token in localStorage and sends it in `Authorization: Bearer <token>`.
+- Auth is email/password through Better Auth.
+- Better Auth owns session cookies and credential account storage, using the existing bcrypt password hash format.
+- Frontend uses the Better Auth React client and sends API requests with credentials.
 
 ## 4) Database (PostgreSQL + Prisma)
 
@@ -67,8 +64,10 @@ Defined in `packages/database/prisma/schema.prisma`.
 Models:
 
 - `User`
-  - `id`, `email`, `passwordHash`, `displayName`, timestamps
-  - one-to-many relation to `Project`
+  - `id`, `email`, `displayName`, Better Auth user fields, timestamps
+  - one-to-many relations to `Project`, `Session`, and `Account`
+- `Session`, `Account`, `Verification`
+  - Better Auth persistence models
 - `Project`
   - `id`, `ownerId`, `title`, `description`, `isPublished`, `content (Json)`, timestamps
 
@@ -99,7 +98,7 @@ pnpm --filter api api:generate
 
 What this gives:
 
-- typed React Query hooks (`useLogin`, `useRegister`, `useGetProjects`, `useCreateProject`, `useUpdateProject`, etc.)
+- typed React Query hooks (`useGetProjects`, `useCreateProject`, `useUpdateProject`, etc.)
 - typed request/response models based on OpenAPI
 
 ## 6) Frontend (Next.js + FSD + Craft.js)
@@ -109,7 +108,7 @@ What this gives:
 - `shared/`
   - `api/` generated API client + custom HTTP mutator
   - `config/` runtime env config
-  - `lib/` token storage helper
+  - `lib/` Better Auth client and shared browser utilities
 - `entities/`
   - `session/` user session model hook
   - `project/` default editor state model
@@ -159,7 +158,9 @@ Added/used components:
 Copy from `apps/api/.env.example`:
 
 - `DATABASE_URL`
-- `JWT_SECRET`
+- `BETTER_AUTH_SECRET`
+- `BETTER_AUTH_URL` (default `http://localhost:3001`)
+- `WEB_ORIGIN` (default `http://localhost:3000`)
 - `API_PORT` (optional, default `3001`)
 
 ### Frontend (`apps/web/.env.local`)

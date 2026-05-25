@@ -1,26 +1,38 @@
 "use client"
 
-import { useState } from "react"
-import { getGetMeQueryKey, useGetMe } from "@/src/shared/api/generated/seecraft"
-import { getAccessToken } from "@/src/shared/lib/token-storage"
+import { authClient } from "@/src/shared/lib/auth-client"
 
-export function useSession() {
-  const [token, setToken] = useState<string | null>(() => getAccessToken())
+type SessionUser = {
+  id: string
+  email: string
+  displayName: string
+}
 
-  const meQuery = useGetMe({
-    query: {
-      queryKey: getGetMeQueryKey(),
-      enabled: Boolean(token),
-      retry: false,
-    },
-  })
+type SessionState = {
+  user: SessionUser | null
+  isLoading: boolean
+  isAuthenticated: boolean
+  refetch: () => Promise<void>
+  refresh: () => void
+}
+
+export function useSession(): SessionState {
+  const session = authClient.useSession()
+  const user = session.data?.user
 
   return {
-    token,
-    user: meQuery.data?.data,
-    isLoading: meQuery.isLoading,
-    isAuthenticated: Boolean(token && meQuery.data?.data),
-    refetch: meQuery.refetch,
-    refresh: () => setToken(getAccessToken()),
+    user: user
+      ? {
+          id: user.id,
+          email: user.email,
+          displayName: user.name,
+        }
+      : null,
+    isLoading: session.isPending,
+    isAuthenticated: Boolean(user),
+    refetch: () => session.refetch(),
+    refresh: () => {
+      void session.refetch()
+    },
   }
 }

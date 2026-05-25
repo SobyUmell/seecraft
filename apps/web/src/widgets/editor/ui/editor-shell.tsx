@@ -15,7 +15,6 @@ import {
 } from "@/src/shared/api/generated/seecraft"
 import { defaultEditorContent } from "@/src/entities/project/model/default-content"
 import { Button } from "@workspace/ui/components/button"
-import { ThemeToggleButton } from "@/src/features/theme/ui/theme-toggle-button"
 import {
   Card,
   CardContent,
@@ -23,6 +22,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Icons } from "@workspace/ui/icons"
 import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
 import { ProjectPreview } from "./project-preview"
@@ -276,13 +276,18 @@ export function EditorShell({
     Boolean(projectId) && projectDetailsQuery.isError
 
   return (
-    <div className="min-h-svh bg-[radial-gradient(circle_at_top,_#e8efff,_#f5f7fc_38%,_#e2e8f7_100%)] p-4 sm:p-6 dark:bg-[radial-gradient(circle_at_top,_#1f2840,_#161c2f_42%,_#0f1321_100%)]">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border/70 bg-card/80 px-4 py-3 backdrop-blur">
-        <div>
-          <h1 className="text-lg font-semibold">Visual Editor</h1>
-          <p className="text-xs text-muted-foreground">
-            Welcome, {displayName}
-          </p>
+    <div className="min-h-svh bg-background p-4 sm:p-6">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-xl border border-border bg-background">
+            <Icons.seeCraft className="h-7 w-5" title="SeeCraft" />
+          </span>
+          <div>
+            <h1 className="text-lg font-semibold">Visual Editor</h1>
+            <p className="text-xs text-muted-foreground">
+              Welcome, {displayName}
+            </p>
+          </div>
         </div>
         <div className="flex items-center gap-2">
           {projectDetailsQuery.data?.data ? (
@@ -323,7 +328,6 @@ export function EditorShell({
               </Button>
             </>
           ) : null}
-          <ThemeToggleButton />
           <Button variant="outline" onClick={onSignOut}>
             Sign out
           </Button>

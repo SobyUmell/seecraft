@@ -2,8 +2,8 @@
 
 import { useSession } from "@/src/entities/session/model/use-session"
 import { AuthPanel } from "@/src/features/auth/ui/auth-panel"
+import { authClient } from "@/src/shared/lib/auth-client"
 import { useIsClient } from "@/src/shared/lib/use-is-client"
-import { clearAccessToken } from "@/src/shared/lib/token-storage"
 import { EditorShell } from "@/src/widgets/editor/ui/editor-shell"
 
 type EditorPageProps = {
@@ -22,7 +22,7 @@ export function EditorPage({ projectId = null }: EditorPageProps) {
     )
   }
 
-  if (session.token && session.isLoading) {
+  if (session.isLoading) {
     return (
       <div className="grid min-h-svh place-items-center text-sm">
         Loading session...
@@ -35,7 +35,6 @@ export function EditorPage({ projectId = null }: EditorPageProps) {
       <AuthPanel
         onAuthenticated={() => {
           session.refresh()
-          void session.refetch()
         }}
       />
     )
@@ -46,8 +45,9 @@ export function EditorPage({ projectId = null }: EditorPageProps) {
       projectId={projectId}
       displayName={session.user.displayName}
       onSignOut={() => {
-        clearAccessToken()
-        session.refresh()
+        void authClient.signOut().then(() => {
+          session.refresh()
+        })
       }}
     />
   )

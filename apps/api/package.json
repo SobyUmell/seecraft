@@ -9,12 +9,13 @@
     "api:generate": "orval --config orval.config.ts"
   },
   "dependencies": {
-    "@repo/db": "workspace:*",
+    "@better-auth/prisma-adapter": "^1.6.11",
     "@hono/node-server": "^1.19.14",
+    "@repo/db": "workspace:*",
     "bcryptjs": "^3.0.3",
+    "better-auth": "^1.6.11",
     "dotenv": "^17.2.3",
     "hono": "^4.12.15",
-    "jose": "^6.1.2",
     "zod": "^4.1.12"
   },
   "devDependencies": {

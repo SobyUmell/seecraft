@@ -1,23 +1,6 @@
 "use client"
 
 import { Element, useEditor } from "@craftjs/core"
-import {
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Layers2,
-  LayoutTemplate,
-  Monitor,
-  PanelTop,
-  SlidersHorizontal,
-  Smartphone,
-  Sparkles,
-  SquareMousePointer,
-  Tablet,
-  TextCursorInput,
-  Trash2,
-  Type,
-} from "lucide-react"
 import { useState, type ReactElement } from "react"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -26,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Icons } from "@workspace/ui/icons"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
@@ -53,30 +37,30 @@ type NativeSelectProps = React.ComponentProps<"select">
 type EditorPanel = "insert" | "layers" | "style"
 
 const defaultFontFamily = "Inter, sans-serif"
-const viewportIcons: Record<EditorViewport, typeof Monitor> = {
-  desktop: Monitor,
-  tablet: Tablet,
-  mobile: Smartphone,
+const viewportIcons: Record<EditorViewport, typeof Icons.monitor> = {
+  desktop: Icons.monitor,
+  tablet: Icons.tablet,
+  mobile: Icons.smartphone,
 }
 
 function getLayerIcon(kind: string) {
   if (kind === "text") {
-    return Type
+    return Icons.type
   }
 
   if (kind === "button") {
-    return SquareMousePointer
+    return Icons.squareMousePointer
   }
 
   if (kind === "input") {
-    return TextCursorInput
+    return Icons.textCursorInput
   }
 
   if (kind === "canvas") {
-    return PanelTop
+    return Icons.panelTop
   }
 
-  return LayoutTemplate
+  return Icons.layoutTemplate
 }
 
 function Field({
@@ -161,7 +145,7 @@ function SectionCard({
   children: React.ReactNode
 }) {
   return (
-    <section className="grid gap-3 rounded-3xl border border-border/70 bg-background/70 p-4 shadow-sm dark:bg-slate-950/40">
+    <section className="grid gap-3 rounded-3xl border border-border/70 bg-background/70 p-4 shadow-sm">
       <div className="space-y-1">
         <div className="text-sm font-semibold text-foreground">{title}</div>
         {description ? (
@@ -325,7 +309,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
             className={cn(
               "flex min-w-0 flex-1 items-center gap-2 rounded-2xl border px-3 py-2 text-left transition-all",
               isSelected
-                ? "border-foreground/15 bg-foreground text-background shadow-sm dark:border-white/10"
+                ? "border-foreground/15 bg-foreground text-background shadow-sm"
                 : "border-border/60 bg-background/75 text-foreground hover:bg-muted"
             )}
           >
@@ -364,7 +348,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
                 disabled={isMoveUpDisabled}
                 onClick={() => moveNode(nodeId, -1)}
               >
-                <ChevronUp className="size-3.5" />
+                <Icons.chevronUp className="size-3.5" />
               </Button>
               <Button
                 size="icon-xs"
@@ -372,21 +356,21 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
                 disabled={isMoveDownDisabled}
                 onClick={() => moveNode(nodeId, 1)}
               >
-                <ChevronDown className="size-3.5" />
+                <Icons.chevronDown className="size-3.5" />
               </Button>
               <Button
                 size="icon-xs"
                 variant="ghost"
                 onClick={() => duplicateNode(nodeId)}
               >
-                <Copy className="size-3.5" />
+                <Icons.copy className="size-3.5" />
               </Button>
               <Button
                 size="icon-xs"
                 variant="ghost"
                 onClick={() => actions.delete(nodeId)}
               >
-                <Trash2 className="size-3.5" />
+                <Icons.trash2 className="size-3.5" />
               </Button>
             </div>
           ) : null}
@@ -402,9 +386,9 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
   }
 
   return (
-    <Card className="h-full overflow-hidden border-white/60 bg-white/80 shadow-[0_24px_70px_rgba(45,64,120,0.14)] backdrop-blur dark:border-white/10 dark:bg-slate-950/60 dark:shadow-[0_24px_70px_rgba(3,8,24,0.55)]">
-      <CardHeader className="gap-4 border-b border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.78))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.72))]">
-        <div className="rounded-3xl border border-border/70 bg-[linear-gradient(135deg,rgba(99,102,241,0.12),rgba(56,189,248,0.08),rgba(255,255,255,0.82))] p-4 shadow-sm dark:bg-[linear-gradient(135deg,rgba(99,102,241,0.18),rgba(56,189,248,0.1),rgba(15,23,42,0.72))]">
+    <Card className="h-full overflow-hidden border-border bg-card">
+      <CardHeader className="gap-4 border-b border-border">
+        <div className="rounded-3xl border border-border bg-background p-4">
           <div className="mb-4 flex items-start justify-between gap-3">
             <div className="space-y-1">
               <CardTitle className="text-sm">Canvas controls</CardTitle>
@@ -449,22 +433,22 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm dark:bg-slate-900/70">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm">
           <PanelButton
             label="Insert"
-            icon={Sparkles}
+            icon={Icons.sparkles}
             isActive={activePanel === "insert"}
             onClick={() => setActivePanel("insert")}
           />
           <PanelButton
             label="Layers"
-            icon={Layers2}
+            icon={Icons.layers2}
             isActive={activePanel === "layers"}
             onClick={() => setActivePanel("layers")}
           />
           <PanelButton
             label="Style"
-            icon={SlidersHorizontal}
+            icon={Icons.slidersHorizontal}
             isActive={activePanel === "style"}
             onClick={() => setActivePanel("style")}
           />
@@ -509,7 +493,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <Type className="size-4" />
+                    <Icons.type className="size-4" />
                   </span>
                   <span className="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     Text
@@ -554,7 +538,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <LayoutTemplate className="size-4" />
+                    <Icons.layoutTemplate className="size-4" />
                   </span>
                   <span className="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     Copy
@@ -601,7 +585,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <SquareMousePointer className="size-4" />
+                    <Icons.squareMousePointer className="size-4" />
                   </span>
                   <span className="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     CTA
@@ -634,7 +618,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <TextCursorInput className="size-4" />
+                    <Icons.textCursorInput className="size-4" />
                   </span>
                   <span className="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     Form
@@ -681,7 +665,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground transition-colors group-hover:bg-foreground group-hover:text-background">
-                    <PanelTop className="size-4" />
+                    <Icons.panelTop className="size-4" />
                   </span>
                   <span className="text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     Layout

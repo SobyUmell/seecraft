@@ -1,17 +1,6 @@
 "use client"
 
 import { Element, Frame, useEditor } from "@craftjs/core"
-import {
-  Eye,
-  Monitor,
-  Redo2,
-  Save,
-  Smartphone,
-  Tablet,
-  Undo2,
-  ZoomIn,
-  ZoomOut,
-} from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
@@ -21,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Icons } from "@workspace/ui/icons"
 import { cn } from "@workspace/ui/lib/utils"
 import { ButtonBlock, TextBlock } from "./craft-nodes"
 import { cloneNodeTree, getNodeLabel } from "./editor-node-utils"
@@ -44,9 +34,9 @@ const minZoom = 0.7
 const maxZoom = 1.5
 const zoomStep = 0.1
 const viewportIcons = {
-  desktop: Monitor,
-  tablet: Tablet,
-  mobile: Smartphone,
+  desktop: Icons.monitor,
+  tablet: Icons.tablet,
+  mobile: Icons.smartphone,
 }
 
 function getResolvedName(type: NodeType | undefined) {
@@ -524,8 +514,8 @@ export function EditorCanvas({
   }
 
   return (
-    <Card className="h-full min-h-[520px] overflow-hidden border-white/60 bg-white/80 shadow-[0_24px_70px_rgba(45,64,120,0.14)] backdrop-blur dark:border-white/10 dark:bg-slate-950/60 dark:shadow-[0_24px_70px_rgba(3,8,24,0.55)]">
-      <CardHeader className="gap-4 border-b border-border/70 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(248,250,252,0.78))] dark:bg-[linear-gradient(180deg,rgba(15,23,42,0.9),rgba(15,23,42,0.72))]">
+    <Card className="h-full min-h-[520px] overflow-hidden border-border bg-card">
+      <CardHeader className="gap-4 border-b border-border">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1">
             <CardTitle className="text-sm">Canvas studio</CardTitle>
@@ -540,7 +530,7 @@ export function EditorCanvas({
               onClick={handlePreview}
               disabled={!canSave}
             >
-              <Eye className="size-3.5" />
+              <Icons.eye className="size-3.5" />
               Preview
             </Button>
             <Button
@@ -548,19 +538,19 @@ export function EditorCanvas({
               onClick={handleSave}
               disabled={isSaving || !canSave}
             >
-              <Save className="size-3.5" />
+              <Icons.save className="size-3.5" />
               {isSaving ? "Saving..." : "Save"}
             </Button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm dark:bg-slate-900/70">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm">
           <Button
             size="sm"
             variant="ghost"
             onClick={() => historyActions.undo?.()}
           >
-            <Undo2 className="size-3.5" />
+            <Icons.undo2 className="size-3.5" />
             Undo
           </Button>
           <Button
@@ -568,7 +558,7 @@ export function EditorCanvas({
             variant="ghost"
             onClick={() => historyActions.redo?.()}
           >
-            <Redo2 className="size-3.5" />
+            <Icons.redo2 className="size-3.5" />
             Redo
           </Button>
 
@@ -579,7 +569,7 @@ export function EditorCanvas({
             variant="ghost"
             onClick={() => changeZoom(-zoomStep)}
           >
-            <ZoomOut className="size-3.5" />
+            <Icons.zoomOut className="size-3.5" />
           </Button>
           <button
             type="button"
@@ -593,7 +583,7 @@ export function EditorCanvas({
             variant="ghost"
             onClick={() => changeZoom(zoomStep)}
           >
-            <ZoomIn className="size-3.5" />
+            <Icons.zoomIn className="size-3.5" />
           </Button>
         </div>
       </CardHeader>
