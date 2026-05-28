@@ -1,7 +1,7 @@
 "use client"
 
 import { Editor } from "@craftjs/core"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -25,9 +25,20 @@ import {
 import { Icons } from "@workspace/ui/icons"
 import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
+import { EditorNodeCommandScope } from "./editor-node-command-menu"
+import {
+  pageToolboxEditorId,
+  ToolboxEditorProvider,
+} from "../model/toolbox-editor-context"
+import {
+  getCraftEditorState,
+  type CraftEditorQuery,
+  type CraftEditorState,
+} from "../model/craft-editor-state"
 import { ProjectPreview } from "./project-preview"
 import { ProjectsSidebar } from "./projects-sidebar"
 import { Toolbox } from "./toolbox"
+import { ToolboxEditorRegistration } from "./toolbox-editor-registration"
 import {
   clampCanvasWidth,
   defaultEditorCanvasWidth,
@@ -47,7 +58,6 @@ type EditorWorkspaceProps = {
   projectId: string | null
   initialContent: Record<string, unknown> | null
   canSave: boolean
-  statusMessage?: string
   onSave: (content: Record<string, unknown>) => void
   onPreview: (content: Record<string, unknown>) => void
   isSaving: boolean
@@ -61,7 +71,6 @@ function EditorWorkspace({
   projectId,
   initialContent,
   canSave,
-  statusMessage,
   onSave,
   onPreview,
   isSaving,
@@ -70,36 +79,79 @@ function EditorWorkspace({
   viewport,
   onViewportChange,
 }: EditorWorkspaceProps) {
-  return (
-    <Editor
-      resolver={{
-        Canvas,
-        TextBlock,
-        ButtonBlock,
-        InputBlock,
-      }}
-    >
-      <EditorViewportProvider viewport={viewport}>
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <EditorCanvas
-            projectId={projectId}
-            initialContent={initialContent}
-            canSave={canSave}
-            statusMessage={statusMessage}
-            onSave={onSave}
-            onPreview={onPreview}
-            isSaving={isSaving}
-            canvasWidth={canvasWidth}
-            onCanvasWidthChange={onCanvasWidthChange}
-            viewport={viewport}
-          />
+  const craftCanvasStateUpdateRef = useRef<number | null>(null)
+  const [craftCanvasState, setCraftCanvasState] = useState<CraftEditorState>({
+    nodes: {},
+  })
+  const handleNodesChange = useCallback((query: CraftEditorQuery) => {
+    const nextState = getCraftEditorState(query)
 
-          <div className="h-[calc(100svh-130px)] min-h-[420px]">
-            <Toolbox viewport={viewport} onViewportChange={onViewportChange} />
-          </div>
-        </div>
-      </EditorViewportProvider>
-    </Editor>
+    if (typeof window === "undefined") {
+      setCraftCanvasState(nextState)
+      return
+    }
+
+    if (craftCanvasStateUpdateRef.current !== null) {
+      window.clearTimeout(craftCanvasStateUpdateRef.current)
+    }
+
+    craftCanvasStateUpdateRef.current = window.setTimeout(() => {
+      craftCanvasStateUpdateRef.current = null
+      setCraftCanvasState(nextState)
+    }, 0)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (craftCanvasStateUpdateRef.current !== null) {
+        window.clearTimeout(craftCanvasStateUpdateRef.current)
+      }
+    }
+  }, [])
+
+  return (
+    <ToolboxEditorProvider>
+      <Editor
+        resolver={{
+          Canvas,
+          TextBlock,
+          ButtonBlock,
+          InputBlock,
+        }}
+        onNodesChange={handleNodesChange}
+      >
+        <EditorViewportProvider viewport={viewport}>
+          <EditorNodeCommandScope>
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+              <EditorCanvas
+                projectId={projectId}
+                initialContent={initialContent}
+                canSave={canSave}
+                onSave={onSave}
+                onPreview={onPreview}
+                isSaving={isSaving}
+                canvasWidth={canvasWidth}
+                onCanvasWidthChange={onCanvasWidthChange}
+                viewport={viewport}
+              />
+              <ToolboxEditorRegistration
+                editorId={pageToolboxEditorId}
+                label="Page canvas"
+                viewport={viewport}
+                craftEditorState={craftCanvasState}
+              />
+
+              <div className="h-[calc(100svh-130px)] min-h-[420px]">
+                <Toolbox
+                  viewport={viewport}
+                  onViewportChange={onViewportChange}
+                />
+              </div>
+            </div>
+          </EditorNodeCommandScope>
+        </EditorViewportProvider>
+      </Editor>
+    </ToolboxEditorProvider>
   )
 }
 
@@ -427,11 +479,6 @@ export function EditorShell({
                 Boolean(activeProjectId) &&
                 !projectDetailsQuery.isLoading &&
                 !projectDetailsQuery.isError
-              }
-              statusMessage={
-                projectDetailsQuery.isLoading
-                  ? "Loading project content..."
-                  : "Drag components from the toolbox and save your changes."
               }
               onSave={saveProject}
               onPreview={(content) => setPreviewContent(content)}

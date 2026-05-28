@@ -1,4 +1,6 @@
-export const defaultEditorContent = {
+import type { EditorProjectContent, SerializedTree } from "./editor-content"
+
+export const defaultPageContent: SerializedTree = {
   ROOT: {
     type: { resolvedName: "div" },
     isCanvas: true,
@@ -41,4 +43,13 @@ export const defaultEditorContent = {
     nodes: [],
     linkedNodes: {},
   },
+}
+
+export const defaultEditorContent: EditorProjectContent = {
+  version: 2,
+  page: defaultPageContent,
+  logic: {
+    events: [],
+  },
+  popups: [],
 }

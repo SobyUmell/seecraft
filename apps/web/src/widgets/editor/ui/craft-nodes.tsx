@@ -1,6 +1,7 @@
 "use client"
 
 import { useNode } from "@craftjs/core"
+import type { MouseEvent, ReactNode } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
@@ -12,6 +13,7 @@ import {
   resolveResponsiveProps,
 } from "./editor-responsive"
 import { useEditorViewport } from "./editor-viewport-context"
+import { useEditorNodeCommand } from "./editor-node-command-context"
 
 type TextBlockProps = {
   text: string
@@ -25,12 +27,32 @@ type TextBlockProps = {
   responsive?: Record<string, unknown>
 }
 
+function useNodeContextMenu(nodeId: string) {
+  const nodeCommand = useEditorNodeCommand()
+
+  return (event: MouseEvent<HTMLElement>) => {
+    if (!nodeCommand || nodeId === "ROOT") {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+    nodeCommand.openNodeCommand({
+      nodeId,
+      x: event.clientX,
+      y: event.clientY,
+    })
+  }
+}
+
 export function TextBlock(props: TextBlockProps) {
   const {
+    id,
     connectors: { connect, drag },
     selected,
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -47,6 +69,7 @@ export function TextBlock(props: TextBlockProps) {
         props as unknown as Record<string, unknown>,
         viewport
       )}
+      onContextMenu={handleContextMenu}
       className={cn(
         "my-2 rounded-xl px-1 py-1 leading-tight transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
@@ -86,10 +109,12 @@ type ButtonBlockProps = {
 
 export function ButtonBlock(props: ButtonBlockProps) {
   const {
+    id,
     connectors: { connect, drag },
     selected,
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -106,6 +131,7 @@ export function ButtonBlock(props: ButtonBlockProps) {
         "my-4 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
+      onContextMenu={handleContextMenu}
     >
       <Button
         variant={
@@ -137,7 +163,7 @@ ButtonBlock.craft = {
 
 type CanvasProps = {
   className?: string
-  children?: React.ReactNode
+  children?: ReactNode
   backgroundColor?: string
   borderColor?: string
   textColor?: string
@@ -150,10 +176,12 @@ type CanvasProps = {
 
 export function Canvas(props: CanvasProps) {
   const {
+    id,
     connectors: { connect, drag },
     selected,
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -175,6 +203,7 @@ export function Canvas(props: CanvasProps) {
         props as unknown as Record<string, unknown>,
         viewport
       )}
+      onContextMenu={handleContextMenu}
     >
       {props.children}
     </div>
@@ -197,10 +226,12 @@ type InputBlockProps = {
 
 export function InputBlock(props: InputBlockProps) {
   const {
+    id,
     connectors: { connect, drag },
     selected,
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -217,6 +248,7 @@ export function InputBlock(props: InputBlockProps) {
         "my-3 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
+      onContextMenu={handleContextMenu}
     >
       <Input
         placeholder={String(resolved.placeholder ?? props.placeholder)}
