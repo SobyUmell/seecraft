@@ -20,31 +20,12 @@ export type FlowPosition = {
 }
 
 export type LogicEventType = "click"
-export type LogicActionType = "showPopup"
 
 export type LogicEvent = {
   id: string
   sourceNodeId: string
   eventType: LogicEventType
-  actionType: LogicActionType
-  popupId?: string
   position: FlowPosition
-}
-
-export type PopupFrame = {
-  width: number
-  overlayColor: string
-  panelBackground: string
-  borderRadius: number
-  padding: number
-}
-
-export type PopupDefinition = {
-  id: string
-  name: string
-  content: SerializedTree
-  flowPosition: FlowPosition
-  frame: PopupFrame
 }
 
 export type LogicGraph = {
@@ -55,15 +36,6 @@ export type EditorProjectContent = {
   version: 2
   page: SerializedTree
   logic: LogicGraph
-  popups: PopupDefinition[]
-}
-
-const defaultPopupFrame: PopupFrame = {
-  width: 520,
-  overlayColor: "rgba(15, 23, 42, 0.55)",
-  panelBackground: "var(--background)",
-  borderRadius: 28,
-  padding: 24,
 }
 
 function getResolvedName(type: SerializedNodeType | undefined) {
@@ -212,68 +184,6 @@ export function createDefaultPageContent() {
   }) as SerializedTree
 }
 
-export function createDefaultPopupContent(title = "Popup") {
-  return normalizeSerializedContent({
-    ROOT: {
-      type: { resolvedName: "div" },
-      isCanvas: true,
-      props: {
-        className:
-          "min-h-[220px] rounded-2xl border border-border bg-background p-6",
-      },
-      displayName: "div",
-      custom: {},
-      hidden: false,
-      nodes: ["popup-title", "popup-copy"],
-      linkedNodes: {},
-    },
-    "popup-title": {
-      type: { resolvedName: "TextBlock" },
-      isCanvas: false,
-      props: {
-        text: title,
-        fontSize: 28,
-        color: "var(--foreground)",
-        fontWeight: "700",
-      },
-      displayName: "Text",
-      custom: {},
-      hidden: false,
-      parent: "ROOT",
-      nodes: [],
-      linkedNodes: {},
-    },
-    "popup-copy": {
-      type: { resolvedName: "TextBlock" },
-      isCanvas: false,
-      props: {
-        text: "Customize this popup canvas, then bind it to a click event.",
-        fontSize: 16,
-        color: "var(--muted-foreground)",
-      },
-      displayName: "Text",
-      custom: {},
-      hidden: false,
-      parent: "ROOT",
-      nodes: [],
-      linkedNodes: {},
-    },
-  }) as SerializedTree
-}
-
-export function createPopupDefinition(index: number): PopupDefinition {
-  const id = `popup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
-  const name = `Popup ${index}`
-
-  return {
-    id,
-    name,
-    content: createDefaultPopupContent(name),
-    flowPosition: { x: 480, y: 120 + index * 110 },
-    frame: { ...defaultPopupFrame },
-  }
-}
-
 export function normalizeEditorProjectContent(
   content: Record<string, unknown> | null | undefined
 ): EditorProjectContent {
@@ -292,10 +202,6 @@ export function normalizeEditorProjectContent(
     maybeProject?.version === 2 && Array.isArray(maybeProject.logic?.events)
       ? maybeProject.logic.events
       : []
-  const rawPopups =
-    maybeProject?.version === 2 && Array.isArray(maybeProject.popups)
-      ? maybeProject.popups
-      : []
 
   const events = rawEvents
     .filter(
@@ -308,49 +214,22 @@ export function normalizeEditorProjectContent(
       id: event.id,
       sourceNodeId: event.sourceNodeId,
       eventType: "click" as const,
-      actionType: "showPopup" as const,
-      popupId: typeof event.popupId === "string" ? event.popupId : undefined,
       position: normalizePosition(event.position, {
         x: 360,
         y: 100 + index * 120,
       }),
     }))
 
-  const popups = rawPopups
-    .filter(
-      (popup): popup is PopupDefinition =>
-        Boolean(popup) &&
-        typeof popup.id === "string" &&
-        typeof popup.name === "string"
-    )
-    .map((popup, index) => ({
-      id: popup.id,
-      name: popup.name,
-      content:
-        normalizeSerializedContent(popup.content as Record<string, unknown>) ??
-        createDefaultPopupContent(popup.name),
-      flowPosition: normalizePosition(popup.flowPosition, {
-        x: 480,
-        y: 120 + index * 110,
-      }),
-      frame: {
-        ...defaultPopupFrame,
-        ...(popup.frame && typeof popup.frame === "object" ? popup.frame : {}),
-      },
-    }))
-
   return {
     version: 2,
     page,
     logic: { events },
-    popups,
   }
 }
 
 export function createEditorProjectContent(
   page: SerializedTree,
-  logic: LogicGraph,
-  popups: PopupDefinition[]
+  logic: LogicGraph
 ): EditorProjectContent {
   return {
     version: 2,
@@ -358,10 +237,5 @@ export function createEditorProjectContent(
     logic: {
       events: logic.events.map((event) => ({ ...event })),
     },
-    popups: popups.map((popup) => ({
-      ...popup,
-      frame: { ...popup.frame },
-      flowPosition: { ...popup.flowPosition },
-    })),
   }
 }

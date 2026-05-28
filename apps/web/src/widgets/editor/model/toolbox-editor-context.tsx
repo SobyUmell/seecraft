@@ -13,10 +13,6 @@ import type { ToolboxEditor } from "./use-toolbox-editor"
 
 export const pageToolboxEditorId = "page"
 
-export function getPopupToolboxEditorId(popupId: string) {
-  return `popup:${popupId}`
-}
-
 export type RegisteredToolboxEditor = ToolboxEditor & {
   id: string
   label: string

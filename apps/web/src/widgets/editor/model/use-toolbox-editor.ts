@@ -32,15 +32,25 @@ export function useToolboxEditor({
   viewport,
   craftEditorState,
 }: UseToolboxEditorParams): ToolboxEditor {
-  const { connectors, actions, query } = useEditor()
-  const { selectedNodeId, nodes } = craftEditorState
-  const selectedNode = selectedNodeId ? nodes[selectedNodeId] : null
+  const { connectors, actions, query, selectedNodeId, nodes } = useEditor(
+    (state) => {
+      const [currentSelectedNodeId] = Array.from(state.events.selected)
+
+      return {
+        selectedNodeId: currentSelectedNodeId,
+        nodes: state.nodes,
+      }
+    }
+  )
+  const liveNodes =
+    Object.keys(nodes).length > 0 ? nodes : craftEditorState.nodes
+  const selectedNode = selectedNodeId ? liveNodes[selectedNodeId] : null
   const selectedProps = selectedNode?.data.props as
     | Record<string, unknown>
     | undefined
   const selectedType = getResolvedNodeName(selectedNode?.data.type)
-  const totalNodes = Math.max(Object.keys(nodes).length - 1, 0)
-  const sectionCount = Object.values(nodes).filter(
+  const totalNodes = Math.max(Object.keys(liveNodes).length - 1, 0)
+  const sectionCount = Object.values(liveNodes).filter(
     (node) => node.id !== "ROOT" && node.data.isCanvas
   ).length
 

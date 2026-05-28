@@ -50,7 +50,6 @@ import { ProjectPreview } from "./project-preview"
 import { Toolbox } from "./toolbox"
 import { ToolboxEditorRegistration } from "./toolbox-editor-registration"
 import {
-  clampCanvasWidth,
   defaultEditorCanvasWidth,
   getViewportPresetWidth,
   resolveViewportFromWidth,
@@ -72,7 +71,6 @@ type EditorWorkspaceProps = {
   onPreview: (content: Record<string, unknown>) => void
   isSaving: boolean
   canvasWidth: number
-  onCanvasWidthChange: (width: number) => void
   viewport: EditorViewport
   onViewportChange: (viewport: EditorViewport) => void
 }
@@ -349,7 +347,6 @@ function EditorWorkspace({
   onPreview,
   isSaving,
   canvasWidth,
-  onCanvasWidthChange,
   viewport,
   onViewportChange,
 }: EditorWorkspaceProps) {
@@ -396,7 +393,7 @@ function EditorWorkspace({
       >
         <EditorViewportProvider viewport={viewport}>
           <EditorNodeCommandScope>
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
               <EditorCanvas
                 projectId={projectId}
                 initialContent={initialContent}
@@ -405,8 +402,6 @@ function EditorWorkspace({
                 onPreview={onPreview}
                 isSaving={isSaving}
                 canvasWidth={canvasWidth}
-                onCanvasWidthChange={onCanvasWidthChange}
-                viewport={viewport}
               />
               <ToolboxEditorRegistration
                 editorId={pageToolboxEditorId}
@@ -415,7 +410,7 @@ function EditorWorkspace({
                 craftEditorState={craftCanvasState}
               />
 
-              <div className="h-[calc(100svh-130px)] min-h-[420px]">
+              <div className="min-h-0 xl:sticky xl:top-0 xl:h-full">
                 <Toolbox
                   viewport={viewport}
                   onViewportChange={onViewportChange}
@@ -652,16 +647,25 @@ export function EditorShell({
     setCanvasWidth(getViewportPresetWidth(nextViewport))
   }
 
-  function handleCanvasWidthChange(nextWidth: number) {
-    setCanvasWidth(clampCanvasWidth(nextWidth))
-  }
-
   const isActiveProjectUnavailable =
     Boolean(projectId) && projectDetailsQuery.isError
+  const isProjectEditor = Boolean(projectId)
 
   return (
-    <div className="min-h-svh bg-background p-4 sm:p-6">
-      <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+    <div
+      className={
+        isProjectEditor
+          ? "h-svh overflow-hidden bg-background"
+          : "min-h-svh bg-background p-4 sm:p-6"
+      }
+    >
+      <header
+        className={
+          isProjectEditor
+            ? "fixed top-4 right-4 left-4 z-40 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card/95 px-4 py-3 shadow-lg backdrop-blur"
+            : "mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3"
+        }
+      >
         <div className="flex items-center gap-3">
           <span className="grid size-10 place-items-center rounded-xl border border-border bg-background">
             <Icons.seeCraft className="h-7 w-5" title="SeeCraft" />
@@ -719,7 +723,15 @@ export function EditorShell({
       </header>
 
       {actionMessage ? (
-        <p className="mb-3 text-sm text-muted-foreground">{actionMessage}</p>
+        <p
+          className={
+            isProjectEditor
+              ? "fixed top-[84px] left-4 z-40 text-sm text-muted-foreground"
+              : "mb-3 text-sm text-muted-foreground"
+          }
+        >
+          {actionMessage}
+        </p>
       ) : null}
 
       {projectsQuery.isLoading ? (
@@ -795,7 +807,7 @@ export function EditorShell({
       ) : null}
 
       {!projectsQuery.isLoading && !projectsQuery.isError && projectId ? (
-        <div>
+        <div className="fixed inset-x-4 top-[96px] bottom-4">
           {isActiveProjectUnavailable ? (
             <Card>
               <CardHeader>
@@ -825,7 +837,6 @@ export function EditorShell({
               onPreview={(content) => setPreviewContent(content)}
               isSaving={updateProjectMutation.isPending}
               canvasWidth={canvasWidth}
-              onCanvasWidthChange={handleCanvasWidthChange}
               viewport={viewport}
               onViewportChange={handleViewportChange}
             />

@@ -36,6 +36,113 @@ type ControlProps = {
 
 const defaultFontFamily = "Inter, sans-serif"
 
+function normalizeColorValue(value: string, fallback = "#000000") {
+  const trimmedValue = value.trim()
+
+  if (/^#[0-9a-fA-F]{6}$/.test(trimmedValue)) {
+    return trimmedValue
+  }
+
+  if (/^#[0-9a-fA-F]{3}$/.test(trimmedValue)) {
+    return `#${trimmedValue
+      .slice(1)
+      .split("")
+      .map((character) => character + character)
+      .join("")}`
+  }
+
+  return fallback
+}
+
+function ColorControl({
+  label,
+  propKey,
+  selectedProps,
+  viewport,
+  fallback = "#000000",
+  onUpdateSelectedProp,
+}: ControlProps & {
+  label: string
+  propKey: string
+  fallback?: string
+}) {
+  const color = normalizeColorValue(
+    getStringValue(selectedProps, propKey, viewport),
+    fallback
+  )
+
+  return (
+    <Field label={label}>
+      <div className="flex h-10 items-center gap-2 rounded-xl border border-input bg-background px-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+        <Input
+          type="color"
+          value={color}
+          onChange={(event) => onUpdateSelectedProp(propKey, event.target.value)}
+          className="h-7 w-9 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
+        />
+        <span className="font-mono text-xs text-foreground">{color}</span>
+      </div>
+    </Field>
+  )
+}
+
+function NumberControl({
+  label,
+  propKey,
+  selectedProps,
+  viewport,
+  min = 0,
+  max,
+  step = 1,
+  onUpdateSelectedProp,
+}: ControlProps & {
+  label: string
+  propKey: string
+  min?: number
+  max?: number
+  step?: number
+}) {
+  const currentValue = getNumericValue(selectedProps, propKey, viewport) ?? 0
+
+  function updateValue(value: number) {
+    const nextValue = Math.min(Math.max(value, min), max ?? Number.POSITIVE_INFINITY)
+    onUpdateSelectedProp(propKey, nextValue)
+  }
+
+  return (
+    <Field label={label}>
+      <div className="grid h-10 grid-cols-[36px_minmax(0,1fr)_36px] overflow-hidden rounded-xl border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+        <button
+          type="button"
+          className="border-r border-input text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          onClick={() => updateValue(currentValue - step)}
+        >
+          -
+        </button>
+        <Input
+          type="number"
+          value={currentValue}
+          min={min}
+          max={max}
+          step={step}
+          inputMode="decimal"
+          onChange={(event) =>
+            updateValue(Number(event.target.value || min))
+          }
+          className="h-full rounded-none border-0 bg-transparent text-center shadow-none focus-visible:ring-0"
+        />
+        <button
+          type="button"
+          className="border-l border-input text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
+          onClick={() => updateValue(currentValue + step)}
+        >
+          +
+        </button>
+      </div>
+    </Field>
+  )
+}
+
 function TextBlockControls({
   selectedProps,
   viewport,
@@ -49,23 +156,23 @@ function TextBlockControls({
           onChange={(event) => onUpdateSelectedProp("text", event.target.value)}
         />
       </Field>
-      <Field label="Font size">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "fontSize", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("fontSize", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Text color">
-        <Input
-          value={getStringValue(selectedProps, "color", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("color", event.target.value)
-          }
-        />
-      </Field>
+      <NumberControl
+        label="Font size"
+        propKey="fontSize"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        min={8}
+        max={160}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Text color"
+        propKey="color"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#111827"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <Field label="Font family">
         <NativeSelect
           value={
@@ -155,31 +262,31 @@ function ButtonBlockControls({
           <option value="secondary">Secondary</option>
         </NativeSelect>
       </Field>
-      <Field label="Background color">
-        <Input
-          value={getStringValue(selectedProps, "backgroundColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("backgroundColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Text color">
-        <Input
-          value={getStringValue(selectedProps, "textColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("textColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Font size">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "fontSize", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("fontSize", Number(event.target.value || 0))
-          }
-        />
-      </Field>
+      <ColorControl
+        label="Background color"
+        propKey="backgroundColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#111827"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Text color"
+        propKey="textColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#ffffff"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Font size"
+        propKey="fontSize"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        min={8}
+        max={80}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <Field label="Font family">
         <NativeSelect
           value={
@@ -210,36 +317,30 @@ function ButtonBlockControls({
           <option value="700">Bold</option>
         </NativeSelect>
       </Field>
-      <Field label="Corner radius">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "borderRadius", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp(
-              "borderRadius",
-              Number(event.target.value || 0)
-            )
-          }
-        />
-      </Field>
-      <Field label="Horizontal padding">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "paddingX", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("paddingX", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Vertical padding">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "paddingY", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("paddingY", Number(event.target.value || 0))
-          }
-        />
-      </Field>
+      <NumberControl
+        label="Corner radius"
+        propKey="borderRadius"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={96}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Horizontal padding"
+        propKey="paddingX"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={96}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Vertical padding"
+        propKey="paddingY"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={96}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <input
           type="checkbox"
@@ -269,51 +370,47 @@ function InputBlockControls({
           }
         />
       </Field>
-      <Field label="Text color">
-        <Input
-          value={getStringValue(selectedProps, "textColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("textColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Background color">
-        <Input
-          value={getStringValue(selectedProps, "backgroundColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("backgroundColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Border color">
-        <Input
-          value={getStringValue(selectedProps, "borderColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("borderColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Font size">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "fontSize", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("fontSize", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Corner radius">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "borderRadius", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp(
-              "borderRadius",
-              Number(event.target.value || 0)
-            )
-          }
-        />
-      </Field>
+      <ColorControl
+        label="Text color"
+        propKey="textColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#111827"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Background color"
+        propKey="backgroundColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#ffffff"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Border color"
+        propKey="borderColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#d4d4d8"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Font size"
+        propKey="fontSize"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        min={8}
+        max={80}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Corner radius"
+        propKey="borderRadius"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={96}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
     </div>
   )
 }
@@ -325,77 +422,64 @@ function CanvasControls({
 }: ControlProps) {
   return (
     <div className="grid gap-3">
-      <Field label="Background color">
-        <Input
-          value={getStringValue(selectedProps, "backgroundColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("backgroundColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Border color">
-        <Input
-          value={getStringValue(selectedProps, "borderColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("borderColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Text color">
-        <Input
-          value={getStringValue(selectedProps, "textColor", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("textColor", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Padding">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "padding", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("padding", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Corner radius">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "borderRadius", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp(
-              "borderRadius",
-              Number(event.target.value || 0)
-            )
-          }
-        />
-      </Field>
-      <Field label="Max width">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "maxWidth", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("maxWidth", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Min height">
-        <Input
-          type="number"
-          value={getNumericValue(selectedProps, "minHeight", viewport) ?? ""}
-          onChange={(event) =>
-            onUpdateSelectedProp("minHeight", Number(event.target.value || 0))
-          }
-        />
-      </Field>
-      <Field label="Custom classes">
-        <Input
-          value={getStringValue(selectedProps, "className", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("className", event.target.value)
-          }
-        />
-      </Field>
+      <ColorControl
+        label="Background color"
+        propKey="backgroundColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#ffffff"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Border color"
+        propKey="borderColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#d4d4d8"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <ColorControl
+        label="Text color"
+        propKey="textColor"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        fallback="#111827"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Padding"
+        propKey="padding"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={160}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Corner radius"
+        propKey="borderRadius"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={128}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Max width"
+        propKey="maxWidth"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Min height"
+        propKey="minHeight"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={1600}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
     </div>
   )
 }

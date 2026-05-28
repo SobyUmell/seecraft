@@ -51,5 +51,4 @@ export const defaultEditorContent: EditorProjectContent = {
   logic: {
     events: [],
   },
-  popups: [],
 }

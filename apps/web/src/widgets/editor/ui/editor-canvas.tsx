@@ -20,21 +20,15 @@ import {
 import { Icons } from "@workspace/ui/icons"
 import {
   createEditorProjectContent,
-  createPopupDefinition,
-  type FlowPosition,
   normalizeEditorProjectContent,
   type LogicEvent,
-  type PopupDefinition,
-  type PopupFrame,
   type SerializedTree,
 } from "@/src/entities/project/model/editor-content"
 import {
-  getPopupToolboxEditorId,
   pageToolboxEditorId,
   useToolboxEditorContext,
 } from "../model/toolbox-editor-context"
 import { getNodeKind, getNodeLabel } from "./editor-node-utils"
-import type { EditorViewport } from "./editor-responsive"
 import type { CanvasNodeSummary } from "../model/workflow-types"
 import { EditorVisualCanvas } from "./editor-visual-canvas"
 import { WorkflowDesigner } from "./workflow-designer"
@@ -61,8 +55,6 @@ type EditorCanvasProps = {
   isSaving: boolean
   canSave: boolean
   canvasWidth: number
-  onCanvasWidthChange: (width: number) => void
-  viewport: EditorViewport
 }
 
 export function EditorCanvas({
@@ -73,7 +65,6 @@ export function EditorCanvas({
   isSaving,
   canSave,
   canvasWidth,
-  viewport,
 }: EditorCanvasProps) {
   const { actions, query, selectedNodeId, nodes } = useEditor((state) => {
     const [currentSelectedNodeId] = Array.from(state.events.selected)
@@ -89,8 +80,6 @@ export function EditorCanvas({
     "design"
   )
   const [logicEvents, setLogicEvents] = useState<LogicEvent[]>([])
-  const [popups, setPopups] = useState<PopupDefinition[]>([])
-  const [selectedPopupId, setSelectedPopupId] = useState<string | null>(null)
   const { activeEditorId, setActiveEditorId } = useToolboxEditorContext()
   const historyActions = actions.history as {
     undo?: () => void
@@ -148,8 +137,6 @@ export function EditorCanvas({
       actions.deserialize(serializedInitialContent)
       startTransition(() => {
         setLogicEvents(normalizedInitialProjectContent.logic.events)
-        setPopups(normalizedInitialProjectContent.popups)
-        setSelectedPopupId(null)
         setActiveEditorId(pageToolboxEditorId)
       })
     } catch {
@@ -159,7 +146,6 @@ export function EditorCanvas({
   }, [
     actions,
     normalizedInitialProjectContent.logic.events,
-    normalizedInitialProjectContent.popups,
     projectId,
     serializedInitialContent,
     serializedInitialProjectContent,
@@ -169,23 +155,14 @@ export function EditorCanvas({
   const serializeContent = useCallback(() => {
     const page = JSON.parse(query.serialize()) as SerializedTree
     const pageNodeIds = new Set(Object.keys(page))
-    const popupIds = new Set(popups.map((popup) => popup.id))
     const events = logicEvents
       .filter((event) => pageNodeIds.has(event.sourceNodeId))
-      .map((event) => ({
-        ...event,
-        popupId:
-          event.popupId && popupIds.has(event.popupId)
-            ? event.popupId
-            : undefined,
-      }))
 
-    return createEditorProjectContent(
-      page,
-      { events },
-      popups
-    ) as unknown as Record<string, unknown>
-  }, [logicEvents, popups, query])
+    return createEditorProjectContent(page, { events }) as unknown as Record<
+      string,
+      unknown
+    >
+  }, [logicEvents, query])
 
   function handleSave() {
     if (!canSave) {
@@ -203,109 +180,9 @@ export function EditorCanvas({
     onPreview(serializeContent())
   }
 
-  const handleCreatePopup = useCallback(() => {
-    const popup = createPopupDefinition(popups.length + 1)
-
-    setPopups((currentPopups) => [...currentPopups, popup])
-    setSelectedPopupId(popup.id)
-    setActiveEditorId(getPopupToolboxEditorId(popup.id))
-    setActiveSurface("design")
-  }, [popups.length, setActiveEditorId])
-
   const handleSelectPage = useCallback(() => {
-    setSelectedPopupId(null)
     setActiveEditorId(pageToolboxEditorId)
   }, [setActiveEditorId])
-
-  const handleSelectPopup = useCallback(
-    (popupId: string | null) => {
-      setSelectedPopupId(popupId)
-      setActiveEditorId(
-        popupId ? getPopupToolboxEditorId(popupId) : pageToolboxEditorId
-      )
-    },
-    [setActiveEditorId]
-  )
-
-  const updatePopup = useCallback(
-    (popupId: string, patch: Partial<PopupDefinition>) => {
-      setPopups((currentPopups) =>
-        currentPopups.map((popup) =>
-          popup.id === popupId ? { ...popup, ...patch } : popup
-        )
-      )
-    },
-    []
-  )
-
-  const updatePopupFrame = useCallback(
-    (popupId: string, key: keyof PopupFrame, value: number | string) => {
-      setPopups((currentPopups) =>
-        currentPopups.map((popup) =>
-          popup.id === popupId && popup.frame[key] !== value
-            ? { ...popup, frame: { ...popup.frame, [key]: value } }
-            : popup
-        )
-      )
-    },
-    []
-  )
-
-  const updatePopupContent = useCallback(
-    (popupId: string, content: SerializedTree) => {
-      setPopups((currentPopups) =>
-        currentPopups.map((popup) => {
-          if (popup.id !== popupId) {
-            return popup
-          }
-
-          if (JSON.stringify(popup.content) === JSON.stringify(content)) {
-            return popup
-          }
-
-          return { ...popup, content }
-        })
-      )
-    },
-    []
-  )
-
-  const updatePopupPosition = useCallback(
-    (popupId: string, position: FlowPosition) => {
-      setPopups((currentPopups) =>
-        currentPopups.map((popup) => {
-          if (
-            popup.id !== popupId ||
-            (popup.flowPosition.x === position.x &&
-              popup.flowPosition.y === position.y)
-          ) {
-            return popup
-          }
-
-          return { ...popup, flowPosition: position }
-        })
-      )
-    },
-    []
-  )
-
-  const deletePopup = useCallback(
-    (popupId: string) => {
-      setPopups((currentPopups) =>
-        currentPopups.filter((popup) => popup.id !== popupId)
-      )
-      setLogicEvents((currentEvents) =>
-        currentEvents.map((event) =>
-          event.popupId === popupId ? { ...event, popupId: undefined } : event
-        )
-      )
-      if (selectedPopupId === popupId) {
-        setSelectedPopupId(null)
-        setActiveEditorId(pageToolboxEditorId)
-      }
-    },
-    [selectedPopupId, setActiveEditorId]
-  )
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -374,8 +251,8 @@ export function EditorCanvas({
   }
 
   return (
-    <Card className="h-full min-h-[520px] overflow-hidden border-border bg-card">
-      <CardHeader className="gap-4">
+    <Card className="flex h-full min-h-0 flex-col overflow-hidden border-border bg-card">
+      <CardHeader className="shrink-0 gap-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-2">
             <Button
@@ -415,11 +292,11 @@ export function EditorCanvas({
         </div>
       </CardHeader>
 
-      <CardContent className="flex h-[calc(100%-164px)] flex-col overflow-hidden p-4">
+      <CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
         <Tabs
           value={activeSurface}
           onValueChange={handleSurfaceChange}
-          className="min-h-0 flex-1 overflow-hidden"
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm">
             <TabsList>
@@ -430,15 +307,12 @@ export function EditorCanvas({
               <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1.5">
                 {logicEvents.length} events
               </span>
-              <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1.5">
-                {popups.length} popups
-              </span>
             </div>
           </div>
 
           <TabsContent
             value="design"
-            className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border/70 bg-muted/30"
+            className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border/70 bg-muted/30 data-[state=active]:flex data-[state=active]:flex-col"
           >
             <div className="flex h-full min-h-0 flex-col overflow-hidden">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-background/75 p-3">
@@ -447,26 +321,14 @@ export function EditorCanvas({
                     Visual workspace
                   </div>
                   <p className="text-xs leading-5 text-muted-foreground">
-                    Arrange the page canvas and popup canvases in one space.
+                    Arrange the page canvas in the visual workspace.
                   </p>
                 </div>
-                <Button type="button" size="sm" onClick={handleCreatePopup}>
-                  Create popup
-                </Button>
               </div>
               <div className="min-h-0 flex-1">
                 <EditorVisualCanvas
                   stageWidth={stageWidth}
-                  popups={popups}
-                  selectedPopupId={selectedPopupId}
-                  viewport={viewport}
                   onSelectPage={handleSelectPage}
-                  onSelectPopup={handleSelectPopup}
-                  onUpdatePopup={updatePopup}
-                  onUpdatePopupFrame={updatePopupFrame}
-                  onUpdatePopupContent={updatePopupContent}
-                  onUpdatePopupPosition={updatePopupPosition}
-                  onDeletePopup={deletePopup}
                 />
               </div>
             </div>
@@ -474,13 +336,12 @@ export function EditorCanvas({
 
           <TabsContent
             value="workflow"
-            className="min-h-0 flex-1 overflow-auto"
+            className="min-h-0 flex-1 overflow-hidden data-[state=active]:block"
           >
             <WorkflowDesigner
               canvasNodes={canvasNodeSummaries}
               events={logicEvents}
               onEventsChange={setLogicEvents}
-              popups={popups}
             />
           </TabsContent>
         </Tabs>

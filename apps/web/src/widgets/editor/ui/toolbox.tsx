@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Card, CardContent } from "@workspace/ui/components/card"
-import { Tabs, TabsContent } from "@workspace/ui/components/tabs"
+import { Tabs } from "@workspace/ui/components/tabs"
 import { useToolboxEditorContext } from "../model/toolbox-editor-context"
 import { ToolboxHeader } from "./toolbox-header"
 import { ToolboxInsertPanel } from "./toolbox-insert-panel"
@@ -27,11 +27,11 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
   }
 
   return (
-    <Card className="h-full overflow-hidden">
+    <Card className="h-full min-h-0 overflow-hidden">
       <Tabs
         value={activePanel}
         onValueChange={handlePanelChange}
-        className="h-full gap-0"
+        className="flex h-full min-h-0 flex-col gap-0"
       >
         <ToolboxHeader
           viewport={viewport}
@@ -41,9 +41,9 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
           onViewportChange={onViewportChange}
         />
 
-        <CardContent className="h-[calc(100%-250px)] overflow-y-auto p-4">
-          <TabsContent value="insert" className="mt-0 block">
-            {editor ? (
+        <CardContent className="min-h-0 flex-1 overflow-y-auto p-4">
+          {activePanel === "insert" ? (
+            editor ? (
               <ToolboxInsertPanel
                 connectors={editor.connectors}
                 onInsert={editor.insertComponent}
@@ -52,10 +52,10 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               <p className="text-xs leading-5 text-muted-foreground">
                 Select a canvas to add components.
               </p>
-            )}
-          </TabsContent>
+            )
+          ) : null}
 
-          <TabsContent value="style" className="mt-0 block">
+          {activePanel === "style" ? (
             <ToolboxStyleInspector
               selectedNodeId={editor?.selectedNodeId}
               selectedNode={editor?.selectedNode ?? null}
@@ -69,7 +69,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
                 editor?.clearViewportOverrides()
               }
             />
-          </TabsContent>
+          ) : null}
         </CardContent>
       </Tabs>
     </Card>

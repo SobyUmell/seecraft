@@ -11,7 +11,6 @@ import { Button } from "@workspace/ui/components/button"
 import type {
   FlowPosition,
   LogicEvent,
-  PopupDefinition,
 } from "@/src/entities/project/model/editor-content"
 import type {
   CanvasNodeSummary,
@@ -23,7 +22,6 @@ type WorkflowDesignerProps = {
   canvasNodes: CanvasNodeSummary[]
   events: LogicEvent[]
   onEventsChange: (events: LogicEvent[]) => void
-  popups: PopupDefinition[]
 }
 
 type DragState = {
@@ -37,7 +35,7 @@ type DragState = {
 const actionNodeWidth = 220
 const actionNodeHeight = 92
 const eventNodeWidth = 300
-const eventNodeHeight = 262
+const eventNodeHeight = 176
 const canvasPadding = 48
 const eventColumnX = 440
 
@@ -115,7 +113,6 @@ function ActionNodeCard({
 function EventNodeCard({
   event,
   position,
-  popups,
   onDelete,
   onPointerDown,
   onPointerMove,
@@ -124,7 +121,6 @@ function EventNodeCard({
 }: {
   event: LogicEvent
   position: FlowPosition
-  popups: PopupDefinition[]
   onDelete: (eventId: string) => void
   onPointerDown: (
     event: PointerEvent<HTMLDivElement>,
@@ -168,31 +164,6 @@ function EventNodeCard({
           <option value="click">Click</option>
         </NativeSelect>
       </Field>
-      <Field label="Action">
-        <NativeSelect
-          value={event.actionType}
-          onChange={() => onUpdate(event.id, { actionType: "showPopup" })}
-        >
-          <option value="showPopup">Show popup</option>
-        </NativeSelect>
-      </Field>
-      <Field label="Popup canvas">
-        <NativeSelect
-          value={event.popupId ?? ""}
-          onChange={(changeEvent) =>
-            onUpdate(event.id, {
-              popupId: changeEvent.target.value || undefined,
-            })
-          }
-        >
-          <option value="">Select popup</option>
-          {popups.map((popup) => (
-            <option key={popup.id} value={popup.id}>
-              {popup.name}
-            </option>
-          ))}
-        </NativeSelect>
-      </Field>
       <Button
         type="button"
         size="sm"
@@ -209,7 +180,6 @@ export function WorkflowDesigner({
   canvasNodes,
   events,
   onEventsChange,
-  popups,
 }: WorkflowDesignerProps) {
   const dragStateRef = useRef<DragState | null>(null)
   const [contextMenu, setContextMenu] = useState<WorkflowContextMenu | null>(
@@ -297,14 +267,12 @@ export function WorkflowDesigner({
           id: createEventId(),
           sourceNodeId,
           eventType: "click",
-          actionType: "showPopup",
-          popupId: popups[0]?.id,
           position: getFallbackEventPosition(sourcePosition, sourceEventCount),
         },
       ])
       setContextMenu(null)
     },
-    [actionPositions, events, onEventsChange, popups]
+    [actionPositions, events, onEventsChange]
   )
   const updateEventPosition = useCallback(
     (eventId: string, position: FlowPosition) => {
@@ -373,7 +341,7 @@ export function WorkflowDesigner({
   }
 
   return (
-    <div className="relative h-full min-h-[620px] overflow-auto rounded-[28px] border border-border/70 bg-muted/30">
+    <div className="relative h-full min-h-0 overflow-auto rounded-[28px] border border-border/70 bg-muted/30">
       <div
         className="relative bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
         style={{ width: canvasSize.width, height: canvasSize.height }}
@@ -431,7 +399,6 @@ export function WorkflowDesigner({
             key={event.id}
             event={event}
             position={position}
-            popups={popups}
             onDelete={deleteEvent}
             onPointerDown={handleEventPointerDown}
             onPointerMove={handleEventPointerMove}
