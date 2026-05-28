@@ -13,6 +13,8 @@ import {
   usePublishProject,
   useUpdateProject,
 } from "@/src/shared/api/generated/seecraft"
+import type { Project } from "@/src/shared/api/generated/model"
+import { customInstance } from "@/src/shared/api/http-client"
 import { defaultEditorContent } from "@/src/entities/project/model/default-content"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -22,6 +24,15 @@ import {
   CardHeader,
   CardTitle,
 } from "@workspace/ui/components/card"
+import { Input } from "@workspace/ui/components/input"
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@workspace/ui/components/table"
 import { Icons } from "@workspace/ui/icons"
 import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
@@ -36,7 +47,6 @@ import {
   type CraftEditorState,
 } from "../model/craft-editor-state"
 import { ProjectPreview } from "./project-preview"
-import { ProjectsSidebar } from "./projects-sidebar"
 import { Toolbox } from "./toolbox"
 import { ToolboxEditorRegistration } from "./toolbox-editor-registration"
 import {
@@ -65,6 +75,270 @@ type EditorWorkspaceProps = {
   onCanvasWidthChange: (width: number) => void
   viewport: EditorViewport
   onViewportChange: (viewport: EditorViewport) => void
+}
+
+type ProjectSortKey = "title" | "updatedAt" | "createdAt" | "isPublished"
+
+type ProjectSortDirection = "asc" | "desc"
+
+type ProjectsTableProps = {
+  projects: Project[]
+  onCreateProject: () => void
+  onOpenProject: (projectId: string) => void
+  onEditProject: (project: Project) => void
+  onDeleteProject: (project: Project) => void
+  isCreating: boolean
+  deletingProjectId: string | null
+}
+
+function formatProjectDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value))
+}
+
+function ProjectsTable({
+  projects,
+  onCreateProject,
+  onOpenProject,
+  onEditProject,
+  onDeleteProject,
+  isCreating,
+  deletingProjectId,
+}: ProjectsTableProps) {
+  const [search, setSearch] = useState("")
+  const [sortKey, setSortKey] = useState<ProjectSortKey>("updatedAt")
+  const [sortDirection, setSortDirection] =
+    useState<ProjectSortDirection>("desc")
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageSize, setPageSize] = useState(5)
+
+  const filteredProjects = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase()
+
+    return projects.filter((project) => {
+      if (!normalizedSearch) {
+        return true
+      }
+
+      return [project.title, project.description ?? ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedSearch)
+    })
+  }, [projects, search])
+
+  const sortedProjects = useMemo(() => {
+    return [...filteredProjects].sort((left, right) => {
+      let comparison = 0
+
+      if (sortKey === "title") {
+        comparison = left.title.localeCompare(right.title)
+      }
+
+      if (sortKey === "isPublished") {
+        comparison = Number(left.isPublished) - Number(right.isPublished)
+      }
+
+      if (sortKey === "updatedAt" || sortKey === "createdAt") {
+        comparison =
+          new Date(left[sortKey]).getTime() - new Date(right[sortKey]).getTime()
+      }
+
+      return sortDirection === "asc" ? comparison : -comparison
+    })
+  }, [filteredProjects, sortDirection, sortKey])
+
+  const pageCount = Math.max(1, Math.ceil(sortedProjects.length / pageSize))
+  const currentPageIndex = Math.min(pageIndex, pageCount - 1)
+  const paginatedProjects = sortedProjects.slice(
+    currentPageIndex * pageSize,
+    currentPageIndex * pageSize + pageSize
+  )
+
+  function changeSort(nextSortKey: ProjectSortKey) {
+    setPageIndex(0)
+    setSortKey((currentSortKey) => {
+      if (currentSortKey === nextSortKey) {
+        setSortDirection((currentDirection) =>
+          currentDirection === "asc" ? "desc" : "asc"
+        )
+        return currentSortKey
+      }
+
+      setSortDirection(nextSortKey === "title" ? "asc" : "desc")
+      return nextSortKey
+    })
+  }
+
+  function getSortLabel(nextSortKey: ProjectSortKey) {
+    if (sortKey !== nextSortKey) {
+      return ""
+    }
+
+    return sortDirection === "asc" ? " asc" : " desc"
+  }
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <CardTitle>Projects</CardTitle>
+          <CardDescription>
+            Search, sort, edit, and delete your projects.
+          </CardDescription>
+        </div>
+        <Button onClick={onCreateProject} disabled={isCreating}>
+          {isCreating ? "Creating..." : "New project"}
+        </Button>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Input
+            className="sm:max-w-sm"
+            placeholder="Search projects..."
+            value={search}
+            onChange={(event) => {
+              setSearch(event.target.value)
+              setPageIndex(0)
+            }}
+          />
+          <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            Rows
+            <select
+              className="h-8 rounded-lg border border-border bg-background px-2 text-foreground"
+              value={pageSize}
+              onChange={(event) => {
+                setPageSize(Number(event.target.value))
+                setPageIndex(0)
+              }}
+            >
+              {[5, 10, 20].map((size) => (
+                <option key={size} value={size}>
+                  {size}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>
+                <Button variant="ghost" onClick={() => changeSort("title")}>
+                  Title{getSortLabel("title")}
+                </Button>
+              </TableHead>
+              <TableHead>Description</TableHead>
+              <TableHead>
+                <Button
+                  variant="ghost"
+                  onClick={() => changeSort("isPublished")}
+                >
+                  Status{getSortLabel("isPublished")}
+                </Button>
+              </TableHead>
+              <TableHead>
+                <Button variant="ghost" onClick={() => changeSort("updatedAt")}>
+                  Updated{getSortLabel("updatedAt")}
+                </Button>
+              </TableHead>
+              <TableHead>
+                <Button variant="ghost" onClick={() => changeSort("createdAt")}>
+                  Created{getSortLabel("createdAt")}
+                </Button>
+              </TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {paginatedProjects.length > 0 ? (
+              paginatedProjects.map((project) => (
+                <TableRow key={project.id}>
+                  <TableCell className="font-medium">{project.title}</TableCell>
+                  <TableCell className="max-w-[260px] truncate text-muted-foreground">
+                    {project.description || "No description"}
+                  </TableCell>
+                  <TableCell>
+                    {project.isPublished ? "Published" : "Draft"}
+                  </TableCell>
+                  <TableCell>{formatProjectDate(project.updatedAt)}</TableCell>
+                  <TableCell>{formatProjectDate(project.createdAt)}</TableCell>
+                  <TableCell>
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onOpenProject(project.id)}
+                      >
+                        Open
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => onEditProject(project)}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => onDeleteProject(project)}
+                        disabled={deletingProjectId === project.id}
+                      >
+                        {deletingProjectId === project.id
+                          ? "Deleting..."
+                          : "Delete"}
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell
+                  colSpan={6}
+                  className="h-24 text-center text-muted-foreground"
+                >
+                  No projects found.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+
+        <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Showing {paginatedProjects.length} of {sortedProjects.length} project
+            {sortedProjects.length === 1 ? "" : "s"}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPageIndex(Math.max(0, currentPageIndex - 1))}
+              disabled={currentPageIndex === 0}
+            >
+              Previous
+            </Button>
+            <span>
+              Page {currentPageIndex + 1} of {pageCount}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPageIndex(currentPageIndex + 1)}
+              disabled={currentPageIndex >= pageCount - 1}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  )
 }
 
 function EditorWorkspace({
@@ -173,6 +447,7 @@ export function EditorShell({
   const createProjectMutation = useCreateProject()
   const updateProjectMutation = useUpdateProject()
   const publishProjectMutation = usePublishProject()
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null)
 
   const projects = useMemo(
     () => projectsQuery.data?.data.projects ?? [],
@@ -182,9 +457,8 @@ export function EditorShell({
     () => resolveViewportFromWidth(canvasWidth),
     [canvasWidth]
   )
-  const firstProjectId = projects[0]?.id ?? null
 
-  const activeProjectId = projectId ?? firstProjectId
+  const activeProjectId = projectId ?? null
 
   const projectDetailsQuery = useGetProjectById(activeProjectId ?? "", {
     query: {
@@ -192,25 +466,6 @@ export function EditorShell({
       enabled: Boolean(activeProjectId),
     },
   })
-
-  useEffect(() => {
-    if (
-      projectId ||
-      projectsQuery.isLoading ||
-      projectsQuery.isError ||
-      !firstProjectId
-    ) {
-      return
-    }
-
-    router.replace(`/projects/${firstProjectId}`)
-  }, [
-    firstProjectId,
-    projectId,
-    projectsQuery.isError,
-    projectsQuery.isLoading,
-    router,
-  ])
 
   async function createProject() {
     const response = await createProjectMutation.mutateAsync({
@@ -222,6 +477,83 @@ export function EditorShell({
 
     await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
     router.push(`/projects/${response.data.id}`)
+  }
+
+  async function editProject(project: Project) {
+    if (typeof window === "undefined") {
+      return
+    }
+
+    const title = window.prompt("Project title", project.title)
+    if (title === null) {
+      return
+    }
+
+    const trimmedTitle = title.trim()
+    if (trimmedTitle.length < 2) {
+      setActionMessage("Project title must be at least 2 characters")
+      return
+    }
+
+    const description = window.prompt(
+      "Project description",
+      project.description ?? ""
+    )
+    if (description === null) {
+      return
+    }
+
+    try {
+      await updateProjectMutation.mutateAsync({
+        projectId: project.id,
+        data: {
+          title: trimmedTitle,
+          description: description.trim(),
+          content: project.content,
+        },
+      })
+
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+        activeProjectId === project.id
+          ? projectDetailsQuery.refetch()
+          : undefined,
+      ])
+      setActionMessage("Project updated")
+    } catch (error) {
+      setActionMessage(
+        error instanceof Error ? error.message : "Could not update project"
+      )
+    }
+  }
+
+  async function deleteProject(project: Project) {
+    if (typeof window === "undefined") {
+      return
+    }
+
+    const confirmed = window.confirm(`Delete "${project.title}"?`)
+    if (!confirmed) {
+      return
+    }
+
+    try {
+      setDeletingProjectId(project.id)
+      await customInstance(`/api/projects/${project.id}`, { method: "DELETE" })
+      await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
+
+      if (activeProjectId === project.id) {
+        router.push("/")
+      }
+
+      setActionMessage("Project deleted")
+    } catch (error) {
+      setActionMessage(
+        error instanceof Error ? error.message : "Could not delete project"
+      )
+    } finally {
+      setDeletingProjectId(null)
+    }
   }
 
   async function saveProject(content: Record<string, unknown>) {
@@ -421,7 +753,8 @@ export function EditorShell({
 
       {!projectsQuery.isLoading &&
       !projectsQuery.isError &&
-      projects.length === 0 ? (
+      projects.length === 0 &&
+      !projectId ? (
         <Card>
           <CardHeader>
             <CardTitle>No projects yet</CardTitle>
@@ -444,24 +777,32 @@ export function EditorShell({
 
       {!projectsQuery.isLoading &&
       !projectsQuery.isError &&
-      projects.length > 0 ? (
-        <div className="grid gap-4 lg:grid-cols-[280px_1fr]">
-          <div className="h-[calc(100svh-130px)] min-h-[420px]">
-            <ProjectsSidebar
-              projects={projects}
-              selectedProjectId={activeProjectId}
-              onSelectProject={navigateToProject}
-              onCreateProject={createProject}
-            />
-          </div>
+      projects.length > 0 &&
+      !projectId ? (
+        <ProjectsTable
+          projects={projects}
+          onCreateProject={createProject}
+          onOpenProject={navigateToProject}
+          onEditProject={(project) => {
+            void editProject(project)
+          }}
+          onDeleteProject={(project) => {
+            void deleteProject(project)
+          }}
+          isCreating={createProjectMutation.isPending}
+          deletingProjectId={deletingProjectId}
+        />
+      ) : null}
 
+      {!projectsQuery.isLoading && !projectsQuery.isError && projectId ? (
+        <div>
           {isActiveProjectUnavailable ? (
             <Card>
               <CardHeader>
                 <CardTitle>Project unavailable</CardTitle>
                 <CardDescription>
-                  This project could not be loaded. Pick another project from
-                  the sidebar.
+                  This project could not be loaded. Return to the projects list
+                  and pick another project.
                 </CardDescription>
               </CardHeader>
             </Card>

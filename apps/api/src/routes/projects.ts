@@ -93,6 +93,28 @@ projectsRouter.put("/:projectId", async (c) => {
   return c.json(project)
 })
 
+projectsRouter.delete("/:projectId", async (c) => {
+  const auth = c.get("auth")
+  const projectId = c.req.param("projectId")
+
+  const existing = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ownerId: auth.userId,
+    },
+  })
+
+  if (!existing) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  const project = await prisma.project.delete({
+    where: { id: projectId },
+  })
+
+  return c.json(project)
+})
+
 projectsRouter.patch("/:projectId/publish", async (c) => {
   const auth = c.get("auth")
   const projectId = c.req.param("projectId")
