@@ -1,7 +1,6 @@
 import { IBM_Plex_Mono, Manrope } from "next/font/google"
 
 import "@workspace/ui/globals.css"
-import "@xyflow/react/dist/style.css"
 import { QueryProvider } from "@/src/app/providers/query-provider"
 import { cn } from "@workspace/ui/lib/utils"
 

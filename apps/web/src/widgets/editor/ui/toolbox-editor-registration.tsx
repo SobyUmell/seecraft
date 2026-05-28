@@ -28,8 +28,9 @@ export function ToolboxEditorRegistration({
       ...editor,
       id: editorId,
       label,
+      viewport,
     }),
-    [editor, editorId, label]
+    [editor, editorId, label, viewport]
   )
 
   useRegisterToolboxEditor(registeredEditor)
