@@ -149,6 +149,39 @@ function getSizeStyles(resolved: Record<string, unknown>): Pick<
   }
 }
 
+function toAlignSelf(value: unknown): CSSProperties["alignSelf"] {
+  if (
+    value === "auto" ||
+    value === "flex-start" ||
+    value === "center" ||
+    value === "flex-end" ||
+    value === "stretch"
+  ) {
+    return value
+  }
+
+  return undefined
+}
+
+function toFlexDirection(value: unknown): CSSProperties["flexDirection"] {
+  if (value === "row" || value === "column") {
+    return value
+  }
+
+  return undefined
+}
+
+export function getBlockWrapperStyle(
+  props: Record<string, unknown> | undefined,
+  viewport: EditorViewport
+): CSSProperties {
+  const resolved = resolveResponsiveProps(props, viewport)
+
+  return {
+    alignSelf: toAlignSelf(resolved.alignSelf),
+  }
+}
+
 export function getTextBlockStyle(
   props: Record<string, unknown> | undefined,
   viewport: EditorViewport
@@ -156,6 +189,7 @@ export function getTextBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getBlockWrapperStyle(props, viewport),
     ...getSizeStyles(resolved),
     fontSize: toCssLength(resolved.fontSize) ?? "20px",
     color: toStringValue(resolved.color),
@@ -174,6 +208,7 @@ export function getButtonBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getBlockWrapperStyle(props, viewport),
     ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     color: toStringValue(resolved.textColor),
@@ -219,6 +254,7 @@ export function getCanvasStyle(
   const paddingY = toCssLength(resolved.paddingY)
 
   return {
+    ...getBlockWrapperStyle(props, viewport),
     ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     borderColor: toStringValue(resolved.borderColor),
@@ -227,6 +263,9 @@ export function getCanvasStyle(
     padding,
     paddingInline: paddingX,
     paddingBlock: paddingY,
+    display: "flex",
+    flexDirection: toFlexDirection(resolved.direction) ?? "column",
+    gap: toCssLength(resolved.gap),
     minHeight,
     marginInline: maxWidth ? "auto" : undefined,
   }

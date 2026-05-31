@@ -233,6 +233,49 @@ function TextControl({
   )
 }
 
+function AlignmentControl({
+  selectedProps,
+  viewport,
+  onUpdateSelectedProp,
+}: ControlProps) {
+  return (
+    <Field label="Alignment">
+      <NativeSelect
+        value={getStringValue(selectedProps, "alignSelf", viewport) || "auto"}
+        onChange={(event) =>
+          onUpdateSelectedProp("alignSelf", event.target.value)
+        }
+      >
+        <option value="auto">Auto</option>
+        <option value="flex-start">Start</option>
+        <option value="center">Center</option>
+        <option value="flex-end">End</option>
+        <option value="stretch">Stretch</option>
+      </NativeSelect>
+    </Field>
+  )
+}
+
+function DirectionControl({
+  selectedProps,
+  viewport,
+  onUpdateSelectedProp,
+}: ControlProps) {
+  return (
+    <Field label="Direction">
+      <NativeSelect
+        value={getStringValue(selectedProps, "direction", viewport) || "column"}
+        onChange={(event) =>
+          onUpdateSelectedProp("direction", event.target.value)
+        }
+      >
+        <option value="column">Column</option>
+        <option value="row">Row</option>
+      </NativeSelect>
+    </Field>
+  )
+}
+
 function TextBlockControls({
   selectedProps,
   viewport,
@@ -295,7 +338,7 @@ function TextBlockControls({
           <option value="700">Bold</option>
         </NativeSelect>
       </Field>
-      <Field label="Alignment">
+      <Field label="Text alignment">
         <NativeSelect
           value={getStringValue(selectedProps, "textAlign", viewport) || "left"}
           onChange={(event) =>
@@ -307,6 +350,11 @@ function TextBlockControls({
           <option value="right">Right</option>
         </NativeSelect>
       </Field>
+      <AlignmentControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <TextControl
         label="Line height"
         propKey="lineHeight"
@@ -488,6 +536,11 @@ function ButtonBlockControls({
         />
         Full width button
       </label>
+      <AlignmentControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <SizeControls
         selectedProps={selectedProps}
         viewport={viewport}
@@ -608,6 +661,11 @@ function InputBlockControls({
         max={96}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
+      <AlignmentControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <SizeControls
         selectedProps={selectedProps}
         viewport={viewport}
@@ -678,6 +736,24 @@ function CanvasControls({
         selectedProps={selectedProps}
         viewport={viewport}
         max={128}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <AlignmentControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <DirectionControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Gap"
+        propKey="gap"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={160}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl

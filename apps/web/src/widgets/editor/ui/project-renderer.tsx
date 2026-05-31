@@ -10,6 +10,7 @@ import {
 import { customInstance } from "@/src/shared/api/http-client"
 import {
   getButtonBlockStyle,
+  getBlockWrapperStyle,
   getCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
@@ -122,7 +123,11 @@ export function ProjectRenderer({
 
     if (nodeType === "ButtonBlock") {
       return (
-        <div key={nodeId} className="my-4">
+        <div
+          key={nodeId}
+          className="my-4"
+          style={getBlockWrapperStyle(props, resolvedViewport)}
+        >
           <Button
             type="submit"
             variant={
@@ -140,7 +145,11 @@ export function ProjectRenderer({
 
     if (nodeType === "InputBlock") {
       return (
-        <div key={nodeId} className="my-3">
+        <div
+          key={nodeId}
+          className="my-3"
+          style={getBlockWrapperStyle(props, resolvedViewport)}
+        >
           <Input
             name={getInputName(props, nodeId)}
             placeholder={String(resolved.placeholder ?? "Input")}

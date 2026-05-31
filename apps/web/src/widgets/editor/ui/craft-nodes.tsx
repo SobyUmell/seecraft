@@ -7,6 +7,7 @@ import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   getButtonBlockStyle,
+  getBlockWrapperStyle,
   getCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
@@ -24,6 +25,7 @@ type TextBlockProps = {
   textAlign?: "left" | "center" | "right"
   lineHeight?: string
   letterSpacing?: string
+  alignSelf?: string
   width?: number
   minWidth?: number
   maxWidth?: number
@@ -106,6 +108,7 @@ type ButtonBlockProps = {
   borderRadius?: number
   paddingX?: number
   paddingY?: number
+  alignSelf?: string
   width?: number
   minWidth?: number
   maxWidth?: number
@@ -136,6 +139,10 @@ export function ButtonBlock(props: ButtonBlockProps) {
       className={cn(
         "my-4 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
+      style={getBlockWrapperStyle(
+        props as unknown as Record<string, unknown>,
+        viewport
       )}
       onContextMenu={handleContextMenu}
     >
@@ -177,6 +184,9 @@ type CanvasProps = {
   padding?: number
   paddingX?: number
   paddingY?: number
+  alignSelf?: string
+  direction?: "row" | "column"
+  gap?: number
   width?: number
   minWidth?: number
   maxWidth?: number
@@ -277,6 +287,7 @@ type InputBlockProps = {
   lineHeight?: string
   letterSpacing?: string
   borderRadius?: number
+  alignSelf?: string
   width?: number
   minWidth?: number
   maxWidth?: number
@@ -306,6 +317,10 @@ export function InputBlock(props: InputBlockProps) {
       className={cn(
         "my-3 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
+      style={getBlockWrapperStyle(
+        props as unknown as Record<string, unknown>,
+        viewport
       )}
       onContextMenu={handleContextMenu}
     >
