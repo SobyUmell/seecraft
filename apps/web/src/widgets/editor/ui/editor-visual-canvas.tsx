@@ -13,7 +13,7 @@ import {
 } from "react-zoom-pan-pinch"
 import { Button } from "@workspace/ui/components/button"
 import type { FlowPosition } from "@/src/entities/project/model/editor-content"
-import { ButtonBlock, TextBlock } from "./craft-nodes"
+import { ButtonBlock, Canvas, TextBlock } from "./craft-nodes"
 
 type EditorVisualCanvasProps = {
   stageWidth: number
@@ -138,9 +138,10 @@ function RegularCanvasCard({
         <div data-canvas-stage="true" style={{ width: stageWidth }}>
           <Frame>
             <Element
-              is="div"
+              is={Canvas}
               canvas
-              className="min-h-[480px] rounded-2xl border border-border bg-background p-8"
+              className="min-h-[480px] border border-border bg-background"
+              padding={32}
             >
               <TextBlock
                 text="Start editing your landing page"

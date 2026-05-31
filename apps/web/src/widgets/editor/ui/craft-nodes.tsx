@@ -8,6 +8,7 @@ import { cn } from "@workspace/ui/lib/utils"
 import {
   getButtonBlockStyle,
   getCanvasStyle,
+  getPageCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
   resolveResponsiveProps,
@@ -177,6 +178,7 @@ type CanvasProps = {
   paddingX?: number
   paddingY?: number
   alignSelf?: string
+  alignItems?: string
   direction?: "row" | "column"
   gap?: number
   width?: number
@@ -208,11 +210,13 @@ export function Canvas(props: CanvasProps) {
         }
       }}
       className={cn(
-        "min-h-[360px] rounded-3xl border transition-all hover:border-border",
+        id === "ROOT"
+          ? "min-h-[360px] border transition-all hover:border-border"
+          : "min-h-[360px] rounded-3xl border transition-all hover:border-border",
         String(resolved.className ?? props.className ?? ""),
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
-      style={getCanvasStyle(
+      style={(id === "ROOT" ? getPageCanvasStyle : getCanvasStyle)(
         props as unknown as Record<string, unknown>,
         viewport
       )}

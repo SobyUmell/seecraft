@@ -2,14 +2,14 @@ import type { EditorProjectContent, SerializedTree } from "./editor-content"
 
 export const defaultPageContent: SerializedTree = {
   ROOT: {
-    type: { resolvedName: "div" },
+    type: { resolvedName: "Canvas" },
     isCanvas: true,
     props: {
       className:
-        "min-h-[480px] rounded-xl border border-dashed border-border bg-card shadow-inner",
+        "min-h-[480px] border border-dashed border-border bg-card shadow-inner",
       padding: 32,
     },
-    displayName: "div",
+    displayName: "Canvas",
     custom: {},
     hidden: false,
     nodes: ["node-text-1", "node-button-1"],

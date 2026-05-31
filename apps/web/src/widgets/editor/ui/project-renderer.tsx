@@ -11,6 +11,7 @@ import { customInstance } from "@/src/shared/api/http-client"
 import {
   getButtonBlockStyle,
   getCanvasStyle,
+  getPageCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
   resolveResponsiveProps,
@@ -156,7 +157,11 @@ export function ProjectRenderer({
         <form
           key={nodeId}
           className={String(resolved.className ?? "")}
-          style={getCanvasStyle(props, resolvedViewport)}
+          style={
+            nodeId === "ROOT"
+              ? getPageCanvasStyle(props, resolvedViewport)
+              : getCanvasStyle(props, resolvedViewport)
+          }
           onSubmit={(event) => {
             event.preventDefault()
             const form = event.currentTarget
@@ -211,7 +216,11 @@ export function ProjectRenderer({
         <div
           key={nodeId}
           className={String(resolved.className ?? "")}
-          style={getCanvasStyle(props, resolvedViewport)}
+          style={
+            nodeId === "ROOT"
+              ? getPageCanvasStyle(props, resolvedViewport)
+              : getCanvasStyle(props, resolvedViewport)
+          }
         >
           {children}
         </div>

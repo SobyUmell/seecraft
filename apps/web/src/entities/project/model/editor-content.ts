@@ -149,9 +149,9 @@ export function normalizeSerializedContent(
   const root = normalized.ROOT
   const rootName = getResolvedName(root?.type)
 
-  if (rootName === "Canvas") {
-    root.type = "div"
-    root.displayName = "div"
+  if (rootName === "div") {
+    root.type = { resolvedName: "Canvas" }
+    root.displayName = "Canvas"
   }
 
   if (!getResolvedName(root?.type)) {
@@ -173,14 +173,14 @@ export function normalizeSerializedContent(
 export function createDefaultPageContent() {
   return normalizeSerializedContent({
     ROOT: {
-      type: { resolvedName: "div" },
+      type: { resolvedName: "Canvas" },
       isCanvas: true,
       props: {
         className:
-          "min-h-[480px] rounded-xl border border-dashed border-border bg-card shadow-inner",
+          "min-h-[480px] border border-dashed border-border bg-card shadow-inner",
         padding: 32,
       },
-      displayName: "div",
+      displayName: "Canvas",
       custom: {},
       hidden: false,
       nodes: ["node-text-1", "node-button-1"],

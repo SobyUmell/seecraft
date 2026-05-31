@@ -236,17 +236,19 @@ function TextControl({
 function AlignmentControl({
   selectedProps,
   viewport,
+  label = "Alignment",
+  propKey = "alignSelf",
   onUpdateSelectedProp,
-}: ControlProps) {
+}: ControlProps & { label?: string; propKey?: string }) {
   return (
-    <Field label="Alignment">
+    <Field label={label}>
       <NativeSelect
-        value={getStringValue(selectedProps, "alignSelf", viewport) || "auto"}
+        value={getStringValue(selectedProps, propKey, viewport) || "auto"}
         onChange={(event) =>
-          onUpdateSelectedProp("alignSelf", event.target.value)
+          onUpdateSelectedProp(propKey, event.target.value)
         }
       >
-        <option value="auto">Auto</option>
+        {propKey === "alignSelf" ? <option value="auto">Auto</option> : null}
         <option value="flex-start">Start</option>
         <option value="center">Center</option>
         <option value="flex-end">End</option>
@@ -679,7 +681,8 @@ function CanvasControls({
   selectedProps,
   viewport,
   onUpdateSelectedProp,
-}: ControlProps) {
+  isPageCanvas = false,
+}: ControlProps & { isPageCanvas?: boolean }) {
   return (
     <div className="grid gap-3">
       <ColorControl
@@ -730,15 +733,26 @@ function CanvasControls({
         max={160}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <NumberControl
-        label="Corner radius"
-        propKey="borderRadius"
-        selectedProps={selectedProps}
-        viewport={viewport}
-        max={128}
-        onUpdateSelectedProp={onUpdateSelectedProp}
-      />
+      {!isPageCanvas ? (
+        <NumberControl
+          label="Corner radius"
+          propKey="borderRadius"
+          selectedProps={selectedProps}
+          viewport={viewport}
+          max={128}
+          onUpdateSelectedProp={onUpdateSelectedProp}
+        />
+      ) : null}
+      {!isPageCanvas ? (
+        <AlignmentControl
+          selectedProps={selectedProps}
+          viewport={viewport}
+          onUpdateSelectedProp={onUpdateSelectedProp}
+        />
+      ) : null}
       <AlignmentControl
+        label="Content alignment"
+        propKey="alignItems"
         selectedProps={selectedProps}
         viewport={viewport}
         onUpdateSelectedProp={onUpdateSelectedProp}
@@ -756,52 +770,56 @@ function CanvasControls({
         max={160}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <NumberControl
-        label="Max width"
-        propKey="maxWidth"
-        selectedProps={selectedProps}
-        viewport={viewport}
-        max={2400}
-        step={10}
-        onUpdateSelectedProp={onUpdateSelectedProp}
-      />
-      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={getBooleanValue(selectedProps, "fullWidth", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("fullWidth", event.target.checked)
-          }
-        />
-        Full width
-      </label>
-      <NumberControl
-        label="Width"
-        propKey="width"
-        selectedProps={selectedProps}
-        viewport={viewport}
-        max={2400}
-        step={10}
-        onUpdateSelectedProp={onUpdateSelectedProp}
-      />
-      <NumberControl
-        label="Min width"
-        propKey="minWidth"
-        selectedProps={selectedProps}
-        viewport={viewport}
-        max={2400}
-        step={10}
-        onUpdateSelectedProp={onUpdateSelectedProp}
-      />
-      <NumberControl
-        label="Min height"
-        propKey="minHeight"
-        selectedProps={selectedProps}
-        viewport={viewport}
-        max={1600}
-        step={10}
-        onUpdateSelectedProp={onUpdateSelectedProp}
-      />
+      {!isPageCanvas ? (
+        <>
+          <NumberControl
+            label="Max width"
+            propKey="maxWidth"
+            selectedProps={selectedProps}
+            viewport={viewport}
+            max={2400}
+            step={10}
+            onUpdateSelectedProp={onUpdateSelectedProp}
+          />
+          <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={getBooleanValue(selectedProps, "fullWidth", viewport)}
+              onChange={(event) =>
+                onUpdateSelectedProp("fullWidth", event.target.checked)
+              }
+            />
+            Full width
+          </label>
+          <NumberControl
+            label="Width"
+            propKey="width"
+            selectedProps={selectedProps}
+            viewport={viewport}
+            max={2400}
+            step={10}
+            onUpdateSelectedProp={onUpdateSelectedProp}
+          />
+          <NumberControl
+            label="Min width"
+            propKey="minWidth"
+            selectedProps={selectedProps}
+            viewport={viewport}
+            max={2400}
+            step={10}
+            onUpdateSelectedProp={onUpdateSelectedProp}
+          />
+          <NumberControl
+            label="Min height"
+            propKey="minHeight"
+            selectedProps={selectedProps}
+            viewport={viewport}
+            max={1600}
+            step={10}
+            onUpdateSelectedProp={onUpdateSelectedProp}
+          />
+        </>
+      ) : null}
     </div>
   )
 }
@@ -873,6 +891,7 @@ export function ToolboxStyleInspector({
         <CanvasControls
           selectedProps={selectedProps}
           viewport={viewport}
+          isPageCanvas={selectedNodeId === "ROOT"}
           onUpdateSelectedProp={onUpdateSelectedProp}
         />
       ) : null}

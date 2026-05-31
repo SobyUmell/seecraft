@@ -163,6 +163,19 @@ function toAlignSelf(value: unknown): CSSProperties["alignSelf"] {
   return undefined
 }
 
+function toAlignItems(value: unknown): CSSProperties["alignItems"] {
+  if (
+    value === "flex-start" ||
+    value === "center" ||
+    value === "flex-end" ||
+    value === "stretch"
+  ) {
+    return value
+  }
+
+  return undefined
+}
+
 function toFlexDirection(value: unknown): CSSProperties["flexDirection"] {
   if (value === "row" || value === "column") {
     return value
@@ -265,9 +278,27 @@ export function getCanvasStyle(
     paddingBlock: paddingY,
     display: "flex",
     flexDirection: toFlexDirection(resolved.direction) ?? "column",
+    alignItems: toAlignItems(resolved.alignItems),
     gap: toCssLength(resolved.gap),
     minHeight,
     marginInline: maxWidth ? "auto" : undefined,
+  }
+}
+
+export function getPageCanvasStyle(
+  props: Record<string, unknown> | undefined,
+  viewport: EditorViewport
+): CSSProperties {
+  const style = getCanvasStyle(props, viewport)
+
+  return {
+    ...style,
+    width: "100%",
+    minWidth: undefined,
+    maxWidth: undefined,
+    minHeight: "100vh",
+    borderRadius: undefined,
+    marginInline: undefined,
   }
 }
 
