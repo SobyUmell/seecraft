@@ -458,6 +458,52 @@ function InputBlockControls({
         max={80}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
+      <Field label="Font family">
+        <NativeSelect
+          value={
+            getStringValue(selectedProps, "fontFamily", viewport) ||
+            defaultFontFamily
+          }
+          onChange={(event) =>
+            onUpdateSelectedProp("fontFamily", event.target.value)
+          }
+        >
+          {fontFamilyOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </NativeSelect>
+      </Field>
+      <Field label="Font weight">
+        <NativeSelect
+          value={getStringValue(selectedProps, "fontWeight", viewport) || "400"}
+          onChange={(event) =>
+            onUpdateSelectedProp("fontWeight", event.target.value)
+          }
+        >
+          <option value="400">Regular</option>
+          <option value="500">Medium</option>
+          <option value="600">Semibold</option>
+          <option value="700">Bold</option>
+        </NativeSelect>
+      </Field>
+      <Field label="Line height">
+        <Input
+          value={getStringValue(selectedProps, "lineHeight", viewport)}
+          onChange={(event) =>
+            onUpdateSelectedProp("lineHeight", event.target.value)
+          }
+        />
+      </Field>
+      <Field label="Letter spacing">
+        <Input
+          value={getStringValue(selectedProps, "letterSpacing", viewport)}
+          onChange={(event) =>
+            onUpdateSelectedProp("letterSpacing", event.target.value)
+          }
+        />
+      </Field>
       <NumberControl
         label="Corner radius"
         propKey="borderRadius"

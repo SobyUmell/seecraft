@@ -272,6 +272,10 @@ type InputBlockProps = {
   borderColor?: string
   textColor?: string
   fontSize?: number
+  fontFamily?: string
+  fontWeight?: string
+  lineHeight?: string
+  letterSpacing?: string
   borderRadius?: number
   width?: number
   minWidth?: number

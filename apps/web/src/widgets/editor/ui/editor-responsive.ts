@@ -199,6 +199,10 @@ export function getInputBlockStyle(
     color: toStringValue(resolved.textColor),
     borderColor: toStringValue(resolved.borderColor),
     fontSize: toCssLength(resolved.fontSize),
+    fontFamily: toStringValue(resolved.fontFamily),
+    fontWeight: toStringValue(resolved.fontWeight),
+    lineHeight: toStringValue(resolved.lineHeight),
+    letterSpacing: toStringValue(resolved.letterSpacing),
     borderRadius: toCssLength(resolved.borderRadius),
   }
 }
