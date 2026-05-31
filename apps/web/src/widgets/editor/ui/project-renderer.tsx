@@ -160,6 +160,7 @@ export function ProjectRenderer({
           style={getCanvasStyle(props, resolvedViewport)}
           onSubmit={(event) => {
             event.preventDefault()
+            const form = event.currentTarget
 
             if (!projectId) {
               setFormStatus((current) => ({
@@ -170,7 +171,7 @@ export function ProjectRenderer({
             }
 
             const data = Object.fromEntries(
-              Array.from(new FormData(event.currentTarget).entries()).map(
+              Array.from(new FormData(form).entries()).map(
                 ([key, value]) => [key, String(value)]
               )
             )
@@ -181,7 +182,7 @@ export function ProjectRenderer({
             }))
             void submitProjectFeedback(projectId, data)
               .then(() => {
-                event.currentTarget.reset()
+                form.reset()
                 setFormStatus((current) => ({
                   ...current,
                   [nodeId]: "Feedback sent.",
