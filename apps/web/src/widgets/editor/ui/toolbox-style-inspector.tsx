@@ -370,6 +370,13 @@ function InputBlockControls({
           }
         />
       </Field>
+      <Field label="Feedback key">
+        <Input
+          value={getStringValue(selectedProps, "name", viewport)}
+          onChange={(event) => onUpdateSelectedProp("name", event.target.value)}
+          placeholder="email"
+        />
+      </Field>
       <ColorControl
         label="Text color"
         propKey="textColor"
@@ -547,7 +554,7 @@ export function ToolboxStyleInspector({
         />
       ) : null}
 
-      {selectedType === "Canvas" || selectedType === "div" ? (
+      {selectedType === "Canvas" || selectedType === "FormBlock" || selectedType === "div" ? (
         <CanvasControls
           selectedProps={selectedProps}
           viewport={viewport}

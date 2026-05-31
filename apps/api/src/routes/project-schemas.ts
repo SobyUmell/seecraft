@@ -9,3 +9,7 @@ export const projectSchema = z.object({
 export const publishSchema = z.object({
   isPublished: z.boolean(),
 })
+
+export const feedbackSchema = z.object({
+  data: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+})

@@ -1,6 +1,7 @@
 import {
   ChevronDown,
   ChevronUp,
+  ClipboardList,
   Copy,
   Eye,
   EyeOff,
@@ -30,6 +31,7 @@ import { SeeCraftIcon } from "./icons/custom/see-craft-icon"
 export const Icons = {
   chevronDown: ChevronDown,
   chevronUp: ChevronUp,
+  clipboardList: ClipboardList,
   copy: Copy,
   eye: Eye,
   eyeOff: EyeOff,

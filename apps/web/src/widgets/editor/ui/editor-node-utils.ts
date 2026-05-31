@@ -57,6 +57,10 @@ export function getNodeKind(node: Pick<Node, "data"> | undefined) {
     return "input"
   }
 
+  if (resolvedName === "FormBlock") {
+    return "form"
+  }
+
   if (resolvedName === "Canvas" || resolvedName === "div") {
     return "canvas"
   }

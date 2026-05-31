@@ -214,8 +214,50 @@ Canvas.craft = {
   displayName: "Canvas",
 }
 
+export function FormBlock(props: CanvasProps) {
+  const {
+    id,
+    connectors: { connect, drag },
+    selected,
+  } = useNode((node) => ({ selected: node.events.selected }))
+  const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
+  const resolved = resolveResponsiveProps(
+    props as unknown as Record<string, unknown>,
+    viewport
+  )
+
+  return (
+    <form
+      ref={(ref) => {
+        if (ref) {
+          connect(drag(ref))
+        }
+      }}
+      className={cn(
+        "min-h-[220px] rounded-3xl border transition-all hover:border-border",
+        String(resolved.className ?? props.className ?? ""),
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
+      style={getCanvasStyle(
+        props as unknown as Record<string, unknown>,
+        viewport
+      )}
+      onSubmit={(event) => event.preventDefault()}
+      onContextMenu={handleContextMenu}
+    >
+      {props.children}
+    </form>
+  )
+}
+
+FormBlock.craft = {
+  displayName: "Form",
+}
+
 type InputBlockProps = {
   placeholder: string
+  name?: string
   backgroundColor?: string
   borderColor?: string
   textColor?: string

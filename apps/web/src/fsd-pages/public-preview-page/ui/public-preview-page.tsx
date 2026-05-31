@@ -42,6 +42,7 @@ export function PublicPreviewPage({ projectId }: PublicPreviewPageProps) {
   return (
     <ProjectRenderer
       content={projectQuery.data.data.content as Record<string, unknown>}
+      projectId={projectId}
     />
   )
 }

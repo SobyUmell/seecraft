@@ -77,6 +77,7 @@ model Project {
   id          String   @id @default(cuid())
   ownerId     String
   owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  feedback    FeedbackSubmission[]
   title       String
   description String?
   isPublished Boolean  @default(false)
@@ -85,4 +86,17 @@ model Project {
   updatedAt   DateTime @updatedAt
 
   @@index([ownerId, updatedAt(sort: Desc)])
+}
+
+model FeedbackSubmission {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  pageId    String?
+  actionId  String?
+  data      Json     @map("values")
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@map("FeedbackSubmission")
 }

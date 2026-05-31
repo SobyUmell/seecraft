@@ -110,7 +110,15 @@ export function normalizeSerializedContent(
       setResolvedName(node, "InputBlock")
     }
 
-    if (resolvedName === "Canvas") {
+    if (resolvedName === "Form") {
+      setResolvedName(node, "FormBlock")
+    }
+
+    if (
+      resolvedName === "Canvas" ||
+      resolvedName === "Form" ||
+      resolvedName === "FormBlock"
+    ) {
       node.isCanvas = true
     }
   }

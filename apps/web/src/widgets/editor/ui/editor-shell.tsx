@@ -34,7 +34,7 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { Icons } from "@workspace/ui/icons"
-import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
+import { ButtonBlock, Canvas, FormBlock, InputBlock, TextBlock } from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
 import { EditorNodeCommandScope } from "./editor-node-command-menu"
 import {
@@ -83,6 +83,7 @@ type ProjectsTableProps = {
   projects: Project[]
   onCreateProject: () => void
   onOpenProject: (projectId: string) => void
+  onOpenFeedback: (projectId: string) => void
   onEditProject: (project: Project) => void
   onDeleteProject: (project: Project) => void
   isCreating: boolean
@@ -100,6 +101,7 @@ function ProjectsTable({
   projects,
   onCreateProject,
   onOpenProject,
+  onOpenFeedback,
   onEditProject,
   onDeleteProject,
   isCreating,
@@ -274,6 +276,13 @@ function ProjectsTable({
                         Open
                       </Button>
                       <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onOpenFeedback(project.id)}
+                      >
+                        Feedback
+                      </Button>
+                      <Button
                         variant="secondary"
                         size="sm"
                         onClick={() => onEditProject(project)}
@@ -388,6 +397,7 @@ function EditorWorkspace({
           TextBlock,
           ButtonBlock,
           InputBlock,
+          FormBlock,
         }}
         onNodesChange={handleNodesChange}
       >
@@ -643,6 +653,10 @@ export function EditorShell({
     router.push(`/projects/${nextProjectId}`)
   }
 
+  function navigateToProjectFeedback(nextProjectId: string) {
+    router.push(`/projects/${nextProjectId}/feedback`)
+  }
+
   function handleViewportChange(nextViewport: EditorViewport) {
     setCanvasWidth(getViewportPresetWidth(nextViewport))
   }
@@ -713,6 +727,13 @@ export function EditorShell({
                 disabled={!projectDetailsQuery.data.data.isPublished}
               >
                 Copy preview link
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigateToProjectFeedback(projectDetailsQuery.data.data.id)}
+              >
+                Feedback
               </Button>
             </>
           ) : null}
@@ -795,6 +816,7 @@ export function EditorShell({
           projects={projects}
           onCreateProject={createProject}
           onOpenProject={navigateToProject}
+          onOpenFeedback={navigateToProjectFeedback}
           onEditProject={(project) => {
             void editProject(project)
           }}

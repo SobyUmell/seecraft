@@ -54,6 +54,36 @@ projectsRouter.get("/:projectId", async (c) => {
   return c.json(project)
 })
 
+projectsRouter.get("/:projectId/feedback", async (c) => {
+  const auth = c.get("auth")
+  const projectId = c.req.param("projectId")
+
+  const project = await prisma.project.findFirst({
+    where: {
+      id: projectId,
+      ownerId: auth.userId,
+    },
+    select: {
+      id: true,
+      title: true,
+      feedback: {
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          data: true,
+          createdAt: true,
+        },
+      },
+    },
+  })
+
+  if (!project) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  return c.json(project)
+})
+
 projectsRouter.put("/:projectId", async (c) => {
   const auth = c.get("auth")
   const projectId = c.req.param("projectId")

@@ -3,7 +3,7 @@
 import { Element } from "@craftjs/core"
 import type { ReactElement } from "react"
 import { Icons } from "@workspace/ui/icons"
-import { ButtonBlock, Canvas, InputBlock, TextBlock } from "./craft-nodes"
+import { ButtonBlock, Canvas, FormBlock, InputBlock, TextBlock } from "./craft-nodes"
 
 type ToolboxConnectors = {
   create: (element: HTMLElement, userElement: ReactElement) => void
@@ -92,6 +92,27 @@ const insertPresets: InsertPreset[] = [
         borderRadius={24}
         minHeight={240}
       />
+    ),
+  },
+  {
+    title: "Form",
+    eyebrow: "Feedback",
+    description:
+      "A nested form area that submits its own inputs to project feedback.",
+    icon: Icons.clipboardList,
+    element: (
+      <Element
+        is={FormBlock}
+        canvas
+        className="bg-background"
+        padding={24}
+        borderRadius={24}
+        minHeight={220}
+      >
+        <InputBlock placeholder="Your email" name="email" borderRadius={10} />
+        <InputBlock placeholder="Message" name="message" borderRadius={10} />
+        <ButtonBlock text="Send feedback" variant="default" />
+      </Element>
     ),
   },
 ]
