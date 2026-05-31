@@ -1,6 +1,7 @@
 "use client"
 
 import { useId, useState, type FormEvent } from "react"
+import { normalizeEmail } from "@/src/features/auth/model/normalize-email"
 import { authClient } from "@/src/shared/lib/auth-client"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -36,7 +37,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
     setLocalError(null)
     setIsPending(true)
 
-    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedEmail = normalizeEmail(email)
     const trimmedDisplayName = displayName.trim()
 
     try {

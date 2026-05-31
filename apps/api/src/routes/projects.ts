@@ -1,19 +1,9 @@
 import { prisma } from "@repo/db"
 import { Hono } from "hono"
 import { HTTPException } from "hono/http-exception"
-import { z } from "zod"
 import { authMiddleware } from "../middleware/auth.js"
 import type { AppBindings } from "../types.js"
-
-const projectSchema = z.object({
-  title: z.string().min(2).max(120),
-  description: z.string().max(500).optional(),
-  content: z.any(),
-})
-
-const publishSchema = z.object({
-  isPublished: z.boolean(),
-})
+import { projectSchema, publishSchema } from "./project-schemas.js"
 
 export const projectsRouter = new Hono<AppBindings>()
 

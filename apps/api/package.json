@@ -5,6 +5,7 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "test:unit": "tsx --test tests/unit.test.ts",
     "typecheck": "tsc --noEmit",
     "api:generate": "orval --config orval.config.ts"
   },
