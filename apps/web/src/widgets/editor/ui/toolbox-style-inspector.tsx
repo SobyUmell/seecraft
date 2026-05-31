@@ -1,6 +1,7 @@
 "use client"
 
 import type { Node } from "@craftjs/core"
+import { useEffect, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Field, NativeSelect } from "./editor-form-controls"
@@ -94,6 +95,7 @@ function NumberControl({
   min = 0,
   max,
   step = 1,
+  defaultValue = min,
   onUpdateSelectedProp,
 }: ControlProps & {
   label: string
@@ -101,12 +103,40 @@ function NumberControl({
   min?: number
   max?: number
   step?: number
+  defaultValue?: number
 }) {
-  const currentValue = getNumericValue(selectedProps, propKey, viewport) ?? 0
+  const currentValue = getNumericValue(selectedProps, propKey, viewport)
+  const [inputValue, setInputValue] = useState(
+    String(currentValue ?? defaultValue)
+  )
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setInputValue(String(currentValue ?? defaultValue))
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [currentValue, defaultValue])
 
   function updateValue(value: number) {
-    const nextValue = Math.min(Math.max(value, min), max ?? Number.POSITIVE_INFINITY)
+    if (!Number.isFinite(value)) {
+      return
+    }
+
+    const nextValue = Math.min(
+      Math.max(value, min),
+      max ?? Number.POSITIVE_INFINITY
+    )
+    setInputValue(String(nextValue))
     onUpdateSelectedProp(propKey, nextValue)
+  }
+
+  function restoreDefault() {
+    if (inputValue.trim()) {
+      return
+    }
+
+    updateValue(defaultValue)
   }
 
   return (
@@ -115,30 +145,90 @@ function NumberControl({
         <button
           type="button"
           className="border-r border-input text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
-          onClick={() => updateValue(currentValue - step)}
+          onClick={() => updateValue((currentValue ?? defaultValue) - step)}
         >
           -
         </button>
         <Input
           type="number"
-          value={currentValue}
+          value={inputValue}
           min={min}
           max={max}
           step={step}
           inputMode="decimal"
-          onChange={(event) =>
-            updateValue(Number(event.target.value || min))
-          }
+          onChange={(event) => {
+            const nextValue = event.target.value
+            setInputValue(nextValue)
+
+            if (nextValue.trim()) {
+              const parsedValue = Number(nextValue)
+
+              if (Number.isFinite(parsedValue)) {
+                updateValue(parsedValue)
+              }
+            }
+          }}
+          onBlur={restoreDefault}
           className="h-full rounded-none border-0 bg-transparent text-center shadow-none focus-visible:ring-0"
         />
         <button
           type="button"
           className="border-l border-input text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground"
-          onClick={() => updateValue(currentValue + step)}
+          onClick={() => updateValue((currentValue ?? defaultValue) + step)}
         >
           +
         </button>
       </div>
+    </Field>
+  )
+}
+
+function TextControl({
+  label,
+  propKey,
+  selectedProps,
+  viewport,
+  defaultValue,
+  placeholder,
+  onUpdateSelectedProp,
+}: ControlProps & {
+  label: string
+  propKey: string
+  defaultValue: string
+  placeholder?: string
+}) {
+  const currentValue = getStringValue(selectedProps, propKey, viewport)
+  const [inputValue, setInputValue] = useState(currentValue || defaultValue)
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      setInputValue(currentValue || defaultValue)
+    })
+
+    return () => cancelAnimationFrame(frame)
+  }, [currentValue, defaultValue])
+
+  function restoreDefault() {
+    if (inputValue.trim()) {
+      return
+    }
+
+    setInputValue(defaultValue)
+    onUpdateSelectedProp(propKey, defaultValue)
+  }
+
+  return (
+    <Field label={label}>
+      <Input
+        value={inputValue}
+        placeholder={placeholder}
+        onChange={(event) => {
+          const nextValue = event.target.value
+          setInputValue(nextValue)
+          onUpdateSelectedProp(propKey, nextValue)
+        }}
+        onBlur={restoreDefault}
+      />
     </Field>
   )
 }
@@ -150,12 +240,14 @@ function TextBlockControls({
 }: ControlProps) {
   return (
     <div className="grid gap-3">
-      <Field label="Text">
-        <Input
-          value={getStringValue(selectedProps, "text", viewport)}
-          onChange={(event) => onUpdateSelectedProp("text", event.target.value)}
-        />
-      </Field>
+      <TextControl
+        label="Text"
+        propKey="text"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="Text"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <NumberControl
         label="Font size"
         propKey="fontSize"
@@ -215,22 +307,22 @@ function TextBlockControls({
           <option value="right">Right</option>
         </NativeSelect>
       </Field>
-      <Field label="Line height">
-        <Input
-          value={getStringValue(selectedProps, "lineHeight", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("lineHeight", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Letter spacing">
-        <Input
-          value={getStringValue(selectedProps, "letterSpacing", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("letterSpacing", event.target.value)
-          }
-        />
-      </Field>
+      <TextControl
+        label="Line height"
+        propKey="lineHeight"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="normal"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <TextControl
+        label="Letter spacing"
+        propKey="letterSpacing"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="normal"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <SizeControls
         selectedProps={selectedProps}
         viewport={viewport}
@@ -285,12 +377,14 @@ function ButtonBlockControls({
 }: ControlProps) {
   return (
     <div className="grid gap-3">
-      <Field label="Label">
-        <Input
-          value={getStringValue(selectedProps, "text", viewport)}
-          onChange={(event) => onUpdateSelectedProp("text", event.target.value)}
-        />
-      </Field>
+      <TextControl
+        label="Label"
+        propKey="text"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="Button"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <Field label="Variant">
         <NativeSelect
           value={
@@ -410,21 +504,23 @@ function InputBlockControls({
 }: ControlProps) {
   return (
     <div className="grid gap-3">
-      <Field label="Placeholder">
-        <Input
-          value={getStringValue(selectedProps, "placeholder", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("placeholder", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Feedback key">
-        <Input
-          value={getStringValue(selectedProps, "name", viewport)}
-          onChange={(event) => onUpdateSelectedProp("name", event.target.value)}
-          placeholder="email"
-        />
-      </Field>
+      <TextControl
+        label="Placeholder"
+        propKey="placeholder"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="Input"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <TextControl
+        label="Feedback key"
+        propKey="name"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="email"
+        placeholder="email"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <ColorControl
         label="Text color"
         propKey="textColor"
@@ -488,22 +584,22 @@ function InputBlockControls({
           <option value="700">Bold</option>
         </NativeSelect>
       </Field>
-      <Field label="Line height">
-        <Input
-          value={getStringValue(selectedProps, "lineHeight", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("lineHeight", event.target.value)
-          }
-        />
-      </Field>
-      <Field label="Letter spacing">
-        <Input
-          value={getStringValue(selectedProps, "letterSpacing", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("letterSpacing", event.target.value)
-          }
-        />
-      </Field>
+      <TextControl
+        label="Line height"
+        propKey="lineHeight"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="normal"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <TextControl
+        label="Letter spacing"
+        propKey="letterSpacing"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue="normal"
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
       <NumberControl
         label="Corner radius"
         propKey="borderRadius"
