@@ -7,6 +7,7 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   XAxis,
   YAxis,
 } from "recharts"
@@ -83,7 +84,11 @@ function formatDate(value: string) {
 }
 
 function getDayKey(date: Date) {
-  return date.toISOString().slice(0, 10)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+
+  return `${year}-${month}-${day}`
 }
 
 function getFeedbackQueryKey(projectId: string) {
@@ -232,7 +237,14 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
                     <XAxis dataKey="label" tickLine={false} axisLine={false} />
                     <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="submissions" fill="var(--color-submissions)" radius={6} />
+                    <Bar dataKey="submissions" fill="var(--color-submissions)" radius={6}>
+                      <LabelList
+                        dataKey="submissions"
+                        position="top"
+                        className="fill-foreground font-medium"
+                        fontSize={12}
+                      />
+                    </Bar>
                   </BarChart>
                 </ChartContainer>
               </CardContent>
