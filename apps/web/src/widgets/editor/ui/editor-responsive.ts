@@ -143,7 +143,7 @@ function getSizeStyles(resolved: Record<string, unknown>): Pick<
   "width" | "minWidth" | "maxWidth"
 > {
   return {
-    width: toCssLength(resolved.width),
+    width: resolved.fullWidth ? "100%" : toCssLength(resolved.width),
     minWidth: toCssLength(resolved.minWidth),
     maxWidth: toCssLength(resolved.maxWidth),
   }
@@ -218,7 +218,6 @@ export function getButtonBlockStyle(
     borderRadius: toCssLength(resolved.borderRadius),
     paddingInline: toCssLength(resolved.paddingX),
     paddingBlock: toCssLength(resolved.paddingY),
-    width: resolved.fullWidth ? "100%" : toCssLength(resolved.width),
   }
 }
 
@@ -229,6 +228,7 @@ export function getInputBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getBlockWrapperStyle(props, viewport),
     ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     color: toStringValue(resolved.textColor),

@@ -10,7 +10,6 @@ import {
 import { customInstance } from "@/src/shared/api/http-client"
 import {
   getButtonBlockStyle,
-  getBlockWrapperStyle,
   getCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
@@ -123,39 +122,30 @@ export function ProjectRenderer({
 
     if (nodeType === "ButtonBlock") {
       return (
-        <div
+        <Button
           key={nodeId}
+          type="submit"
+          variant={
+            (resolved.variant as "default" | "outline" | "secondary") ??
+            "default"
+          }
           className="my-4"
-          style={getBlockWrapperStyle(props, resolvedViewport)}
+          style={getButtonBlockStyle(props, resolvedViewport)}
         >
-          <Button
-            type="submit"
-            variant={
-              (resolved.variant as "default" | "outline" | "secondary") ??
-              "default"
-            }
-            className={resolved.fullWidth ? "w-full" : undefined}
-            style={getButtonBlockStyle(props, resolvedViewport)}
-          >
-            {String(resolved.text ?? "Button")}
-          </Button>
-        </div>
+          {String(resolved.text ?? "Button")}
+        </Button>
       )
     }
 
     if (nodeType === "InputBlock") {
       return (
-        <div
+        <Input
           key={nodeId}
-          className="my-3"
-          style={getBlockWrapperStyle(props, resolvedViewport)}
-        >
-          <Input
-            name={getInputName(props, nodeId)}
-            placeholder={String(resolved.placeholder ?? "Input")}
-            style={getInputBlockStyle(props, resolvedViewport)}
-          />
-        </div>
+          className={resolved.fullWidth ? "my-3 w-full" : "my-3 w-auto"}
+          name={getInputName(props, nodeId)}
+          placeholder={String(resolved.placeholder ?? "Input")}
+          style={getInputBlockStyle(props, resolvedViewport)}
+        />
       )
     }
 

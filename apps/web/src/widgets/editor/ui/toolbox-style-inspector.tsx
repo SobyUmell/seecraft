@@ -387,6 +387,16 @@ function SizeControls({
 }: ControlProps) {
   return (
     <>
+      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <input
+          type="checkbox"
+          checked={getBooleanValue(selectedProps, "fullWidth", viewport)}
+          onChange={(event) =>
+            onUpdateSelectedProp("fullWidth", event.target.checked)
+          }
+        />
+        Full width
+      </label>
       <NumberControl
         label="Width"
         propKey="width"
@@ -526,16 +536,6 @@ function ButtonBlockControls({
         max={96}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={getBooleanValue(selectedProps, "fullWidth", viewport)}
-          onChange={(event) =>
-            onUpdateSelectedProp("fullWidth", event.target.checked)
-          }
-        />
-        Full width button
-      </label>
       <AlignmentControl
         selectedProps={selectedProps}
         viewport={viewport}
@@ -765,6 +765,16 @@ function CanvasControls({
         step={10}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
+      <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+        <input
+          type="checkbox"
+          checked={getBooleanValue(selectedProps, "fullWidth", viewport)}
+          onChange={(event) =>
+            onUpdateSelectedProp("fullWidth", event.target.checked)
+          }
+        />
+        Full width
+      </label>
       <NumberControl
         label="Width"
         propKey="width"

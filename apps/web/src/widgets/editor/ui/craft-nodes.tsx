@@ -7,7 +7,6 @@ import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
 import {
   getButtonBlockStyle,
-  getBlockWrapperStyle,
   getCanvasStyle,
   getInputBlockStyle,
   getTextBlockStyle,
@@ -29,6 +28,7 @@ type TextBlockProps = {
   width?: number
   minWidth?: number
   maxWidth?: number
+  fullWidth?: boolean
   responsive?: Record<string, unknown>
 }
 
@@ -130,35 +130,27 @@ export function ButtonBlock(props: ButtonBlockProps) {
   )
 
   return (
-    <div
+    <Button
       ref={(ref) => {
         if (ref) {
           connect(drag(ref))
         }
       }}
+      variant={
+        (resolved.variant as ButtonBlockProps["variant"]) ?? props.variant
+      }
       className={cn(
-        "my-4 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
+        "my-4 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
-      style={getBlockWrapperStyle(
+      style={getButtonBlockStyle(
         props as unknown as Record<string, unknown>,
         viewport
       )}
       onContextMenu={handleContextMenu}
     >
-      <Button
-        variant={
-          (resolved.variant as ButtonBlockProps["variant"]) ?? props.variant
-        }
-        className={resolved.fullWidth ? "w-full" : undefined}
-        style={getButtonBlockStyle(
-          props as unknown as Record<string, unknown>,
-          viewport
-        )}
-      >
-        {String(resolved.text ?? props.text)}
-      </Button>
-    </div>
+      {String(resolved.text ?? props.text)}
+    </Button>
   )
 }
 
@@ -191,6 +183,7 @@ type CanvasProps = {
   minWidth?: number
   maxWidth?: number
   minHeight?: number
+  fullWidth?: boolean
   responsive?: Record<string, unknown>
 }
 
@@ -291,6 +284,7 @@ type InputBlockProps = {
   width?: number
   minWidth?: number
   maxWidth?: number
+  fullWidth?: boolean
   responsive?: Record<string, unknown>
 }
 
@@ -308,30 +302,24 @@ export function InputBlock(props: InputBlockProps) {
   )
 
   return (
-    <div
+    <Input
       ref={(ref) => {
         if (ref) {
           connect(drag(ref))
         }
       }}
+      placeholder={String(resolved.placeholder ?? props.placeholder)}
       className={cn(
-        "my-3 rounded-2xl p-1 transition-all hover:ring-1 hover:ring-border/80",
+        resolved.fullWidth ? "w-full" : "w-auto",
+        "my-3 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
-      style={getBlockWrapperStyle(
+      style={getInputBlockStyle(
         props as unknown as Record<string, unknown>,
         viewport
       )}
       onContextMenu={handleContextMenu}
-    >
-      <Input
-        placeholder={String(resolved.placeholder ?? props.placeholder)}
-        style={getInputBlockStyle(
-          props as unknown as Record<string, unknown>,
-          viewport
-        )}
-      />
-    </div>
+    />
   )
 }
 
