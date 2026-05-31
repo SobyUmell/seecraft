@@ -83,6 +83,29 @@ function normalizePosition(
   }
 }
 
+function migrateRootCanvasPadding(root: SerializedNode | undefined) {
+  if (!root?.props) {
+    return
+  }
+
+  const className = root.props.className
+  if (
+    typeof className !== "string" ||
+    !className.split(/\s+/).includes("p-8")
+  ) {
+    return
+  }
+
+  if (root.props.padding === undefined) {
+    root.props.padding = 32
+  }
+
+  root.props.className = className
+    .split(/\s+/)
+    .filter((classPart) => classPart !== "p-8")
+    .join(" ")
+}
+
 export function normalizeSerializedContent(
   content: Record<string, unknown> | null | undefined
 ) {
@@ -135,6 +158,8 @@ export function normalizeSerializedContent(
     return null
   }
 
+  migrateRootCanvasPadding(root)
+
   const knownIds = new Set(Object.keys(normalized))
   for (const node of Object.values(normalized)) {
     if (Array.isArray(node.nodes)) {
@@ -152,7 +177,8 @@ export function createDefaultPageContent() {
       isCanvas: true,
       props: {
         className:
-          "min-h-[480px] rounded-xl border border-dashed border-border bg-card p-8 shadow-inner",
+          "min-h-[480px] rounded-xl border border-dashed border-border bg-card shadow-inner",
+        padding: 32,
       },
       displayName: "div",
       custom: {},

@@ -6,7 +6,8 @@ export const defaultPageContent: SerializedTree = {
     isCanvas: true,
     props: {
       className:
-        "min-h-[480px] rounded-xl border border-dashed border-border bg-card p-8 shadow-inner",
+        "min-h-[480px] rounded-xl border border-dashed border-border bg-card shadow-inner",
+      padding: 32,
     },
     displayName: "div",
     custom: {},

@@ -231,7 +231,50 @@ function TextBlockControls({
           }
         />
       </Field>
+      <SizeControls
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
     </div>
+  )
+}
+
+function SizeControls({
+  selectedProps,
+  viewport,
+  onUpdateSelectedProp,
+}: ControlProps) {
+  return (
+    <>
+      <NumberControl
+        label="Width"
+        propKey="width"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Min width"
+        propKey="minWidth"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Max width"
+        propKey="maxWidth"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+    </>
   )
 }
 
@@ -351,6 +394,11 @@ function ButtonBlockControls({
         />
         Full width button
       </label>
+      <SizeControls
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
     </div>
   )
 }
@@ -418,6 +466,11 @@ function InputBlockControls({
         max={96}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
+      <SizeControls
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
     </div>
   )
 }
@@ -462,6 +515,22 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
+        label="Horizontal padding"
+        propKey="paddingX"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={160}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Vertical padding"
+        propKey="paddingY"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={160}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
         label="Corner radius"
         propKey="borderRadius"
         selectedProps={selectedProps}
@@ -472,6 +541,24 @@ function CanvasControls({
       <NumberControl
         label="Max width"
         propKey="maxWidth"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Width"
+        propKey="width"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
+        label="Min width"
+        propKey="minWidth"
         selectedProps={selectedProps}
         viewport={viewport}
         max={2400}

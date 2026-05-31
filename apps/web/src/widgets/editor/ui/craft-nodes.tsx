@@ -24,6 +24,9 @@ type TextBlockProps = {
   textAlign?: "left" | "center" | "right"
   lineHeight?: string
   letterSpacing?: string
+  width?: number
+  minWidth?: number
+  maxWidth?: number
   responsive?: Record<string, unknown>
 }
 
@@ -103,6 +106,9 @@ type ButtonBlockProps = {
   borderRadius?: number
   paddingX?: number
   paddingY?: number
+  width?: number
+  minWidth?: number
+  maxWidth?: number
   fullWidth?: boolean
   responsive?: Record<string, unknown>
 }
@@ -169,6 +175,10 @@ type CanvasProps = {
   textColor?: string
   borderRadius?: number
   padding?: number
+  paddingX?: number
+  paddingY?: number
+  width?: number
+  minWidth?: number
   maxWidth?: number
   minHeight?: number
   responsive?: Record<string, unknown>
@@ -263,6 +273,9 @@ type InputBlockProps = {
   textColor?: string
   fontSize?: number
   borderRadius?: number
+  width?: number
+  minWidth?: number
+  maxWidth?: number
   responsive?: Record<string, unknown>
 }
 

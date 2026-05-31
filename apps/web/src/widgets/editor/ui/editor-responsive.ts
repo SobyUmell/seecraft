@@ -138,6 +138,17 @@ function toStringValue(value: unknown) {
   return value.trim() ? value : undefined
 }
 
+function getSizeStyles(resolved: Record<string, unknown>): Pick<
+  CSSProperties,
+  "width" | "minWidth" | "maxWidth"
+> {
+  return {
+    width: toCssLength(resolved.width),
+    minWidth: toCssLength(resolved.minWidth),
+    maxWidth: toCssLength(resolved.maxWidth),
+  }
+}
+
 export function getTextBlockStyle(
   props: Record<string, unknown> | undefined,
   viewport: EditorViewport
@@ -145,6 +156,7 @@ export function getTextBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getSizeStyles(resolved),
     fontSize: toCssLength(resolved.fontSize) ?? "20px",
     color: toStringValue(resolved.color),
     fontFamily: toStringValue(resolved.fontFamily),
@@ -162,6 +174,7 @@ export function getButtonBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     color: toStringValue(resolved.textColor),
     fontSize: toCssLength(resolved.fontSize),
@@ -170,7 +183,7 @@ export function getButtonBlockStyle(
     borderRadius: toCssLength(resolved.borderRadius),
     paddingInline: toCssLength(resolved.paddingX),
     paddingBlock: toCssLength(resolved.paddingY),
-    width: resolved.fullWidth ? "100%" : undefined,
+    width: resolved.fullWidth ? "100%" : toCssLength(resolved.width),
   }
 }
 
@@ -181,6 +194,7 @@ export function getInputBlockStyle(
   const resolved = resolveResponsiveProps(props, viewport)
 
   return {
+    ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     color: toStringValue(resolved.textColor),
     borderColor: toStringValue(resolved.borderColor),
@@ -197,14 +211,18 @@ export function getCanvasStyle(
   const maxWidth = toCssLength(resolved.maxWidth)
   const minHeight = toCssLength(resolved.minHeight)
   const padding = toCssLength(resolved.padding)
+  const paddingX = toCssLength(resolved.paddingX)
+  const paddingY = toCssLength(resolved.paddingY)
 
   return {
+    ...getSizeStyles(resolved),
     backgroundColor: toStringValue(resolved.backgroundColor),
     borderColor: toStringValue(resolved.borderColor),
     color: toStringValue(resolved.textColor),
     borderRadius: toCssLength(resolved.borderRadius),
     padding,
-    maxWidth,
+    paddingInline: paddingX,
+    paddingBlock: paddingY,
     minHeight,
     marginInline: maxWidth ? "auto" : undefined,
   }
