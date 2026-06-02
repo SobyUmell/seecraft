@@ -82,12 +82,12 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
 
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-6xl items-center justify-center bg-background px-4 py-8 sm:px-8">
-      <Card className="w-full max-w-md border-border bg-card">
-        <CardHeader className="items-center gap-3 border-b border-border pb-5 text-center">
-          <span className="grid size-14 place-items-center rounded-xl border border-border bg-background">
-            <Icons.seeCraft className="h-10 w-8" title="SeeCraft" />
-          </span>
-          <CardTitle className="text-2xl tracking-tight">{title}</CardTitle>
+      <Card className="w-full max-w-md bg-card">
+        <CardHeader className="items-center gap-3 pb-5 text-center justify-center">
+          <div className="flex flex-col items-center gap-2">
+            <Icons.seeCraft className="h-20 w-16" />
+            <CardTitle className="text-2xl tracking-tight">SeeCraft</CardTitle>
+          </div>
         </CardHeader>
         <CardContent className="pb-6 pt-5">
           <form className="grid gap-4" onSubmit={onSubmit}>
