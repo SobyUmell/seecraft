@@ -9,8 +9,8 @@ import {
   useRef,
   useState,
 } from "react"
+import { createPortal } from "react-dom"
 import { Button } from "@workspace/ui/components/button"
-import { Card, CardContent, CardHeader } from "@workspace/ui/components/card"
 import {
   Tabs,
   TabsContent,
@@ -51,20 +51,20 @@ type EditorCanvasProps = {
   projectId: string | null
   initialContent: Record<string, unknown> | null
   onSave: (content: Record<string, unknown>) => void
-  onPreview: (content: Record<string, unknown>) => void
   isSaving: boolean
   canSave: boolean
   canvasWidth: number
+  toolbarPortalId?: string
 }
 
 export function EditorCanvas({
   projectId,
   initialContent,
   onSave,
-  onPreview,
   isSaving,
   canSave,
   canvasWidth,
+  toolbarPortalId,
 }: EditorCanvasProps) {
   const { actions, query, selectedNodeId, nodes } = useEditor((state) => {
     const [currentSelectedNodeId] = Array.from(state.events.selected)
@@ -79,6 +79,10 @@ export function EditorCanvas({
   const [activeSurface, setActiveSurface] = useState<"design" | "workflow">(
     "design"
   )
+  const toolbarContainer =
+    toolbarPortalId && typeof document !== "undefined"
+      ? document.getElementById(toolbarPortalId)
+      : null
   const [logicEvents, setLogicEvents] = useState<LogicEvent[]>([])
   const { activeEditorId, setActiveEditorId } = useToolboxEditorContext()
   const historyActions = actions.history as {
@@ -155,8 +159,9 @@ export function EditorCanvas({
   const serializeContent = useCallback(() => {
     const page = JSON.parse(query.serialize()) as SerializedTree
     const pageNodeIds = new Set(Object.keys(page))
-    const events = logicEvents
-      .filter((event) => pageNodeIds.has(event.sourceNodeId))
+    const events = logicEvents.filter((event) =>
+      pageNodeIds.has(event.sourceNodeId)
+    )
 
     return createEditorProjectContent(page, { events }) as unknown as Record<
       string,
@@ -170,14 +175,6 @@ export function EditorCanvas({
     }
 
     onSave(serializeContent())
-  }
-
-  function handlePreview() {
-    if (!canSave) {
-      return
-    }
-
-    onPreview(serializeContent())
   }
 
   const handleSelectPage = useCallback(() => {
@@ -251,101 +248,72 @@ export function EditorCanvas({
   }
 
   return (
-    <Card className="flex h-full min-h-0 flex-col overflow-hidden border-border bg-card">
-      <CardHeader className="shrink-0 gap-4 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => historyActions.undo?.()}
-            >
-              <Icons.undo2 className="size-3.5" />
-              Undo
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => historyActions.redo?.()}
-            >
-              <Icons.redo2 className="size-3.5" />
-              Redo
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handlePreview}
-              disabled={!canSave}
-            >
-              <Icons.eye className="size-3.5" />
-              Preview
-            </Button>
-            <Button
-              size="sm"
-              onClick={handleSave}
-              disabled={isSaving || !canSave}
-            >
-              <Icons.save className="size-3.5" />
-              {isSaving ? "Saving..." : "Save"}
-            </Button>
-          </div>
+    <div className="h-full min-h-0 overflow-hidden bg-background">
+      <Tabs
+        value={activeSurface}
+        onValueChange={handleSurfaceChange}
+        className="relative h-full min-h-0 overflow-hidden"
+      >
+        <div className="fixed top-[96px] left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-background/90 p-2 shadow-lg backdrop-blur">
+          <TabsList>
+            <TabsTrigger value="design">Visual</TabsTrigger>
+            <TabsTrigger value="workflow">Logical</TabsTrigger>
+          </TabsList>
         </div>
-      </CardHeader>
 
-      <CardContent className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-        <Tabs
-          value={activeSurface}
-          onValueChange={handleSurfaceChange}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        {toolbarContainer
+          ? createPortal(
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => historyActions.undo?.()}
+                >
+                  <Icons.undo2 className="size-3.5" />
+                  Undo
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => historyActions.redo?.()}
+                >
+                  <Icons.redo2 className="size-3.5" />
+                  Redo
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={handleSave}
+                  disabled={isSaving || !canSave}
+                >
+                  <Icons.save className="size-3.5" />
+                  {isSaving ? "Saving..." : "Save"}
+                </Button>
+              </>,
+              toolbarContainer
+            )
+          : null}
+
+        <TabsContent
+          value="design"
+          className="absolute inset-0 m-0 min-h-0 overflow-hidden data-[state=active]:block"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/70 bg-background/75 p-2 shadow-sm">
-            <TabsList>
-              <TabsTrigger value="design">Visual</TabsTrigger>
-              <TabsTrigger value="workflow">Logical</TabsTrigger>
-            </TabsList>
-            <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-              <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1.5">
-                {logicEvents.length} events
-              </span>
-            </div>
-          </div>
+          <EditorVisualCanvas
+            stageWidth={stageWidth}
+            onSelectPage={handleSelectPage}
+          />
+        </TabsContent>
 
-          <TabsContent
-            value="design"
-            className="min-h-0 flex-1 overflow-hidden rounded-[28px] border border-border/70 bg-muted/30 data-[state=active]:flex data-[state=active]:flex-col"
-          >
-            <div className="flex h-full min-h-0 flex-col overflow-hidden">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-background/75 p-3">
-                <div>
-                  <div className="text-sm font-semibold text-foreground">
-                    Visual workspace
-                  </div>
-                  <p className="text-xs leading-5 text-muted-foreground">
-                    Arrange the page canvas in the visual workspace.
-                  </p>
-                </div>
-              </div>
-              <div className="min-h-0 flex-1">
-                <EditorVisualCanvas
-                  stageWidth={stageWidth}
-                  onSelectPage={handleSelectPage}
-                />
-              </div>
-            </div>
-          </TabsContent>
-
-          <TabsContent
-            value="workflow"
-            className="min-h-0 flex-1 overflow-hidden data-[state=active]:block"
-          >
-            <WorkflowDesigner
-              canvasNodes={canvasNodeSummaries}
-              events={logicEvents}
-              onEventsChange={setLogicEvents}
-            />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+        <TabsContent
+          value="workflow"
+          className="absolute inset-0 m-0 min-h-0 overflow-hidden bg-muted/30 data-[state=active]:block"
+        >
+          <WorkflowDesigner
+            canvasNodes={canvasNodeSummaries}
+            events={logicEvents}
+            onEventsChange={setLogicEvents}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
   )
 }

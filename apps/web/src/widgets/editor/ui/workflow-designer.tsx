@@ -313,7 +313,7 @@ export function WorkflowDesigner({
         minZoom={0.25}
         maxZoom={1.8}
         defaultViewport={{ x: 0, y: 0, zoom: 0.9 }}
-        className="bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
+        className="h-full w-full bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
       >
         <Background gap={24} size={0.5} />
         <MiniMap pannable zoomable />

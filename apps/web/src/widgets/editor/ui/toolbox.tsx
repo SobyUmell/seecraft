@@ -35,9 +35,6 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
       >
         <ToolboxHeader
           viewport={viewport}
-          totalNodes={editor?.totalNodes ?? 0}
-          sectionCount={editor?.sectionCount ?? 0}
-          hasSelection={Boolean(editor?.selectedNodeId)}
           onViewportChange={onViewportChange}
         />
 

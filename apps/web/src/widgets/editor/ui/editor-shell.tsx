@@ -1,7 +1,14 @@
 "use client"
 
 import { Editor } from "@craftjs/core"
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import {
@@ -26,6 +33,13 @@ import {
 } from "@workspace/ui/components/card"
 import { Input } from "@workspace/ui/components/input"
 import {
+  Sidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@workspace/ui/components/sidebar"
+import {
   Table,
   TableBody,
   TableCell,
@@ -34,7 +48,13 @@ import {
   TableRow,
 } from "@workspace/ui/components/table"
 import { Icons } from "@workspace/ui/icons"
-import { ButtonBlock, Canvas, FormBlock, InputBlock, TextBlock } from "./craft-nodes"
+import {
+  ButtonBlock,
+  Canvas,
+  FormBlock,
+  InputBlock,
+  TextBlock,
+} from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
 import { EditorNodeCommandScope } from "./editor-node-command-menu"
 import {
@@ -46,7 +66,6 @@ import {
   type CraftEditorQuery,
   type CraftEditorState,
 } from "../model/craft-editor-state"
-import { ProjectPreview } from "./project-preview"
 import { Toolbox } from "./toolbox"
 import { ToolboxEditorRegistration } from "./toolbox-editor-registration"
 import {
@@ -56,6 +75,7 @@ import {
   type EditorViewport,
 } from "./editor-responsive"
 import { EditorViewportProvider } from "./editor-viewport-context"
+import Link from "next/link"
 
 type EditorShellProps = {
   projectId?: string | null
@@ -68,11 +88,12 @@ type EditorWorkspaceProps = {
   initialContent: Record<string, unknown> | null
   canSave: boolean
   onSave: (content: Record<string, unknown>) => void
-  onPreview: (content: Record<string, unknown>) => void
   isSaving: boolean
   canvasWidth: number
   viewport: EditorViewport
   onViewportChange: (viewport: EditorViewport) => void
+  isInspectorOpen: boolean
+  onInspectorOpenChange: (open: boolean) => void
 }
 
 type ProjectSortKey = "title" | "updatedAt" | "createdAt" | "isPublished"
@@ -318,7 +339,8 @@ function ProjectsTable({
 
         <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Showing {paginatedProjects.length} of {sortedProjects.length} project
+            Showing {paginatedProjects.length} of {sortedProjects.length}{" "}
+            project
             {sortedProjects.length === 1 ? "" : "s"}
           </p>
           <div className="flex items-center gap-2">
@@ -353,11 +375,12 @@ function EditorWorkspace({
   initialContent,
   canSave,
   onSave,
-  onPreview,
   isSaving,
   canvasWidth,
   viewport,
   onViewportChange,
+  isInspectorOpen,
+  onInspectorOpenChange,
 }: EditorWorkspaceProps) {
   const craftCanvasStateUpdateRef = useRef<number | null>(null)
   const [craftCanvasState, setCraftCanvasState] = useState<CraftEditorState>({
@@ -403,15 +426,15 @@ function EditorWorkspace({
       >
         <EditorViewportProvider viewport={viewport}>
           <EditorNodeCommandScope>
-            <div className="grid h-full min-h-0 gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+            <div className="relative h-full min-h-0 overflow-hidden">
               <EditorCanvas
                 projectId={projectId}
                 initialContent={initialContent}
                 canSave={canSave}
                 onSave={onSave}
-                onPreview={onPreview}
                 isSaving={isSaving}
                 canvasWidth={canvasWidth}
+                toolbarPortalId="editor-navbar-actions"
               />
               <ToolboxEditorRegistration
                 editorId={pageToolboxEditorId}
@@ -420,12 +443,32 @@ function EditorWorkspace({
                 craftEditorState={craftCanvasState}
               />
 
-              <div className="min-h-0 xl:sticky xl:top-0 xl:h-full">
-                <Toolbox
-                  viewport={viewport}
-                  onViewportChange={onViewportChange}
-                />
-              </div>
+              <SidebarProvider
+                className="pointer-events-none fixed inset-y-0 right-0 z-30 min-h-0 w-auto bg-transparent"
+                style={{ "--sidebar-width": "24rem" } as CSSProperties}
+                open={isInspectorOpen}
+                onOpenChange={onInspectorOpenChange}
+              >
+                <Sidebar
+                  side="right"
+                  variant="floating"
+                  collapsible="offcanvas"
+                  className="pointer-events-auto top-[96px] right-4 bottom-4 z-30 h-auto"
+                >
+                  <SidebarHeader className="flex-row items-center justify-end gap-2 border-b border-sidebar-border">
+                    <SidebarTrigger />
+                  </SidebarHeader>
+                  <SidebarContent>
+                    <Toolbox
+                      viewport={viewport}
+                      onViewportChange={onViewportChange}
+                    />
+                  </SidebarContent>
+                </Sidebar>
+                {!isInspectorOpen ? (
+                  <SidebarTrigger className="pointer-events-auto fixed top-[104px] right-4 z-40 border border-border bg-background/90 shadow-lg backdrop-blur" />
+                ) : null}
+              </SidebarProvider>
             </div>
           </EditorNodeCommandScope>
         </EditorViewportProvider>
@@ -441,18 +484,17 @@ export function EditorShell({
 }: EditorShellProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [previewContent, setPreviewContent] = useState<Record<
-    string,
-    unknown
-  > | null>(null)
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [canvasWidth, setCanvasWidth] = useState(defaultEditorCanvasWidth)
+  const [isInspectorOpen, setIsInspectorOpen] = useState(true)
 
   const projectsQuery = useGetProjects()
   const createProjectMutation = useCreateProject()
   const updateProjectMutation = useUpdateProject()
   const publishProjectMutation = usePublishProject()
-  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null)
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(
+    null
+  )
 
   const projects = useMemo(
     () => projectsQuery.data?.data.projects ?? [],
@@ -545,7 +587,9 @@ export function EditorShell({
     try {
       setDeletingProjectId(project.id)
       await customInstance(`/api/projects/${project.id}`, { method: "DELETE" })
-      await queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() })
+      await queryClient.invalidateQueries({
+        queryKey: getGetProjectsQueryKey(),
+      })
 
       if (activeProjectId === project.id) {
         router.push("/")
@@ -681,17 +725,20 @@ export function EditorShell({
         }
       >
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-xl border border-border bg-background">
+          <Link href={"/"} className="inline-flex items-center gap-2 font-bold">
             <Icons.seeCraft className="h-7 w-5" title="SeeCraft" />
-          </span>
-          <div>
-            <h1 className="text-lg font-semibold">Visual Editor</h1>
-            <p className="text-xs text-muted-foreground">
-              Welcome, {displayName}
-            </p>
-          </div>
+            <span>SeeCraft</span>
+          </Link>
         </div>
         <div className="flex items-center gap-2">
+          {isProjectEditor ? (
+            <>
+              <div
+                id="editor-navbar-actions"
+                className="flex items-center gap-2"
+              />
+            </>
+          ) : null}
           {projectDetailsQuery.data?.data ? (
             <>
               <Button
@@ -706,8 +753,9 @@ export function EditorShell({
                 }}
                 disabled={publishProjectMutation.isPending}
               >
+                <Icons.sparkles className="size-3.5" />
                 {projectDetailsQuery.data.data.isPublished
-                  ? "Published"
+                  ? "Live"
                   : "Publish"}
               </Button>
               <Button
@@ -716,6 +764,7 @@ export function EditorShell({
                 onClick={openPublicPreview}
                 disabled={!projectDetailsQuery.data.data.isPublished}
               >
+                <Icons.eye className="size-3.5" />
                 Open
               </Button>
               <Button
@@ -726,18 +775,23 @@ export function EditorShell({
                 }}
                 disabled={!projectDetailsQuery.data.data.isPublished}
               >
-                Copy preview link
+                <Icons.copy className="size-3.5" />
+                Copy link
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigateToProjectFeedback(projectDetailsQuery.data.data.id)}
+                onClick={() =>
+                  navigateToProjectFeedback(projectDetailsQuery.data.data.id)
+                }
               >
+                <Icons.clipboardList className="size-3.5" />
                 Feedback
               </Button>
             </>
           ) : null}
           <Button variant="outline" onClick={onSignOut}>
+            <Icons.userRound className="size-3.5" />
             Sign out
           </Button>
         </div>
@@ -785,9 +839,9 @@ export function EditorShell({
       ) : null}
 
       {!projectsQuery.isLoading &&
-      !projectsQuery.isError &&
-      projects.length === 0 &&
-      !projectId ? (
+        !projectsQuery.isError &&
+        projects.length === 0 &&
+        !projectId ? (
         <Card>
           <CardHeader>
             <CardTitle>No projects yet</CardTitle>
@@ -809,9 +863,9 @@ export function EditorShell({
       ) : null}
 
       {!projectsQuery.isLoading &&
-      !projectsQuery.isError &&
-      projects.length > 0 &&
-      !projectId ? (
+        !projectsQuery.isError &&
+        projects.length > 0 &&
+        !projectId ? (
         <ProjectsTable
           projects={projects}
           onCreateProject={createProject}
@@ -856,22 +910,15 @@ export function EditorShell({
                 !projectDetailsQuery.isError
               }
               onSave={saveProject}
-              onPreview={(content) => setPreviewContent(content)}
               isSaving={updateProjectMutation.isPending}
               canvasWidth={canvasWidth}
               viewport={viewport}
               onViewportChange={handleViewportChange}
+              isInspectorOpen={isInspectorOpen}
+              onInspectorOpenChange={setIsInspectorOpen}
             />
           )}
         </div>
-      ) : null}
-
-      {previewContent ? (
-        <ProjectPreview
-          content={previewContent}
-          initialCanvasWidth={canvasWidth}
-          onClose={() => setPreviewContent(null)}
-        />
       ) : null}
     </div>
   )

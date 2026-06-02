@@ -106,9 +106,6 @@ export function EditorVisualCanvas({
 
   return (
     <div className="relative h-full min-h-0 overflow-hidden bg-muted/30">
-      <div className="pointer-events-none absolute bottom-4 left-4 z-20 rounded-full border border-border/70 bg-background/90 px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
-        Pan and zoom with React Flow controls. Drag the page header to move it.
-      </div>
       <ReactFlow
         nodes={nodes.map((node) => ({
           ...node,

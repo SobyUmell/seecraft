@@ -5,7 +5,6 @@ import { useEffect, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Field, NativeSelect } from "./editor-form-controls"
-import { getNodeLabel } from "./editor-node-utils"
 import {
   fontFamilyOptions,
   getBooleanValue,
@@ -835,21 +834,6 @@ export function ToolboxStyleInspector({
 }: ToolboxStyleInspectorProps) {
   return (
     <div className="grid gap-4">
-      <div className="rounded-2xl border border-border/70 bg-background/70 p-3">
-        <div>
-          <div className="text-xs tracking-[0.18em] text-muted-foreground uppercase">
-            Selected
-          </div>
-          <div className="text-sm font-semibold text-foreground">
-            {selectedNode
-              ? selectedNodeId === "ROOT"
-                ? "Page canvas"
-                : getNodeLabel(selectedNode)
-              : "Nothing selected"}
-          </div>
-        </div>
-      </div>
-
       {selectedNode && viewport !== "desktop" ? (
         <Button size="sm" variant="outline" onClick={onClearViewportOverrides}>
           Clear {viewport} overrides
