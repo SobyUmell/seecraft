@@ -1,12 +1,21 @@
 "use client"
 
 import {
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type PointerEvent,
-} from "react"
+  Background,
+  Controls,
+  Handle,
+  MiniMap,
+  Position,
+  ReactFlow,
+  applyNodeChanges,
+  type Edge,
+  type Node,
+  type NodeChange,
+  type NodeProps,
+  type OnNodeDrag,
+} from "@xyflow/react"
+import "@xyflow/react/dist/style.css"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Button } from "@workspace/ui/components/button"
 import type {
   FlowPosition,
@@ -24,13 +33,21 @@ type WorkflowDesignerProps = {
   onEventsChange: (events: LogicEvent[]) => void
 }
 
-type DragState = {
-  pointerId: number
-  eventId: string
-  startClientX: number
-  startClientY: number
-  startPosition: FlowPosition
+type ActionNodeData = {
+  node: CanvasNodeSummary
+  onAddEvent: (nodeId: string) => void
+  onOpenMenu: (request: WorkflowContextMenu) => void
 }
+
+type EventNodeData = {
+  event: LogicEvent
+  onDelete: (eventId: string) => void
+  onUpdate: (eventId: string, patch: Partial<LogicEvent>) => void
+}
+
+type WorkflowNode =
+  | Node<ActionNodeData, "action">
+  | Node<EventNodeData, "event">
 
 const actionNodeWidth = 220
 const actionNodeHeight = 92
@@ -64,23 +81,13 @@ function positionsEqual(first: FlowPosition, second: FlowPosition) {
   return first.x === second.x && first.y === second.y
 }
 
-function ActionNodeCard({
-  node,
-  position,
-  onAddEvent,
-  onOpenMenu,
-}: {
-  node: CanvasNodeSummary
-  position: FlowPosition
-  onAddEvent: (nodeId: string) => void
-  onOpenMenu: (request: WorkflowContextMenu) => void
-}) {
+function ActionNodeCard({ data }: NodeProps<Node<ActionNodeData, "action">>) {
+  const { node, onAddEvent, onOpenMenu } = data
+
   return (
     <div
-      className="absolute grid rounded-2xl border-2 border-dashed border-foreground/35 bg-background/85 px-4 py-3 text-foreground shadow-sm backdrop-blur"
+      className="grid rounded-2xl border-2 border-dashed border-foreground/35 bg-background/85 px-4 py-3 text-foreground shadow-sm backdrop-blur"
       style={{
-        left: position.x,
-        top: position.y,
         width: actionNodeWidth,
         minHeight: actionNodeHeight,
       }}
@@ -93,6 +100,7 @@ function ActionNodeCard({
         })
       }}
     >
+      <Handle type="source" position={Position.Right} />
       <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
         {node.kind} endpoint
       </div>
@@ -110,46 +118,19 @@ function ActionNodeCard({
   )
 }
 
-function EventNodeCard({
-  event,
-  position,
-  onDelete,
-  onPointerDown,
-  onPointerMove,
-  onPointerEnd,
-  onUpdate,
-}: {
-  event: LogicEvent
-  position: FlowPosition
-  onDelete: (eventId: string) => void
-  onPointerDown: (
-    event: PointerEvent<HTMLDivElement>,
-    logicEvent: LogicEvent,
-    position: FlowPosition
-  ) => void
-  onPointerMove: (event: PointerEvent<HTMLDivElement>) => void
-  onPointerEnd: (event: PointerEvent<HTMLDivElement>) => void
-  onUpdate: (eventId: string, patch: Partial<LogicEvent>) => void
-}) {
+function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
+  const { event, onDelete, onUpdate } = data
+
   return (
     <div
-      className="absolute grid gap-3 rounded-3xl border border-border bg-card p-4 shadow-xl"
+      className="grid gap-3 rounded-3xl border border-border bg-card p-4 shadow-xl"
       style={{
-        left: position.x,
-        top: position.y,
         width: eventNodeWidth,
         minHeight: eventNodeHeight,
       }}
     >
-      <div
-        className="cursor-grab rounded-2xl bg-muted/50 px-3 py-2 active:cursor-grabbing"
-        onPointerDown={(pointerEvent) =>
-          onPointerDown(pointerEvent, event, position)
-        }
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-      >
+      <Handle type="target" position={Position.Left} />
+      <div className="cursor-grab rounded-2xl bg-muted/50 px-3 py-2 active:cursor-grabbing">
         <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
           User event
         </div>
@@ -176,12 +157,16 @@ function EventNodeCard({
   )
 }
 
+const nodeTypes = {
+  action: ActionNodeCard,
+  event: EventNodeCard,
+}
+
 export function WorkflowDesigner({
   canvasNodes,
   events,
   onEventsChange,
 }: WorkflowDesignerProps) {
-  const dragStateRef = useRef<DragState | null>(null)
   const [contextMenu, setContextMenu] = useState<WorkflowContextMenu | null>(
     null
   )
@@ -213,28 +198,6 @@ export function WorkflowDesigner({
       }
     })
   }, [actionPositions, events])
-  const canvasSize = useMemo(() => {
-    const maxActionY = canvasNodes.reduce((max, node, index) => {
-      return Math.max(
-        max,
-        getActionNodePosition(node, index).y + actionNodeHeight
-      )
-    }, 0)
-    const maxEventX = positionedEvents.reduce(
-      (max, item) => Math.max(max, item.position.x + eventNodeWidth),
-      eventColumnX + eventNodeWidth
-    )
-    const maxEventY = positionedEvents.reduce(
-      (max, item) => Math.max(max, item.position.y + eventNodeHeight),
-      0
-    )
-
-    return {
-      width: Math.max(1100, maxEventX + canvasPadding),
-      height: Math.max(620, maxActionY, maxEventY) + canvasPadding,
-    }
-  }, [canvasNodes, positionedEvents])
-
   const updateEvent = useCallback(
     (eventId: string, patch: Partial<LogicEvent>) => {
       onEventsChange(
@@ -274,139 +237,88 @@ export function WorkflowDesigner({
     },
     [actionPositions, events, onEventsChange]
   )
-  const updateEventPosition = useCallback(
-    (eventId: string, position: FlowPosition) => {
+  const initialNodes = useMemo<WorkflowNode[]>(() => {
+    return [
+      ...canvasNodes.map<WorkflowNode>((node, index) => ({
+        id: `action:${node.id}`,
+        type: "action",
+        position: getActionNodePosition(node, index),
+        data: { node, onAddEvent: addEvent, onOpenMenu: setContextMenu },
+        draggable: false,
+      })),
+      ...positionedEvents.map<WorkflowNode>(({ event, position }) => ({
+        id: `event:${event.id}`,
+        type: "event",
+        position,
+        data: { event, onDelete: deleteEvent, onUpdate: updateEvent },
+      })),
+    ]
+  }, [addEvent, canvasNodes, deleteEvent, positionedEvents, updateEvent])
+  const edges = useMemo<Edge[]>(() => {
+    return events.map((event) => ({
+      id: `edge:${event.id}`,
+      source: `action:${event.sourceNodeId}`,
+      target: `event:${event.id}`,
+      animated: true,
+      style: { strokeWidth: 2 },
+    }))
+  }, [events])
+  const [nodes, setNodes] = useState<WorkflowNode[]>(initialNodes)
+
+  useEffect(() => {
+    setNodes(initialNodes)
+  }, [initialNodes])
+
+  const handleNodesChange = useCallback(
+    (changes: NodeChange<WorkflowNode>[]) => {
+      setNodes((currentNodes) => applyNodeChanges(changes, currentNodes))
+    },
+    []
+  )
+
+  const handleNodeDragStop = useCallback<OnNodeDrag<WorkflowNode>>(
+    (_, node) => {
+      if (node.type !== "event") {
+        return
+      }
+
+      const eventId = node.id.replace(/^event:/, "")
       onEventsChange(
         events.map((event) => {
           if (
             event.id !== eventId ||
-            positionsEqual(event.position, position)
+            positionsEqual(event.position, node.position)
           ) {
             return event
           }
 
-          return { ...event, position }
+          return { ...event, position: node.position }
         })
       )
     },
     [events, onEventsChange]
   )
 
-  function handleEventPointerDown(
-    pointerEvent: PointerEvent<HTMLDivElement>,
-    event: LogicEvent,
-    position: FlowPosition
-  ) {
-    pointerEvent.preventDefault()
-    pointerEvent.stopPropagation()
-    pointerEvent.currentTarget.setPointerCapture(pointerEvent.pointerId)
-    dragStateRef.current = {
-      pointerId: pointerEvent.pointerId,
-      eventId: event.id,
-      startClientX: pointerEvent.clientX,
-      startClientY: pointerEvent.clientY,
-      startPosition: position,
-    }
-  }
-
-  function handleEventPointerMove(pointerEvent: PointerEvent<HTMLDivElement>) {
-    const dragState = dragStateRef.current
-    if (!dragState || dragState.pointerId !== pointerEvent.pointerId) {
-      return
-    }
-
-    pointerEvent.preventDefault()
-    updateEventPosition(dragState.eventId, {
-      x:
-        dragState.startPosition.x +
-        pointerEvent.clientX -
-        dragState.startClientX,
-      y:
-        dragState.startPosition.y +
-        pointerEvent.clientY -
-        dragState.startClientY,
-    })
-  }
-
-  function handleEventPointerEnd(pointerEvent: PointerEvent<HTMLDivElement>) {
-    const dragState = dragStateRef.current
-    if (!dragState || dragState.pointerId !== pointerEvent.pointerId) {
-      return
-    }
-
-    if (pointerEvent.currentTarget.hasPointerCapture(pointerEvent.pointerId)) {
-      pointerEvent.currentTarget.releasePointerCapture(pointerEvent.pointerId)
-    }
-    dragStateRef.current = null
-  }
-
   return (
-    <div className="relative h-full min-h-0 overflow-auto rounded-[28px] border border-border/70 bg-muted/30">
-      <div
-        className="relative bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
-        style={{ width: canvasSize.width, height: canvasSize.height }}
-        onPointerDown={() => setContextMenu(null)}
+    <div className="relative h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-muted/30">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        onNodesChange={handleNodesChange}
+        onNodeDragStop={handleNodeDragStop}
+        onPaneClick={() => setContextMenu(null)}
+        fitView
+        fitViewOptions={{ padding: 0.2 }}
+        minZoom={0.25}
+        maxZoom={1.8}
+        defaultViewport={{ x: 0, y: 0, zoom: 0.9 }}
+        className="bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
       >
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          width={canvasSize.width}
-          height={canvasSize.height}
-        >
-          <defs>
-            <marker
-              id="workflow-arrow"
-              markerHeight="8"
-              markerWidth="8"
-              orient="auto"
-              refX="7"
-              refY="4"
-            >
-              <path d="M0,0 L8,4 L0,8 Z" className="fill-foreground/50" />
-            </marker>
-          </defs>
-          {positionedEvents.map(({ event, sourcePosition, position }) => {
-            const startX = sourcePosition.x + actionNodeWidth
-            const startY = sourcePosition.y + actionNodeHeight / 2
-            const endX = position.x
-            const endY = position.y + 38
-            const midX = startX + Math.max(80, (endX - startX) / 2)
-
-            return (
-              <path
-                key={`edge-${event.id}`}
-                d={`M ${startX} ${startY} C ${midX} ${startY}, ${midX} ${endY}, ${endX} ${endY}`}
-                className="fill-none stroke-foreground/35"
-                strokeWidth="2"
-                markerEnd="url(#workflow-arrow)"
-              />
-            )
-          })}
-        </svg>
-
-        {canvasNodes.map((node, index) => (
-          <ActionNodeCard
-            key={node.id}
-            node={node}
-            position={getActionNodePosition(node, index)}
-            onAddEvent={addEvent}
-            onOpenMenu={setContextMenu}
-          />
-        ))}
-
-        {positionedEvents.map(({ event, position }) => (
-          <EventNodeCard
-            key={event.id}
-            event={event}
-            position={position}
-            onDelete={deleteEvent}
-            onPointerDown={handleEventPointerDown}
-            onPointerMove={handleEventPointerMove}
-            onPointerEnd={handleEventPointerEnd}
-            onUpdate={updateEvent}
-          />
-        ))}
-      </div>
+        <Background gap={24} size={0.5} />
+        <MiniMap pannable zoomable />
+        <Controls />
+      </ReactFlow>
 
       {contextMenu ? (
         <div
