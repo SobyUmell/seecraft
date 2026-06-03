@@ -24,6 +24,10 @@ import {
 import type { Project } from "@/src/shared/api/generated/model"
 import { customInstance } from "@/src/shared/api/http-client"
 import { defaultEditorContent } from "@/src/entities/project/model/default-content"
+import {
+  normalizeExistingEditorProjectContent,
+  type EditorProjectContent,
+} from "@/src/entities/project/model/editor-content"
 import { Button } from "@workspace/ui/components/button"
 import {
   Alert,
@@ -103,7 +107,7 @@ type EditorShellProps = {
 
 type EditorWorkspaceProps = {
   projectId: string | null
-  initialContent: Record<string, unknown> | null
+  initialContent: EditorProjectContent
   canSave: boolean
   onSave: (content: Record<string, unknown>) => void
   isSaving: boolean
@@ -533,6 +537,16 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       enabled: Boolean(activeProjectId),
     },
   })
+  const activeProject = projectDetailsQuery.data?.data ?? null
+  const activeProjectContent = useMemo(
+    () =>
+      activeProject
+        ? normalizeExistingEditorProjectContent(
+            activeProject.content as Record<string, unknown>
+          )
+        : null,
+    [activeProject]
+  )
 
   async function createProject() {
     const response = await createProjectMutation.mutateAsync({
@@ -621,16 +635,16 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
   }
 
   async function saveProject(content: Record<string, unknown>) {
-    if (!activeProjectId) {
+    const currentProject = projectDetailsQuery.data?.data
+    if (!activeProjectId || !currentProject) {
       return
     }
 
-    const currentProject = projectDetailsQuery.data?.data
     await updateProjectMutation.mutateAsync({
       projectId: activeProjectId,
       data: {
-        title: currentProject?.title ?? "Untitled",
-        description: currentProject?.description ?? undefined,
+        title: currentProject.title,
+        description: currentProject.description ?? undefined,
         content,
       },
     })
@@ -978,19 +992,33 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 </CardDescription>
               </CardHeader>
             </Card>
+          ) : !activeProject ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Loading project...</CardTitle>
+                <CardDescription>
+                  Fetching the saved canvas before opening the editor.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+          ) : !activeProjectContent ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Project content unavailable</CardTitle>
+                <CardDescription>
+                  This project loaded, but its saved canvas content is not a
+                  valid editor document.
+                </CardDescription>
+              </CardHeader>
+            </Card>
           ) : (
             <EditorWorkspace
               key={activeProjectId ?? "no-project"}
               projectId={activeProjectId}
-              initialContent={
-                (projectDetailsQuery.data?.data.content as Record<
-                  string,
-                  unknown
-                > | null) ?? null
-              }
+              initialContent={activeProjectContent}
               canSave={
                 Boolean(activeProjectId) &&
-                !projectDetailsQuery.isLoading &&
+                Boolean(activeProjectContent) &&
                 !projectDetailsQuery.isError
               }
               onSave={saveProject}

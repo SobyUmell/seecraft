@@ -67,10 +67,18 @@ function cloneJson<T>(value: T): T | null {
   }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value)
+}
+
 function normalizePosition(
-  position: Partial<FlowPosition> | undefined,
+  position: unknown,
   fallback: FlowPosition
 ): FlowPosition {
+  if (!isRecord(position)) {
+    return fallback
+  }
+
   return {
     x:
       typeof position?.x === "number" && Number.isFinite(position.x)
@@ -113,12 +121,19 @@ export function normalizeSerializedContent(
     return null
   }
 
-  const normalized = cloneJson(content) as SerializedTree | null
-  if (!normalized || !("ROOT" in normalized)) {
+  const normalized = cloneJson(content) as unknown
+  if (!isRecord(normalized) || !isRecord(normalized.ROOT)) {
     return null
   }
 
-  for (const node of Object.values(normalized)) {
+  const nodes = Object.values(normalized)
+  if (!nodes.every(isRecord)) {
+    return null
+  }
+
+  const tree = normalized as SerializedTree
+
+  for (const node of Object.values(tree)) {
     const resolvedName = getResolvedName(node.type)
 
     if (resolvedName === "Text") {
@@ -146,7 +161,11 @@ export function normalizeSerializedContent(
     }
   }
 
-  const root = normalized.ROOT
+  const root = tree.ROOT
+  if (!root) {
+    return null
+  }
+
   const rootName = getResolvedName(root?.type)
 
   if (rootName === "div") {
@@ -160,14 +179,16 @@ export function normalizeSerializedContent(
 
   migrateRootCanvasPadding(root)
 
-  const knownIds = new Set(Object.keys(normalized))
-  for (const node of Object.values(normalized)) {
+  const knownIds = new Set(Object.keys(tree))
+  for (const node of Object.values(tree)) {
     if (Array.isArray(node.nodes)) {
-      node.nodes = node.nodes.filter((id) => knownIds.has(id))
+      node.nodes = node.nodes.filter(
+        (id): id is string => typeof id === "string" && knownIds.has(id)
+      )
     }
   }
 
-  return normalized
+  return tree
 }
 
 export function createDefaultPageContent() {
@@ -221,26 +242,25 @@ export function createDefaultPageContent() {
 export function normalizeEditorProjectContent(
   content: Record<string, unknown> | null | undefined
 ): EditorProjectContent {
-  const maybeProject = content as
-    | Partial<EditorProjectContent>
-    | null
-    | undefined
-  const normalizedPage = normalizeSerializedContent(
-    maybeProject?.version === 2 && maybeProject.page
-      ? (maybeProject.page as Record<string, unknown>)
-      : content
+  return (
+    normalizeExistingEditorProjectContent(content) ?? {
+      version: 2,
+      page: createDefaultPageContent(),
+      logic: { events: [] },
+    }
   )
+}
 
-  const page = normalizedPage ?? createDefaultPageContent()
-  const rawEvents =
-    maybeProject?.version === 2 && Array.isArray(maybeProject.logic?.events)
-      ? maybeProject.logic.events
-      : []
+function normalizeLogicEvents(rawEvents: unknown): LogicEvent[] {
+  const events = Array.isArray(rawEvents) ? rawEvents : []
 
-  const events = rawEvents
+  return events
     .filter(
-      (event): event is LogicEvent =>
-        Boolean(event) &&
+      (event): event is Record<string, unknown> & {
+        id: string
+        sourceNodeId: string
+      } =>
+        isRecord(event) &&
         typeof event.id === "string" &&
         typeof event.sourceNodeId === "string"
     )
@@ -253,11 +273,37 @@ export function normalizeEditorProjectContent(
         y: 100 + index * 120,
       }),
     }))
+}
+
+export function normalizeExistingEditorProjectContent(
+  content: Record<string, unknown> | null | undefined
+): EditorProjectContent | null {
+  if (!isRecord(content)) {
+    return null
+  }
+
+  const maybeProject = content as
+    | Partial<EditorProjectContent>
+    | null
+    | undefined
+  const hasProjectEnvelope =
+    maybeProject?.version === 2 && isRecord(maybeProject.page)
+  const normalizedPage = normalizeSerializedContent(
+    hasProjectEnvelope
+      ? (maybeProject.page as Record<string, unknown>)
+      : content
+  )
+
+  if (!normalizedPage) {
+    return null
+  }
+
+  const rawEvents = hasProjectEnvelope ? maybeProject?.logic?.events : []
 
   return {
     version: 2,
-    page,
-    logic: { events },
+    page: normalizedPage,
+    logic: { events: normalizeLogicEvents(rawEvents) },
   }
 }
 

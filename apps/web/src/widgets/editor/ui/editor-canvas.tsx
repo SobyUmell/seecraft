@@ -5,6 +5,7 @@ import {
   startTransition,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -20,7 +21,7 @@ import {
 import { Icons } from "@workspace/ui/icons"
 import {
   createEditorProjectContent,
-  normalizeEditorProjectContent,
+  type EditorProjectContent,
   type LogicEvent,
   type SerializedTree,
 } from "@/src/entities/project/model/editor-content"
@@ -49,7 +50,7 @@ function isTypingTarget(target: EventTarget | null) {
 
 type EditorCanvasProps = {
   projectId: string | null
-  initialContent: Record<string, unknown> | null
+  initialContent: EditorProjectContent
   onSave: (content: Record<string, unknown>) => void
   isSaving: boolean
   canSave: boolean
@@ -90,16 +91,13 @@ export function EditorCanvas({
     redo?: () => void
   }
 
-  const normalizedInitialProjectContent = useMemo(() => {
-    return normalizeEditorProjectContent(initialContent)
-  }, [initialContent])
   const serializedInitialContent = useMemo(
-    () => JSON.stringify(normalizedInitialProjectContent.page),
-    [normalizedInitialProjectContent.page]
+    () => JSON.stringify(initialContent.page),
+    [initialContent.page]
   )
   const serializedInitialProjectContent = useMemo(
-    () => JSON.stringify(normalizedInitialProjectContent),
-    [normalizedInitialProjectContent]
+    () => JSON.stringify(initialContent),
+    [initialContent]
   )
   const canvasNodeSummaries = useMemo<CanvasNodeSummary[]>(() => {
     const summaries: CanvasNodeSummary[] = []
@@ -126,7 +124,7 @@ export function EditorCanvas({
 
     return summaries
   }, [nodes])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!projectId || !serializedInitialContent) {
       return
     }
@@ -140,7 +138,7 @@ export function EditorCanvas({
       lastLoadedContentKeyRef.current = nextLoadedContentKey
       actions.deserialize(serializedInitialContent)
       startTransition(() => {
-        setLogicEvents(normalizedInitialProjectContent.logic.events)
+        setLogicEvents(initialContent.logic.events)
         setActiveEditorId(pageToolboxEditorId)
       })
     } catch {
@@ -149,7 +147,7 @@ export function EditorCanvas({
     }
   }, [
     actions,
-    normalizedInitialProjectContent.logic.events,
+    initialContent.logic.events,
     projectId,
     serializedInitialContent,
     serializedInitialProjectContent,
