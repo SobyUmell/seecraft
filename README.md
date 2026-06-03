@@ -177,6 +177,18 @@ Install dependencies:
 pnpm install
 ```
 
+Start PostgreSQL in Docker:
+
+```bash
+pnpm db:up
+```
+
+The container uses the same connection string as `apps/api/.env.example`:
+
+```bash
+DATABASE_URL="postgresql://postgres:postgres@localhost:5433/seecraft?schema=public"
+```
+
 Generate Prisma client:
 
 ```bash

@@ -1,15 +1,17 @@
 "use client"
 
 import { useNode } from "@craftjs/core"
-import type { MouseEvent, ReactNode } from "react"
+import type { CSSProperties, MouseEvent, ReactNode } from "react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
+import { UploadButton } from "@/src/shared/lib/uploadthing"
 import {
   getButtonBlockStyle,
   getCanvasStyle,
   getPageCanvasStyle,
   getInputBlockStyle,
+  getMediaBlockStyle,
   getTextBlockStyle,
   resolveResponsiveProps,
 } from "./editor-responsive"
@@ -31,6 +33,30 @@ type TextBlockProps = {
   maxWidth?: number
   fullWidth?: boolean
   responsive?: Record<string, unknown>
+}
+
+type UploadedFile = {
+  name?: string
+  serverData?: { name?: string; url?: string }
+  ufsUrl?: string
+  url?: string
+}
+
+type MediaBlockProps = {
+  src?: string
+  alt?: string
+  objectFit?: "cover" | "contain" | "fill"
+  borderRadius?: number
+  alignSelf?: string
+  width?: number
+  minWidth?: number
+  maxWidth?: number
+  fullWidth?: boolean
+  responsive?: Record<string, unknown>
+}
+
+function getUploadedFileUrl(file: UploadedFile | undefined) {
+  return file?.url ?? file?.ufsUrl ?? file?.serverData?.url ?? ""
 }
 
 function useNodeContextMenu(nodeId: string) {
@@ -332,5 +358,204 @@ InputBlock.craft = {
   props: {
     placeholder: "Email",
     borderRadius: 10,
+  },
+}
+
+export function ImageBlock(props: MediaBlockProps) {
+  const {
+    id,
+    actions: { setProp },
+    connectors: { connect, drag },
+    selected,
+  } = useNode((node) => ({ selected: node.events.selected }))
+  const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
+  const resolved = resolveResponsiveProps(
+    props as unknown as Record<string, unknown>,
+    viewport
+  )
+  const src = String(resolved.src ?? props.src ?? "")
+
+  return (
+    <div
+      ref={(ref) => {
+        if (ref) {
+          connect(drag(ref))
+        }
+      }}
+      onContextMenu={handleContextMenu}
+      className={cn(
+        "my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
+      style={getMediaBlockStyle(
+        props as unknown as Record<string, unknown>,
+        viewport
+      )}
+    >
+      {src ? (
+        <img
+          src={src}
+          alt={String(resolved.alt ?? props.alt ?? "Uploaded image")}
+          className="block h-auto w-full"
+          style={{
+            objectFit: String(
+              resolved.objectFit ?? "cover"
+            ) as CSSProperties["objectFit"],
+          }}
+        />
+      ) : (
+        <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+          <div>Upload an image</div>
+          {selected ? (
+            <UploadButton
+              endpoint="image"
+              onClientUploadComplete={(files) => {
+                const file = files[0] as UploadedFile | undefined
+                const url = getUploadedFileUrl(file)
+
+                if (!url) {
+                  return
+                }
+
+                setProp((currentProps: MediaBlockProps) => {
+                  currentProps.src = url
+                  currentProps.alt = file?.name ?? file?.serverData?.name ?? ""
+                })
+              }}
+            />
+          ) : null}
+        </div>
+      )}
+      {src && selected ? (
+        <div className="border-t border-border bg-background p-3">
+          <UploadButton
+            endpoint="image"
+            onClientUploadComplete={(files) => {
+              const file = files[0] as UploadedFile | undefined
+              const url = getUploadedFileUrl(file)
+
+              if (!url) {
+                return
+              }
+
+              setProp((currentProps: MediaBlockProps) => {
+                currentProps.src = url
+                currentProps.alt = file?.name ?? file?.serverData?.name ?? ""
+              })
+            }}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+ImageBlock.craft = {
+  displayName: "Image",
+  props: {
+    src: "",
+    alt: "",
+    objectFit: "cover",
+    borderRadius: 18,
+    fullWidth: true,
+  },
+}
+
+export function VideoBlock(props: MediaBlockProps) {
+  const {
+    id,
+    actions: { setProp },
+    connectors: { connect, drag },
+    selected,
+  } = useNode((node) => ({ selected: node.events.selected }))
+  const viewport = useEditorViewport()
+  const handleContextMenu = useNodeContextMenu(id)
+  const resolved = resolveResponsiveProps(
+    props as unknown as Record<string, unknown>,
+    viewport
+  )
+  const src = String(resolved.src ?? props.src ?? "")
+
+  return (
+    <div
+      ref={(ref) => {
+        if (ref) {
+          connect(drag(ref))
+        }
+      }}
+      onContextMenu={handleContextMenu}
+      className={cn(
+        "my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        selected ? "shadow-sm ring-2 ring-ring/70" : ""
+      )}
+      style={getMediaBlockStyle(
+        props as unknown as Record<string, unknown>,
+        viewport
+      )}
+    >
+      {src ? (
+        <video
+          src={src}
+          controls
+          className="block w-full"
+          style={{
+            objectFit: String(
+              resolved.objectFit ?? "cover"
+            ) as CSSProperties["objectFit"],
+          }}
+        />
+      ) : (
+        <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+          <div>Upload a video</div>
+          {selected ? (
+            <UploadButton
+              endpoint="video"
+              onClientUploadComplete={(files) => {
+                const file = files[0] as UploadedFile | undefined
+                const url = getUploadedFileUrl(file)
+
+                if (!url) {
+                  return
+                }
+
+                setProp((currentProps: MediaBlockProps) => {
+                  currentProps.src = url
+                })
+              }}
+            />
+          ) : null}
+        </div>
+      )}
+      {src && selected ? (
+        <div className="border-t border-border bg-background p-3">
+          <UploadButton
+            endpoint="video"
+            onClientUploadComplete={(files) => {
+              const file = files[0] as UploadedFile | undefined
+              const url = getUploadedFileUrl(file)
+
+              if (!url) {
+                return
+              }
+
+              setProp((currentProps: MediaBlockProps) => {
+                currentProps.src = url
+              })
+            }}
+          />
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+VideoBlock.craft = {
+  displayName: "Video",
+  props: {
+    src: "",
+    objectFit: "cover",
+    borderRadius: 18,
+    fullWidth: true,
   },
 }

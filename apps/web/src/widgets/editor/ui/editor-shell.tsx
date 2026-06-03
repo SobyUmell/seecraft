@@ -68,8 +68,10 @@ import {
   ButtonBlock,
   Canvas,
   FormBlock,
+  ImageBlock,
   InputBlock,
   TextBlock,
+  VideoBlock,
 } from "./craft-nodes"
 import { EditorCanvas } from "./editor-canvas"
 import { EditorNodeCommandScope } from "./editor-node-command-menu"
@@ -437,6 +439,8 @@ function EditorWorkspace({
           ButtonBlock,
           InputBlock,
           FormBlock,
+          ImageBlock,
+          VideoBlock,
         }}
         onNodesChange={handleNodesChange}
       >

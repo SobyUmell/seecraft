@@ -676,6 +676,68 @@ function InputBlockControls({
   )
 }
 
+function MediaBlockControls({
+  selectedProps,
+  viewport,
+  onUpdateSelectedProp,
+  isVideo = false,
+}: ControlProps & { isVideo?: boolean }) {
+  return (
+    <div className="grid gap-3">
+      <TextControl
+        label="Source URL"
+        propKey="src"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        defaultValue=""
+        placeholder="https://..."
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      {!isVideo ? (
+        <TextControl
+          label="Alt text"
+          propKey="alt"
+          selectedProps={selectedProps}
+          viewport={viewport}
+          defaultValue=""
+          placeholder="Describe the image"
+          onUpdateSelectedProp={onUpdateSelectedProp}
+        />
+      ) : null}
+      <Field label="Object fit">
+        <NativeSelect
+          value={getStringValue(selectedProps, "objectFit", viewport) || "cover"}
+          onChange={(event) =>
+            onUpdateSelectedProp("objectFit", event.target.value)
+          }
+        >
+          <option value="cover">Cover</option>
+          <option value="contain">Contain</option>
+          <option value="fill">Fill</option>
+        </NativeSelect>
+      </Field>
+      <NumberControl
+        label="Corner radius"
+        propKey="borderRadius"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={128}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <AlignmentControl
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <SizeControls
+        selectedProps={selectedProps}
+        viewport={viewport}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+    </div>
+  )
+}
+
 function CanvasControls({
   selectedProps,
   viewport,
@@ -867,6 +929,15 @@ export function ToolboxStyleInspector({
         <InputBlockControls
           selectedProps={selectedProps}
           viewport={viewport}
+          onUpdateSelectedProp={onUpdateSelectedProp}
+        />
+      ) : null}
+
+      {selectedType === "ImageBlock" || selectedType === "VideoBlock" ? (
+        <MediaBlockControls
+          selectedProps={selectedProps}
+          viewport={viewport}
+          isVideo={selectedType === "VideoBlock"}
           onUpdateSelectedProp={onUpdateSelectedProp}
         />
       ) : null}

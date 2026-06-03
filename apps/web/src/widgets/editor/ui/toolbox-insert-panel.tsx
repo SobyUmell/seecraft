@@ -3,7 +3,15 @@
 import { Element } from "@craftjs/core"
 import type { ReactElement } from "react"
 import { Icons } from "@workspace/ui/icons"
-import { ButtonBlock, Canvas, FormBlock, InputBlock, TextBlock } from "./craft-nodes"
+import {
+  ButtonBlock,
+  Canvas,
+  FormBlock,
+  ImageBlock,
+  InputBlock,
+  TextBlock,
+  VideoBlock,
+} from "./craft-nodes"
 
 type ToolboxConnectors = {
   create: (element: HTMLElement, userElement: ReactElement) => void
@@ -65,6 +73,16 @@ const insertPresets: InsertPreset[] = [
     title: "Input",
     icon: Icons.textCursorInput,
     element: <InputBlock placeholder="Your email" borderRadius={10} />,
+  },
+  {
+    title: "Image",
+    icon: Icons.image,
+    element: <ImageBlock fullWidth borderRadius={18} objectFit="cover" />,
+  },
+  {
+    title: "Video",
+    icon: Icons.video,
+    element: <VideoBlock fullWidth borderRadius={18} objectFit="cover" />,
   },
   {
     title: "Section",

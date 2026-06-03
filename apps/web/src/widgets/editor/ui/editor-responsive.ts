@@ -255,6 +255,23 @@ export function getInputBlockStyle(
   }
 }
 
+export function getMediaBlockStyle(
+  props: Record<string, unknown> | undefined,
+  viewport: EditorViewport
+): CSSProperties {
+  const resolved = resolveResponsiveProps(props, viewport)
+
+  return {
+    ...getBlockWrapperStyle(props, viewport),
+    ...getSizeStyles(resolved),
+    borderRadius: toCssLength(resolved.borderRadius),
+    objectFit:
+      resolved.objectFit === "contain" || resolved.objectFit === "fill"
+        ? resolved.objectFit
+        : "cover",
+  }
+}
+
 export function getCanvasStyle(
   props: Record<string, unknown> | undefined,
   viewport: EditorViewport

@@ -5,6 +5,7 @@ import {
   Copy,
   Eye,
   EyeOff,
+  Image,
   LayoutTemplate,
   Loader2,
   LockKeyhole,
@@ -23,6 +24,7 @@ import {
   Type,
   Undo2,
   UserRound,
+  Video,
   ZoomIn,
   ZoomOut,
 } from "lucide-react"
@@ -35,6 +37,7 @@ export const Icons = {
   copy: Copy,
   eye: Eye,
   eyeOff: EyeOff,
+  image: Image,
   layoutTemplate: LayoutTemplate,
   loader2: Loader2,
   lockKeyhole: LockKeyhole,
@@ -54,6 +57,7 @@ export const Icons = {
   type: Type,
   undo2: Undo2,
   userRound: UserRound,
+  video: Video,
   zoomIn: ZoomIn,
   zoomOut: ZoomOut,
 } as const

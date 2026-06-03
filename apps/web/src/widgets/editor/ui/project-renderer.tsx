@@ -14,6 +14,7 @@ import {
   getCanvasStyle,
   getPageCanvasStyle,
   getInputBlockStyle,
+  getMediaBlockStyle,
   getTextBlockStyle,
   resolveResponsiveProps,
   resolveViewportFromWidth,
@@ -147,6 +148,42 @@ export function ProjectRenderer({
           name={getInputName(props, nodeId)}
           placeholder={String(resolved.placeholder ?? "Input")}
           style={getInputBlockStyle(props, resolvedViewport)}
+        />
+      )
+    }
+
+    if (nodeType === "ImageBlock") {
+      const src = String(resolved.src ?? "")
+
+      if (!src) {
+        return null
+      }
+
+      return (
+        <img
+          key={nodeId}
+          src={src}
+          alt={String(resolved.alt ?? "")}
+          className="my-4 block h-auto w-full"
+          style={getMediaBlockStyle(props, resolvedViewport)}
+        />
+      )
+    }
+
+    if (nodeType === "VideoBlock") {
+      const src = String(resolved.src ?? "")
+
+      if (!src) {
+        return null
+      }
+
+      return (
+        <video
+          key={nodeId}
+          src={src}
+          controls
+          className="my-4 block w-full"
+          style={getMediaBlockStyle(props, resolvedViewport)}
         />
       )
     }
