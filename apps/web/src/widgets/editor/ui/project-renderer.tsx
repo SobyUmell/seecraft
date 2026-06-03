@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
+import { toast } from "sonner"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import {
@@ -175,9 +176,10 @@ export function ProjectRenderer({
             }
 
             const data = Object.fromEntries(
-              Array.from(new FormData(form).entries()).map(
-                ([key, value]) => [key, String(value)]
-              )
+              Array.from(new FormData(form).entries()).map(([key, value]) => [
+                key,
+                String(value),
+              ])
             )
 
             setFormStatus((current) => ({
@@ -187,12 +189,18 @@ export function ProjectRenderer({
             void submitProjectFeedback(projectId, data)
               .then(() => {
                 form.reset()
+                toast.success("Feedback sent")
                 setFormStatus((current) => ({
                   ...current,
                   [nodeId]: "Feedback sent.",
                 }))
               })
               .catch((error: unknown) => {
+                toast.error(
+                  error instanceof Error
+                    ? error.message
+                    : "Could not send feedback"
+                )
                 setFormStatus((current) => ({
                   ...current,
                   [nodeId]:

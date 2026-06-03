@@ -11,6 +11,7 @@ import {
 } from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import {
   getGetProjectByIdQueryKey,
   getGetProjectsQueryKey,
@@ -24,6 +25,21 @@ import type { Project } from "@/src/shared/api/generated/model"
 import { customInstance } from "@/src/shared/api/http-client"
 import { defaultEditorContent } from "@/src/entities/project/model/default-content"
 import { Button } from "@workspace/ui/components/button"
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@workspace/ui/components/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@workspace/ui/components/alert-dialog"
 import {
   Card,
   CardContent,
@@ -477,16 +493,16 @@ function EditorWorkspace({
   )
 }
 
-export function EditorShell({
-  projectId = null,
-  displayName,
-  onSignOut,
-}: EditorShellProps) {
+export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [actionMessage, setActionMessage] = useState<string | null>(null)
   const [canvasWidth, setCanvasWidth] = useState(defaultEditorCanvasWidth)
   const [isInspectorOpen, setIsInspectorOpen] = useState(true)
+  const [editingProject, setEditingProject] = useState<Project | null>(null)
+  const [editingTitle, setEditingTitle] = useState("")
+  const [editingDescription, setEditingDescription] = useState("")
+  const [editProjectError, setEditProjectError] = useState<string | null>(null)
 
   const projectsQuery = useGetProjects()
   const createProjectMutation = useCreateProject()
@@ -526,49 +542,44 @@ export function EditorShell({
     router.push(`/projects/${response.data.id}`)
   }
 
-  async function editProject(project: Project) {
-    if (typeof window === "undefined") {
+  function startEditingProject(project: Project) {
+    setEditingProject(project)
+    setEditingTitle(project.title)
+    setEditingDescription(project.description ?? "")
+    setEditProjectError(null)
+  }
+
+  async function editProject() {
+    if (!editingProject) {
       return
     }
 
-    const title = window.prompt("Project title", project.title)
-    if (title === null) {
-      return
-    }
-
-    const trimmedTitle = title.trim()
+    const trimmedTitle = editingTitle.trim()
     if (trimmedTitle.length < 2) {
-      setActionMessage("Project title must be at least 2 characters")
-      return
-    }
-
-    const description = window.prompt(
-      "Project description",
-      project.description ?? ""
-    )
-    if (description === null) {
+      setEditProjectError("Project title must be at least 2 characters.")
       return
     }
 
     try {
       await updateProjectMutation.mutateAsync({
-        projectId: project.id,
+        projectId: editingProject.id,
         data: {
           title: trimmedTitle,
-          description: description.trim(),
-          content: project.content,
+          description: editingDescription.trim(),
+          content: editingProject.content,
         },
       })
 
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
-        activeProjectId === project.id
+        activeProjectId === editingProject.id
           ? projectDetailsQuery.refetch()
           : undefined,
       ])
+      setEditingProject(null)
       setActionMessage("Project updated")
     } catch (error) {
-      setActionMessage(
+      setEditProjectError(
         error instanceof Error ? error.message : "Could not update project"
       )
     }
@@ -687,9 +698,9 @@ export function EditorShell({
     try {
       const publicUrl = getPublicPreviewUrl(activeProjectId)
       await window.navigator.clipboard.writeText(publicUrl)
-      setActionMessage("Preview link copied")
+      toast.success("Preview link copied")
     } catch {
-      setActionMessage("Could not copy link")
+      toast.error("Could not copy link")
     }
   }
 
@@ -754,9 +765,7 @@ export function EditorShell({
                 disabled={publishProjectMutation.isPending}
               >
                 <Icons.sparkles className="size-3.5" />
-                {projectDetailsQuery.data.data.isPublished
-                  ? "Live"
-                  : "Publish"}
+                {projectDetailsQuery.data.data.isPublished ? "Live" : "Publish"}
               </Button>
               <Button
                 variant="outline"
@@ -839,9 +848,9 @@ export function EditorShell({
       ) : null}
 
       {!projectsQuery.isLoading &&
-        !projectsQuery.isError &&
-        projects.length === 0 &&
-        !projectId ? (
+      !projectsQuery.isError &&
+      projects.length === 0 &&
+      !projectId ? (
         <Card>
           <CardHeader>
             <CardTitle>No projects yet</CardTitle>
@@ -863,23 +872,94 @@ export function EditorShell({
       ) : null}
 
       {!projectsQuery.isLoading &&
-        !projectsQuery.isError &&
-        projects.length > 0 &&
-        !projectId ? (
-        <ProjectsTable
-          projects={projects}
-          onCreateProject={createProject}
-          onOpenProject={navigateToProject}
-          onOpenFeedback={navigateToProjectFeedback}
-          onEditProject={(project) => {
-            void editProject(project)
-          }}
-          onDeleteProject={(project) => {
-            void deleteProject(project)
-          }}
-          isCreating={createProjectMutation.isPending}
-          deletingProjectId={deletingProjectId}
-        />
+      !projectsQuery.isError &&
+      projects.length > 0 &&
+      !projectId ? (
+        <>
+          <ProjectsTable
+            projects={projects}
+            onCreateProject={createProject}
+            onOpenProject={navigateToProject}
+            onOpenFeedback={navigateToProjectFeedback}
+            onEditProject={startEditingProject}
+            onDeleteProject={(project) => {
+              void deleteProject(project)
+            }}
+            isCreating={createProjectMutation.isPending}
+            deletingProjectId={deletingProjectId}
+          />
+          <AlertDialog
+            open={Boolean(editingProject)}
+            onOpenChange={(open) => {
+              if (!open) {
+                setEditingProject(null)
+                setEditProjectError(null)
+              }
+            }}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Edit project</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Update the project name and description.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <div className="grid gap-3">
+                {editProjectError ? (
+                  <Alert variant="destructive">
+                    <AlertTitle>Could not update project</AlertTitle>
+                    <AlertDescription>{editProjectError}</AlertDescription>
+                  </Alert>
+                ) : null}
+                <div className="grid gap-1.5">
+                  <label
+                    className="text-sm font-medium"
+                    htmlFor="project-title"
+                  >
+                    Project name
+                  </label>
+                  <Input
+                    id="project-title"
+                    value={editingTitle}
+                    onChange={(event) => {
+                      setEditingTitle(event.target.value)
+                      setEditProjectError(null)
+                    }}
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <label
+                    className="text-sm font-medium"
+                    htmlFor="project-description"
+                  >
+                    Description
+                  </label>
+                  <Input
+                    id="project-description"
+                    value={editingDescription}
+                    onChange={(event) =>
+                      setEditingDescription(event.target.value)
+                    }
+                  />
+                </div>
+              </div>
+              <AlertDialogFooter>
+                <AlertDialogCancel disabled={updateProjectMutation.isPending}>
+                  Cancel
+                </AlertDialogCancel>
+                <AlertDialogAction
+                  disabled={updateProjectMutation.isPending}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    void editProject()
+                  }}
+                >
+                  {updateProjectMutation.isPending ? "Saving..." : "Save"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </>
       ) : null}
 
       {!projectsQuery.isLoading && !projectsQuery.isError && projectId ? (
