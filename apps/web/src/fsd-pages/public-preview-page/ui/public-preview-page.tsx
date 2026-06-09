@@ -1,6 +1,7 @@
 "use client"
 
 import { useGetPublicProjectById } from "@/src/shared/api/generated/seecraft"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import {
   Card,
   CardDescription,
@@ -14,12 +15,13 @@ type PublicPreviewPageProps = {
 }
 
 export function PublicPreviewPage({ projectId }: PublicPreviewPageProps) {
+  const t = useTranslations()
   const projectQuery = useGetPublicProjectById(projectId)
 
   if (projectQuery.isLoading) {
     return (
       <div className="grid min-h-svh place-items-center text-sm">
-        Loading preview...
+        {t.previewLoading}
       </div>
     )
   }
@@ -29,10 +31,8 @@ export function PublicPreviewPage({ projectId }: PublicPreviewPageProps) {
       <div className="mx-auto grid min-h-svh max-w-2xl place-items-center p-4">
         <Card className="w-full">
           <CardHeader>
-            <CardTitle>Preview unavailable</CardTitle>
-            <CardDescription>
-              This project is not published or does not exist.
-            </CardDescription>
+            <CardTitle>{t.previewUnavailable}</CardTitle>
+            <CardDescription>{t.previewUnavailableDescription}</CardDescription>
           </CardHeader>
         </Card>
       </div>

@@ -1,5 +1,7 @@
 "use client"
 
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
+import { getViewportLabel } from "@/src/shared/i18n/translations"
 import { Button } from "@workspace/ui/components/button"
 import { CardHeader } from "@workspace/ui/components/card"
 import { TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
@@ -22,6 +24,8 @@ export function ToolboxHeader({
   viewport,
   onViewportChange,
 }: ToolboxHeaderProps) {
+  const t = useTranslations()
+
   return (
     <CardHeader className="gap-4">
       <div className="grid grid-cols-3 gap-2">
@@ -34,13 +38,14 @@ export function ToolboxHeader({
               type="button"
               onClick={() => onViewportChange(option.value)}
               className={cn(
+                "text-xs",
                 viewport === option.value
                   ? "border-foreground/10 bg-foreground text-background shadow-sm"
                   : "border-border/70 bg-background/70 text-muted-foreground"
               )}
             >
               <OptionIcon className="size-4 shrink-0" />
-              {option.label}
+              {getViewportLabel(option.value, t)}
             </Button>
           )
         })}
@@ -49,11 +54,11 @@ export function ToolboxHeader({
       <TabsList>
         <TabsTrigger value="insert">
           <Icons.sparkles className="size-4" />
-          Insert
+          {t.toolboxInsert}
         </TabsTrigger>
         <TabsTrigger value="style">
           <Icons.slidersHorizontal className="size-4" />
-          Style
+          {t.toolboxStyle}
         </TabsTrigger>
       </TabsList>
     </CardHeader>

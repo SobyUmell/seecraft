@@ -9,6 +9,7 @@ import {
   type SerializedNode,
 } from "@/src/entities/project/model/editor-content"
 import { customInstance } from "@/src/shared/api/http-client"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import {
   getButtonBlockStyle,
   getCanvasStyle,
@@ -75,6 +76,7 @@ export function ProjectRenderer({
   viewport,
   projectId,
 }: ProjectRendererProps) {
+  const t = useTranslations()
   const projectContent = useMemo(
     () => normalizeEditorProjectContent(content),
     [content]
@@ -118,7 +120,7 @@ export function ProjectRenderer({
           className="my-2 leading-tight"
           style={getTextBlockStyle(props, resolvedViewport)}
         >
-          {String(resolved.text ?? "Text")}
+          {String(resolved.text ?? t.rendererDefaultText)}
         </p>
       )
     }
@@ -135,7 +137,7 @@ export function ProjectRenderer({
           className="my-4"
           style={getButtonBlockStyle(props, resolvedViewport)}
         >
-          {String(resolved.text ?? "Button")}
+          {String(resolved.text ?? t.rendererDefaultButton)}
         </Button>
       )
     }
@@ -146,7 +148,7 @@ export function ProjectRenderer({
           key={nodeId}
           className={resolved.fullWidth ? "my-3 w-full" : "my-3 w-auto"}
           name={getInputName(props, nodeId)}
-          placeholder={String(resolved.placeholder ?? "Input")}
+          placeholder={String(resolved.placeholder ?? t.rendererDefaultInput)}
           style={getInputBlockStyle(props, resolvedViewport)}
         />
       )
@@ -207,7 +209,7 @@ export function ProjectRenderer({
             if (!projectId) {
               setFormStatus((current) => ({
                 ...current,
-                [nodeId]: "Preview forms do not submit.",
+                [nodeId]: t.rendererPreviewFormsDisabled,
               }))
               return
             }
@@ -221,29 +223,29 @@ export function ProjectRenderer({
 
             setFormStatus((current) => ({
               ...current,
-              [nodeId]: "Sending...",
+              [nodeId]: t.rendererSending,
             }))
             void submitProjectFeedback(projectId, data)
               .then(() => {
                 form.reset()
-                toast.success("Feedback sent")
+                toast.success(t.rendererFeedbackSent)
                 setFormStatus((current) => ({
                   ...current,
-                  [nodeId]: "Feedback sent.",
+                  [nodeId]: t.rendererFeedbackSentStatus,
                 }))
               })
               .catch((error: unknown) => {
                 toast.error(
                   error instanceof Error
                     ? error.message
-                    : "Could not send feedback"
+                    : t.rendererFeedbackSendFailed
                 )
                 setFormStatus((current) => ({
                   ...current,
                   [nodeId]:
                     error instanceof Error
                       ? error.message
-                      : "Could not send feedback.",
+                      : t.rendererFeedbackSendFailedStatus,
                 }))
               })
           }}

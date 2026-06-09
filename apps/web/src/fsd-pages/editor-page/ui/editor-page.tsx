@@ -2,6 +2,7 @@
 
 import { useSession } from "@/src/entities/session/model/use-session"
 import { AuthPanel } from "@/src/features/auth/ui/auth-panel"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { authClient } from "@/src/shared/lib/auth-client"
 import { useIsClient } from "@/src/shared/lib/use-is-client"
 import { EditorShell } from "@/src/widgets/editor/ui/editor-shell"
@@ -11,13 +12,14 @@ type EditorPageProps = {
 }
 
 export function EditorPage({ projectId = null }: EditorPageProps) {
+  const t = useTranslations()
   const isClient = useIsClient()
   const session = useSession()
 
   if (!isClient) {
     return (
       <div className="grid min-h-svh place-items-center text-sm">
-        Loading session...
+        {t.loadingSession}
       </div>
     )
   }
@@ -25,7 +27,7 @@ export function EditorPage({ projectId = null }: EditorPageProps) {
   if (session.isLoading) {
     return (
       <div className="grid min-h-svh place-items-center text-sm">
-        Loading session...
+        {t.loadingSession}
       </div>
     )
   }

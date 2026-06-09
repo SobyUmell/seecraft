@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { Card, CardContent } from "@workspace/ui/components/card"
 import { Tabs } from "@workspace/ui/components/tabs"
 import { useToolboxEditorContext } from "../model/toolbox-editor-context"
@@ -17,6 +18,7 @@ type ToolboxProps = {
 type EditorPanel = "insert" | "style"
 
 export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
+  const t = useTranslations()
   const [activePanel, setActivePanel] = useState<EditorPanel>("insert")
   const { activeEditor: editor } = useToolboxEditorContext()
 
@@ -47,7 +49,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               />
             ) : (
               <p className="text-xs leading-5 text-muted-foreground">
-                Select a canvas to add components.
+                {t.toolboxSelectCanvas}
               </p>
             )
           ) : null}
@@ -62,9 +64,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
               onUpdateSelectedProp={(key, value) =>
                 editor?.updateSelectedProp(key, value)
               }
-              onClearViewportOverrides={() =>
-                editor?.clearViewportOverrides()
-              }
+              onClearViewportOverrides={() => editor?.clearViewportOverrides()}
             />
           ) : null}
         </CardContent>

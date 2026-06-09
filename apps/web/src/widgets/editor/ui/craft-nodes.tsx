@@ -2,6 +2,7 @@
 
 import { useNode } from "@craftjs/core"
 import type { CSSProperties, MouseEvent, ReactNode } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { cn } from "@workspace/ui/lib/utils"
@@ -78,6 +79,7 @@ function useNodeContextMenu(nodeId: string) {
 }
 
 export function TextBlock(props: TextBlockProps) {
+  const t = useTranslations()
   const {
     id,
     connectors: { connect, drag },
@@ -107,7 +109,7 @@ export function TextBlock(props: TextBlockProps) {
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
     >
-      {String(resolved.text ?? props.text)}
+      {String(resolved.text ?? props.text ?? t.rendererDefaultText)}
     </p>
   )
 }
@@ -144,6 +146,7 @@ type ButtonBlockProps = {
 }
 
 export function ButtonBlock(props: ButtonBlockProps) {
+  const t = useTranslations()
   const {
     id,
     connectors: { connect, drag },
@@ -176,7 +179,7 @@ export function ButtonBlock(props: ButtonBlockProps) {
       )}
       onContextMenu={handleContextMenu}
     >
-      {String(resolved.text ?? props.text)}
+      {String(resolved.text ?? props.text ?? t.rendererDefaultButton)}
     </Button>
   )
 }
@@ -319,6 +322,7 @@ type InputBlockProps = {
 }
 
 export function InputBlock(props: InputBlockProps) {
+  const t = useTranslations()
   const {
     id,
     connectors: { connect, drag },
@@ -338,7 +342,9 @@ export function InputBlock(props: InputBlockProps) {
           connect(drag(ref))
         }
       }}
-      placeholder={String(resolved.placeholder ?? props.placeholder)}
+      placeholder={String(
+        resolved.placeholder ?? props.placeholder ?? t.rendererDefaultInput
+      )}
       className={cn(
         resolved.fullWidth ? "w-full" : "w-auto",
         "my-3 transition-all hover:ring-1 hover:ring-border/80",
@@ -362,6 +368,7 @@ InputBlock.craft = {
 }
 
 export function ImageBlock(props: MediaBlockProps) {
+  const t = useTranslations()
   const {
     id,
     actions: { setProp },
@@ -396,7 +403,7 @@ export function ImageBlock(props: MediaBlockProps) {
       {src ? (
         <img
           src={src}
-          alt={String(resolved.alt ?? props.alt ?? "Uploaded image")}
+          alt={String(resolved.alt ?? props.alt ?? t.uploadedImageAlt)}
           className="block h-auto w-full"
           style={{
             objectFit: String(
@@ -406,7 +413,7 @@ export function ImageBlock(props: MediaBlockProps) {
         />
       ) : (
         <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
-          <div>Upload an image</div>
+          <div>{t.uploadImage}</div>
           {selected ? (
             <UploadButton
               endpoint="image"
@@ -463,6 +470,7 @@ ImageBlock.craft = {
 }
 
 export function VideoBlock(props: MediaBlockProps) {
+  const t = useTranslations()
   const {
     id,
     actions: { setProp },
@@ -507,7 +515,7 @@ export function VideoBlock(props: MediaBlockProps) {
         />
       ) : (
         <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
-          <div>Upload a video</div>
+          <div>{t.uploadVideo}</div>
           {selected ? (
             <UploadButton
               endpoint="video"

@@ -3,17 +3,11 @@
 import { useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  LabelList,
-  XAxis,
-  YAxis,
-} from "recharts"
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts"
 import { useSession } from "@/src/entities/session/model/use-session"
 import { AuthPanel } from "@/src/features/auth/ui/auth-panel"
 import { customInstance } from "@/src/shared/api/http-client"
+import { useI18n, useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { authClient } from "@/src/shared/lib/auth-client"
 import { useIsClient } from "@/src/shared/lib/use-is-client"
 import { Button } from "@workspace/ui/components/button"
@@ -62,22 +56,8 @@ type ProjectFeedbackApiResponse = {
   headers: Headers
 }
 
-const submissionsConfig = {
-  submissions: {
-    label: "Submissions",
-    color: "var(--chart-1)",
-  },
-} satisfies ChartConfig
-
-const fieldsConfig = {
-  count: {
-    label: "Responses",
-    color: "var(--chart-2)",
-  },
-} satisfies ChartConfig
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value))
@@ -103,6 +83,7 @@ async function getProjectFeedback(projectId: string) {
 }
 
 function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
+  const { locale, messages: t } = useI18n()
   const router = useRouter()
   const session = useSession()
   const feedbackQuery = useQuery({
@@ -111,6 +92,24 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
   })
   const project = feedbackQuery.data?.data
   const feedback = useMemo(() => project?.feedback ?? [], [project?.feedback])
+  const submissionsConfig = useMemo<ChartConfig>(
+    () => ({
+      submissions: {
+        label: t.chartSubmissions,
+        color: "var(--chart-1)",
+      },
+    }),
+    [t]
+  )
+  const fieldsConfig = useMemo<ChartConfig>(
+    () => ({
+      count: {
+        label: t.chartResponses,
+        color: "var(--chart-2)",
+      },
+    }),
+    [t]
+  )
 
   const submissionsByDay = useMemo(() => {
     const today = new Date()
@@ -120,7 +119,7 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
       date.setDate(today.getDate() - (6 - index))
       return {
         day: getDayKey(date),
-        label: date.toLocaleDateString(undefined, { weekday: "short" }),
+        label: date.toLocaleDateString(locale, { weekday: "short" }),
         submissions: 0,
       }
     })
@@ -134,7 +133,7 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
     }
 
     return days
-  }, [feedback])
+  }, [feedback, locale])
 
   const fields = useMemo(() => {
     const counts = new Map<string, number>()
@@ -159,15 +158,18 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
             <Icons.seeCraft className="h-7 w-5" title="SeeCraft" />
           </span>
           <div>
-            <h1 className="text-lg font-semibold">Project Feedback</h1>
+            <h1 className="text-lg font-semibold">{t.feedbackPageTitle}</h1>
             <p className="text-xs text-muted-foreground">
-              {project?.title ?? "Loading project..."}
+              {project?.title ?? t.feedbackLoadingProject}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => router.push(`/projects/${projectId}`)}>
-            Back to editor
+          <Button
+            variant="outline"
+            onClick={() => router.push(`/projects/${projectId}`)}
+          >
+            {t.feedbackBackToEditor}
           </Button>
           <Button
             variant="outline"
@@ -175,25 +177,25 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
               void authClient.signOut().then(() => session.refresh())
             }}
           >
-            Sign out
+            {t.signOut}
           </Button>
         </div>
       </header>
 
       {feedbackQuery.isLoading ? (
         <div className="grid min-h-[320px] place-items-center text-sm">
-          Loading feedback...
+          {t.feedbackLoading}
         </div>
       ) : null}
 
       {feedbackQuery.isError ? (
         <Card>
           <CardHeader>
-            <CardTitle>Feedback unavailable</CardTitle>
+            <CardTitle>{t.feedbackUnavailable}</CardTitle>
             <CardDescription>
               {feedbackQuery.error instanceof Error
                 ? feedbackQuery.error.message
-                : "Could not load feedback."}
+                : t.feedbackCouldNotLoad}
             </CardDescription>
           </CardHeader>
         </Card>
@@ -204,21 +206,23 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
               <CardHeader>
-                <CardDescription>Total submissions</CardDescription>
+                <CardDescription>{t.feedbackTotalSubmissions}</CardDescription>
                 <CardTitle className="text-3xl">{feedback.length}</CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
-                <CardDescription>Fields captured</CardDescription>
+                <CardDescription>{t.feedbackFieldsCaptured}</CardDescription>
                 <CardTitle className="text-3xl">{fields.length}</CardTitle>
               </CardHeader>
             </Card>
             <Card>
               <CardHeader>
-                <CardDescription>Latest response</CardDescription>
+                <CardDescription>{t.feedbackLatestResponse}</CardDescription>
                 <CardTitle className="text-base">
-                  {feedback[0] ? formatDate(feedback[0].createdAt) : "No data yet"}
+                  {feedback[0]
+                    ? formatDate(feedback[0].createdAt, locale)
+                    : t.feedbackNoDataYet}
                 </CardTitle>
               </CardHeader>
             </Card>
@@ -227,17 +231,30 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Submissions this week</CardTitle>
-                <CardDescription>Daily form submissions for the last 7 days.</CardDescription>
+                <CardTitle>{t.feedbackSubmissionsThisWeek}</CardTitle>
+                <CardDescription>
+                  {t.feedbackSubmissionsThisWeekDescription}
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={submissionsConfig} className="h-[260px] w-full">
+                <ChartContainer
+                  config={submissionsConfig}
+                  className="h-[260px] w-full"
+                >
                   <BarChart data={submissionsByDay} accessibilityLayer>
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="label" tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
+                    <YAxis
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
+                    />
                     <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar dataKey="submissions" fill="var(--color-submissions)" radius={6}>
+                    <Bar
+                      dataKey="submissions"
+                      fill="var(--color-submissions)"
+                      radius={6}
+                    >
                       <LabelList
                         dataKey="submissions"
                         position="top"
@@ -252,15 +269,24 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
 
             <Card>
               <CardHeader>
-                <CardTitle>Most used fields</CardTitle>
-                <CardDescription>How often each input key appears in feedback.</CardDescription>
+                <CardTitle>{t.feedbackMostUsedFields}</CardTitle>
+                <CardDescription>
+                  {t.feedbackMostUsedFieldsDescription}
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <ChartContainer config={fieldsConfig} className="h-[260px] w-full">
+                <ChartContainer
+                  config={fieldsConfig}
+                  className="h-[260px] w-full"
+                >
                   <BarChart data={fields} accessibilityLayer>
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="field" tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
+                    <YAxis
+                      allowDecimals={false}
+                      tickLine={false}
+                      axisLine={false}
+                    />
                     <ChartTooltip content={<ChartTooltipContent />} />
                     <Bar dataKey="count" fill="var(--color-count)" radius={6} />
                   </BarChart>
@@ -271,15 +297,17 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Responses</CardTitle>
-              <CardDescription>Raw feedback submitted from published forms.</CardDescription>
+              <CardTitle>{t.feedbackResponses}</CardTitle>
+              <CardDescription>
+                {t.feedbackResponsesDescription}
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Submitted</TableHead>
-                    <TableHead>Data</TableHead>
+                    <TableHead>{t.feedbackSubmitted}</TableHead>
+                    <TableHead>{t.feedbackData}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -287,7 +315,7 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
                     feedback.map((item) => (
                       <TableRow key={item.id}>
                         <TableCell className="whitespace-nowrap">
-                          {formatDate(item.createdAt)}
+                          {formatDate(item.createdAt, locale)}
                         </TableCell>
                         <TableCell>
                           <pre className="max-w-[720px] overflow-auto rounded-xl bg-muted p-3 text-xs">
@@ -298,8 +326,11 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={2} className="h-24 text-center text-muted-foreground">
-                        No feedback submitted yet.
+                      <TableCell
+                        colSpan={2}
+                        className="h-24 text-center text-muted-foreground"
+                      >
+                        {t.feedbackNone}
                       </TableCell>
                     </TableRow>
                   )}
@@ -314,13 +345,14 @@ function FeedbackDashboard({ projectId }: ProjectFeedbackPageProps) {
 }
 
 export function ProjectFeedbackPage({ projectId }: ProjectFeedbackPageProps) {
+  const t = useTranslations()
   const isClient = useIsClient()
   const session = useSession()
 
   if (!isClient || session.isLoading) {
     return (
       <div className="grid min-h-svh place-items-center text-sm">
-        Loading session...
+        {t.loadingSession}
       </div>
     )
   }

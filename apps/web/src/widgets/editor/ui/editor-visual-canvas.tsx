@@ -13,6 +13,7 @@ import {
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { useCallback, useState } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { ButtonBlock, Canvas, TextBlock } from "./craft-nodes"
 
 type EditorVisualCanvasProps = {
@@ -34,13 +35,15 @@ function RegularCanvasCard({
   stageWidth: number
   onSelectPage: () => void
 }) {
+  const t = useTranslations()
+
   return (
     <div
       className="visual-node overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
       onPointerDownCapture={onSelectPage}
     >
       <div className="visual-node-drag-handle flex cursor-grab items-center justify-between gap-3 border-b border-border bg-muted/60 px-4 py-2 text-xs font-medium text-muted-foreground active:cursor-grabbing">
-        <span>Page canvas</span>
+        <span>{t.pageCanvas}</span>
       </div>
       <div className="bg-background p-6 sm:p-8">
         <div data-canvas-stage="true" style={{ width: stageWidth }}>
@@ -52,11 +55,11 @@ function RegularCanvasCard({
               padding={32}
             >
               <TextBlock
-                text="Start editing your landing page"
+                text={t.defaultHeroText}
                 fontSize={32}
                 color="#18181b"
               />
-              <ButtonBlock text="Call to action" variant="default" />
+              <ButtonBlock text={t.defaultCtaText} variant="default" />
             </Element>
           </Frame>
         </div>

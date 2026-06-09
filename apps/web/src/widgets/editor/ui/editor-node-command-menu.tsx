@@ -15,6 +15,8 @@ import {
   CommandItem,
   CommandList,
 } from "@workspace/ui/components/command"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
+import { getLocalizedNodeLabel } from "@/src/shared/i18n/translations"
 import { Icons } from "@workspace/ui/icons"
 import { cloneNodeTree, getNodeLabel } from "./editor-node-utils"
 import {
@@ -51,6 +53,7 @@ function EditorNodeCommandMenu({
   request,
   onClose,
 }: EditorNodeCommandMenuProps) {
+  const t = useTranslations()
   const menuRef = useRef<HTMLDivElement | null>(null)
   const { actions, query } = useEditor()
 
@@ -62,10 +65,7 @@ function EditorNodeCommandMenu({
     function handlePointerDown(event: PointerEvent) {
       const target = event.target
 
-      if (
-        target instanceof window.Node &&
-        menuRef.current?.contains(target)
-      ) {
+      if (target instanceof window.Node && menuRef.current?.contains(target)) {
         return
       }
 
@@ -99,7 +99,7 @@ function EditorNodeCommandMenu({
     return null
   }
 
-  const nodeLabel = getNodeLabel(node)
+  const nodeLabel = getLocalizedNodeLabel(getNodeLabel(node), t)
 
   function duplicateNode() {
     const parentId = nodes[nodeId]?.data.parent
@@ -129,12 +129,12 @@ function EditorNodeCommandMenu({
       className="fixed z-50 w-56 rounded-xl border border-border/70 bg-popover shadow-xl"
       style={{ left: request.x, top: request.y }}
     >
-      <Command aria-label={`${nodeLabel} actions`}>
+      <Command aria-label={t.nodeActions(nodeLabel)}>
         <CommandList>
           <CommandGroup heading={nodeLabel}>
             <CommandItem value="duplicate" onSelect={duplicateNode}>
               <Icons.copy className="size-4" />
-              Duplicate
+              {t.nodeDuplicate}
             </CommandItem>
             <CommandItem
               value="delete"
@@ -142,7 +142,7 @@ function EditorNodeCommandMenu({
               onSelect={deleteNode}
             >
               <Icons.trash2 className="size-4" />
-              Delete
+              {t.delete}
             </CommandItem>
           </CommandGroup>
         </CommandList>
@@ -169,10 +169,7 @@ export function EditorNodeCommandScope({
     [actions]
   )
   const closeNodeCommand = useCallback(() => setRequest(null), [])
-  const contextValue = useMemo(
-    () => ({ openNodeCommand }),
-    [openNodeCommand]
-  )
+  const contextValue = useMemo(() => ({ openNodeCommand }), [openNodeCommand])
 
   return (
     <EditorNodeCommandProvider value={contextValue}>

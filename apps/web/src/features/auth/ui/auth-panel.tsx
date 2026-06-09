@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react"
 import { normalizeEmail } from "@/src/features/auth/model/normalize-email"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { authClient } from "@/src/shared/lib/auth-client"
 import { Button } from "@workspace/ui/components/button"
 import {
@@ -18,6 +19,7 @@ type AuthPanelProps = {
 }
 
 export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
+  const t = useTranslations()
   const [mode, setMode] = useState<"login" | "register">("login")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -28,9 +30,8 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
   const formId = useId()
 
   const isLogin = mode === "login"
-  const title = isLogin ? "Sign in" : "Create account"
-  const submitLabel = isLogin ? "Sign in" : "Create account"
-  const pendingLabel = isLogin ? "Signing in..." : "Creating account..."
+  const submitLabel = isLogin ? t.authSignIn : t.authCreateAccount
+  const pendingLabel = isLogin ? t.authSigningIn : t.authCreatingAccount
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -47,7 +48,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
           password,
         })
         if (error) {
-          setLocalError(error.message ?? "Authentication failed")
+          setLocalError(error.message ?? t.authAuthenticationFailed)
           return
         }
         onAuthenticated()
@@ -60,13 +61,13 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
         name: trimmedDisplayName,
       })
       if (error) {
-        setLocalError(error.message ?? "Authentication failed")
+        setLocalError(error.message ?? t.authAuthenticationFailed)
         return
       }
       onAuthenticated()
     } catch (error) {
       setLocalError(
-        error instanceof Error ? error.message : "Authentication failed"
+        error instanceof Error ? error.message : t.authAuthenticationFailed
       )
     } finally {
       setIsPending(false)
@@ -83,13 +84,13 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-6xl items-center justify-center bg-background px-4 py-8 sm:px-8">
       <Card className="w-full max-w-md bg-card">
-        <CardHeader className="items-center gap-3 pb-5 text-center justify-center">
+        <CardHeader className="items-center justify-center gap-3 pb-5 text-center">
           <div className="flex flex-col items-center gap-2">
             <Icons.seeCraft className="h-20 w-16" />
             <CardTitle className="text-2xl tracking-tight">SeeCraft</CardTitle>
           </div>
         </CardHeader>
-        <CardContent className="pb-6 pt-5">
+        <CardContent className="pt-5 pb-6">
           <form className="grid gap-4" onSubmit={onSubmit}>
             {!isLogin ? (
               <div className="grid gap-2">
@@ -97,10 +98,10 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                   htmlFor={`${formId}-name`}
                   className="text-sm font-medium text-foreground"
                 >
-                  Display name
+                  {t.authDisplayName}
                 </label>
                 <div className="relative">
-                  <Icons.userRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Icons.userRound className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     id={`${formId}-name`}
                     className="h-11 pl-9"
@@ -120,10 +121,10 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                 htmlFor={`${formId}-email`}
                 className="text-sm font-medium text-foreground"
               >
-                Email address
+                {t.authEmailAddress}
               </label>
               <div className="relative">
-                <Icons.mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Icons.mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id={`${formId}-email`}
                   className="h-11 pl-9"
@@ -142,16 +143,16 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                 htmlFor={`${formId}-password`}
                 className="text-sm font-medium text-foreground"
               >
-                Password
+                {t.authPassword}
               </label>
               <div className="relative">
-                <Icons.lockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Icons.lockKeyhole className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id={`${formId}-password`}
-                  className="h-11 pl-9 pr-10"
+                  className="h-11 pr-10 pl-9"
                   type={showPassword ? "text" : "password"}
                   placeholder={
-                    isLogin ? "Enter your password" : "At least 8 characters"
+                    isLogin ? t.authEnterPassword : t.authPasswordMin
                   }
                   autoComplete={isLogin ? "current-password" : "new-password"}
                   value={password}
@@ -162,9 +163,11 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                 />
                 <button
                   type="button"
-                  className="absolute right-2 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                  className="absolute top-1/2 right-2 grid size-7 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                   onClick={() => setShowPassword((previous) => !previous)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={
+                    showPassword ? t.authHidePassword : t.authShowPassword
+                  }
                   disabled={isPending}
                 >
                   {showPassword ? (
@@ -183,21 +186,26 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
                 {localError}
               </p>
             ) : null}
-            <Button type="submit" size="lg" className="mt-1" disabled={isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              className="mt-1"
+              disabled={isPending}
+            >
               {isPending ? (
                 <Icons.loader2 className="size-4 animate-spin" />
               ) : null}
               {isPending ? pendingLabel : submitLabel}
             </Button>
             <p className="text-center text-sm text-muted-foreground">
-              {isLogin ? "Don't have an account?" : "Already have an account?"} {" "}
+              {isLogin ? t.authDontHaveAccount : t.authAlreadyHaveAccount}{" "}
               <button
                 type="button"
                 className="font-medium text-foreground underline-offset-2 hover:underline"
                 onClick={() => switchMode(isLogin ? "register" : "login")}
                 disabled={isPending}
               >
-                {isLogin ? "Register" : "Sign in"}
+                {isLogin ? t.authRegister : t.authSignIn}
               </button>
             </p>
           </form>

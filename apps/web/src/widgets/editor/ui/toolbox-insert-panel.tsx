@@ -2,6 +2,7 @@
 
 import { Element } from "@craftjs/core"
 import type { ReactElement } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { Icons } from "@workspace/ui/icons"
 import {
   ButtonBlock,
@@ -18,6 +19,7 @@ type ToolboxConnectors = {
 }
 
 type InsertPreset = {
+  id: string
   title: string
   icon: React.ComponentType<{ className?: string }>
   element: ReactElement
@@ -28,100 +30,119 @@ type ToolboxInsertPanelProps = {
   onInsert: (element: ReactElement) => void
 }
 
-const insertPresets: InsertPreset[] = [
-  {
-    title: "Heading",
-    icon: Icons.type,
-    element: (
-      <TextBlock
-        text="Heading"
-        fontSize={36}
-        color="var(--foreground)"
-        fontFamily="Inter, sans-serif"
-        fontWeight="700"
-      />
-    ),
-  },
-  {
-    title: "Paragraph",
-    icon: Icons.layoutTemplate,
-    element: (
-      <TextBlock
-        text="Paragraph text"
-        fontSize={18}
-        color="var(--muted-foreground)"
-        fontFamily="Inter, sans-serif"
-        fontWeight="400"
-      />
-    ),
-  },
-  {
-    title: "Button",
-    icon: Icons.squareMousePointer,
-    element: (
-      <ButtonBlock
-        text="Button"
-        variant="default"
-        fontFamily="Inter, sans-serif"
-        fontWeight="500"
-        paddingX={16}
-        paddingY={10}
-      />
-    ),
-  },
-  {
-    title: "Input",
-    icon: Icons.textCursorInput,
-    element: <InputBlock placeholder="Your email" borderRadius={10} />,
-  },
-  {
-    title: "Image",
-    icon: Icons.image,
-    element: <ImageBlock fullWidth borderRadius={18} objectFit="cover" />,
-  },
-  {
-    title: "Video",
-    icon: Icons.video,
-    element: <VideoBlock fullWidth borderRadius={18} objectFit="cover" />,
-  },
-  {
-    title: "Section",
-    icon: Icons.panelTop,
-    element: (
-      <Element
-        is={Canvas}
-        canvas
-        className="bg-accent/40"
-        padding={24}
-        borderRadius={24}
-        minHeight={240}
-      />
-    ),
-  },
-  {
-    title: "Form",
-    icon: Icons.clipboardList,
-    element: (
-      <Element
-        is={FormBlock}
-        canvas
-        className="bg-background"
-        padding={24}
-        borderRadius={24}
-        minHeight={220}
-      >
-        <InputBlock placeholder="Your email" name="email" borderRadius={10} />
-        <InputBlock placeholder="Message" name="message" borderRadius={10} />
-        <ButtonBlock text="Send feedback" variant="default" />
-      </Element>
-    ),
-  },
-]
-
 export function ToolboxInsertPanel({
   connectors,
   onInsert,
 }: ToolboxInsertPanelProps) {
+  const t = useTranslations()
+  const insertPresets: InsertPreset[] = [
+    {
+      id: "heading",
+      title: t.insertHeading,
+      icon: Icons.type,
+      element: (
+        <TextBlock
+          text={t.insertHeadingText}
+          fontSize={36}
+          color="var(--foreground)"
+          fontFamily="Inter, sans-serif"
+          fontWeight="700"
+        />
+      ),
+    },
+    {
+      id: "paragraph",
+      title: t.insertParagraph,
+      icon: Icons.layoutTemplate,
+      element: (
+        <TextBlock
+          text={t.insertParagraphText}
+          fontSize={18}
+          color="var(--muted-foreground)"
+          fontFamily="Inter, sans-serif"
+          fontWeight="400"
+        />
+      ),
+    },
+    {
+      id: "button",
+      title: t.insertButton,
+      icon: Icons.squareMousePointer,
+      element: (
+        <ButtonBlock
+          text={t.insertButtonText}
+          variant="default"
+          fontFamily="Inter, sans-serif"
+          fontWeight="500"
+          paddingX={16}
+          paddingY={10}
+        />
+      ),
+    },
+    {
+      id: "input",
+      title: t.insertInput,
+      icon: Icons.textCursorInput,
+      element: (
+        <InputBlock placeholder={t.insertEmailPlaceholder} borderRadius={10} />
+      ),
+    },
+    {
+      id: "image",
+      title: t.insertImage,
+      icon: Icons.image,
+      element: <ImageBlock fullWidth borderRadius={18} objectFit="cover" />,
+    },
+    {
+      id: "video",
+      title: t.insertVideo,
+      icon: Icons.video,
+      element: <VideoBlock fullWidth borderRadius={18} objectFit="cover" />,
+    },
+    {
+      id: "section",
+      title: t.insertSection,
+      icon: Icons.panelTop,
+      element: (
+        <Element
+          is={Canvas}
+          canvas
+          className="bg-accent/40"
+          padding={24}
+          borderRadius={24}
+          minHeight={240}
+        />
+      ),
+    },
+    {
+      id: "form",
+      title: t.insertForm,
+      icon: Icons.clipboardList,
+      element: (
+        <Element
+          is={FormBlock}
+          canvas
+          className="bg-background"
+          padding={24}
+          borderRadius={24}
+          minHeight={220}
+        >
+          <InputBlock
+            placeholder={t.insertEmailPlaceholder}
+            name="email"
+            borderRadius={10}
+          />
+          <InputBlock
+            placeholder={t.insertMessagePlaceholder}
+            name="message"
+            borderRadius={10}
+          />
+          <ButtonBlock text={t.insertSendFeedback} variant="default" />
+        </Element>
+      ),
+    },
+  ]
+
   return (
     <div className="grid gap-3">
       {insertPresets.map((preset) => {
@@ -129,7 +150,7 @@ export function ToolboxInsertPanel({
 
         return (
           <button
-            key={preset.title}
+            key={preset.id}
             type="button"
             onClick={() => onInsert(preset.element)}
             ref={(ref) => {

@@ -2,6 +2,8 @@
 
 import type { Node } from "@craftjs/core"
 import { useEffect, useState } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
+import { getViewportLabel } from "@/src/shared/i18n/translations"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
 import { Field, NativeSelect } from "./editor-form-controls"
@@ -77,7 +79,9 @@ function ColorControl({
         <Input
           type="color"
           value={color}
-          onChange={(event) => onUpdateSelectedProp(propKey, event.target.value)}
+          onChange={(event) =>
+            onUpdateSelectedProp(propKey, event.target.value)
+          }
           className="h-7 w-9 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent p-0 shadow-none focus-visible:ring-0"
         />
         <span className="font-mono text-xs text-foreground">{color}</span>
@@ -235,23 +239,25 @@ function TextControl({
 function AlignmentControl({
   selectedProps,
   viewport,
-  label = "Alignment",
+  label,
   propKey = "alignSelf",
   onUpdateSelectedProp,
 }: ControlProps & { label?: string; propKey?: string }) {
+  const t = useTranslations()
+
   return (
-    <Field label={label}>
+    <Field label={label ?? t.styleAlignment}>
       <NativeSelect
         value={getStringValue(selectedProps, propKey, viewport) || "auto"}
-        onChange={(event) =>
-          onUpdateSelectedProp(propKey, event.target.value)
-        }
+        onChange={(event) => onUpdateSelectedProp(propKey, event.target.value)}
       >
-        {propKey === "alignSelf" ? <option value="auto">Auto</option> : null}
-        <option value="flex-start">Start</option>
-        <option value="center">Center</option>
-        <option value="flex-end">End</option>
-        <option value="stretch">Stretch</option>
+        {propKey === "alignSelf" ? (
+          <option value="auto">{t.styleAuto}</option>
+        ) : null}
+        <option value="flex-start">{t.styleStart}</option>
+        <option value="center">{t.styleCenter}</option>
+        <option value="flex-end">{t.styleEnd}</option>
+        <option value="stretch">{t.styleStretch}</option>
       </NativeSelect>
     </Field>
   )
@@ -262,16 +268,18 @@ function DirectionControl({
   viewport,
   onUpdateSelectedProp,
 }: ControlProps) {
+  const t = useTranslations()
+
   return (
-    <Field label="Direction">
+    <Field label={t.styleDirection}>
       <NativeSelect
         value={getStringValue(selectedProps, "direction", viewport) || "column"}
         onChange={(event) =>
           onUpdateSelectedProp("direction", event.target.value)
         }
       >
-        <option value="column">Column</option>
-        <option value="row">Row</option>
+        <option value="column">{t.styleColumn}</option>
+        <option value="row">{t.styleRow}</option>
       </NativeSelect>
     </Field>
   )
@@ -282,18 +290,20 @@ function TextBlockControls({
   viewport,
   onUpdateSelectedProp,
 }: ControlProps) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-3">
       <TextControl
-        label="Text"
+        label={t.styleText}
         propKey="text"
         selectedProps={selectedProps}
         viewport={viewport}
-        defaultValue="Text"
+        defaultValue={t.styleText}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Font size"
+        label={t.styleFontSize}
         propKey="fontSize"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -302,14 +312,14 @@ function TextBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Text color"
+        label={t.styleTextColor}
         propKey="color"
         selectedProps={selectedProps}
         viewport={viewport}
         fallback="#111827"
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <Field label="Font family">
+      <Field label={t.styleFontFamily}>
         <NativeSelect
           value={
             getStringValue(selectedProps, "fontFamily", viewport) ||
@@ -326,29 +336,29 @@ function TextBlockControls({
           ))}
         </NativeSelect>
       </Field>
-      <Field label="Font weight">
+      <Field label={t.styleFontWeight}>
         <NativeSelect
           value={getStringValue(selectedProps, "fontWeight", viewport) || "400"}
           onChange={(event) =>
             onUpdateSelectedProp("fontWeight", event.target.value)
           }
         >
-          <option value="400">Regular</option>
-          <option value="500">Medium</option>
-          <option value="600">Semibold</option>
-          <option value="700">Bold</option>
+          <option value="400">{t.styleWeightRegular}</option>
+          <option value="500">{t.styleWeightMedium}</option>
+          <option value="600">{t.styleWeightSemibold}</option>
+          <option value="700">{t.styleWeightBold}</option>
         </NativeSelect>
       </Field>
-      <Field label="Text alignment">
+      <Field label={t.styleTextAlignment}>
         <NativeSelect
           value={getStringValue(selectedProps, "textAlign", viewport) || "left"}
           onChange={(event) =>
             onUpdateSelectedProp("textAlign", event.target.value)
           }
         >
-          <option value="left">Left</option>
-          <option value="center">Center</option>
-          <option value="right">Right</option>
+          <option value="left">{t.styleLeft}</option>
+          <option value="center">{t.styleCenter}</option>
+          <option value="right">{t.styleRight}</option>
         </NativeSelect>
       </Field>
       <AlignmentControl
@@ -357,7 +367,7 @@ function TextBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <TextControl
-        label="Line height"
+        label={t.styleLineHeight}
         propKey="lineHeight"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -365,7 +375,7 @@ function TextBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <TextControl
-        label="Letter spacing"
+        label={t.styleLetterSpacing}
         propKey="letterSpacing"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -386,6 +396,8 @@ function SizeControls({
   viewport,
   onUpdateSelectedProp,
 }: ControlProps) {
+  const t = useTranslations()
+
   return (
     <>
       <label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
@@ -396,10 +408,10 @@ function SizeControls({
             onUpdateSelectedProp("fullWidth", event.target.checked)
           }
         />
-        Full width
+        {t.styleFullWidth}
       </label>
       <NumberControl
-        label="Width"
+        label={t.styleWidth}
         propKey="width"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -408,7 +420,7 @@ function SizeControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Min width"
+        label={t.styleMinWidth}
         propKey="minWidth"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -417,7 +429,7 @@ function SizeControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Max width"
+        label={t.styleMaxWidth}
         propKey="maxWidth"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -434,17 +446,19 @@ function ButtonBlockControls({
   viewport,
   onUpdateSelectedProp,
 }: ControlProps) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-3">
       <TextControl
-        label="Label"
+        label={t.styleLabel}
         propKey="text"
         selectedProps={selectedProps}
         viewport={viewport}
-        defaultValue="Button"
+        defaultValue={t.insertButtonText}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <Field label="Variant">
+      <Field label={t.styleVariant}>
         <NativeSelect
           value={
             getStringValue(selectedProps, "variant", viewport) || "default"
@@ -453,13 +467,13 @@ function ButtonBlockControls({
             onUpdateSelectedProp("variant", event.target.value)
           }
         >
-          <option value="default">Default</option>
-          <option value="outline">Outline</option>
-          <option value="secondary">Secondary</option>
+          <option value="default">{t.styleVariantDefault}</option>
+          <option value="outline">{t.styleVariantOutline}</option>
+          <option value="secondary">{t.styleVariantSecondary}</option>
         </NativeSelect>
       </Field>
       <ColorControl
-        label="Background color"
+        label={t.styleBackgroundColor}
         propKey="backgroundColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -467,7 +481,7 @@ function ButtonBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Text color"
+        label={t.styleTextColor}
         propKey="textColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -475,7 +489,7 @@ function ButtonBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Font size"
+        label={t.styleFontSize}
         propKey="fontSize"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -483,7 +497,7 @@ function ButtonBlockControls({
         max={80}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <Field label="Font family">
+      <Field label={t.styleFontFamily}>
         <NativeSelect
           value={
             getStringValue(selectedProps, "fontFamily", viewport) ||
@@ -500,21 +514,21 @@ function ButtonBlockControls({
           ))}
         </NativeSelect>
       </Field>
-      <Field label="Font weight">
+      <Field label={t.styleFontWeight}>
         <NativeSelect
           value={getStringValue(selectedProps, "fontWeight", viewport) || "500"}
           onChange={(event) =>
             onUpdateSelectedProp("fontWeight", event.target.value)
           }
         >
-          <option value="400">Regular</option>
-          <option value="500">Medium</option>
-          <option value="600">Semibold</option>
-          <option value="700">Bold</option>
+          <option value="400">{t.styleWeightRegular}</option>
+          <option value="500">{t.styleWeightMedium}</option>
+          <option value="600">{t.styleWeightSemibold}</option>
+          <option value="700">{t.styleWeightBold}</option>
         </NativeSelect>
       </Field>
       <NumberControl
-        label="Corner radius"
+        label={t.styleCornerRadius}
         propKey="borderRadius"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -522,7 +536,7 @@ function ButtonBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Horizontal padding"
+        label={t.styleHorizontalPadding}
         propKey="paddingX"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -530,7 +544,7 @@ function ButtonBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Vertical padding"
+        label={t.styleVerticalPadding}
         propKey="paddingY"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -556,18 +570,20 @@ function InputBlockControls({
   viewport,
   onUpdateSelectedProp,
 }: ControlProps) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-3">
       <TextControl
-        label="Placeholder"
+        label={t.stylePlaceholder}
         propKey="placeholder"
         selectedProps={selectedProps}
         viewport={viewport}
-        defaultValue="Input"
+        defaultValue={t.styleInputDefault}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <TextControl
-        label="Feedback key"
+        label={t.styleFeedbackKey}
         propKey="name"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -576,7 +592,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Text color"
+        label={t.styleTextColor}
         propKey="textColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -584,7 +600,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Background color"
+        label={t.styleBackgroundColor}
         propKey="backgroundColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -592,7 +608,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Border color"
+        label={t.styleBorderColor}
         propKey="borderColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -600,7 +616,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Font size"
+        label={t.styleFontSize}
         propKey="fontSize"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -608,7 +624,7 @@ function InputBlockControls({
         max={80}
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
-      <Field label="Font family">
+      <Field label={t.styleFontFamily}>
         <NativeSelect
           value={
             getStringValue(selectedProps, "fontFamily", viewport) ||
@@ -625,21 +641,21 @@ function InputBlockControls({
           ))}
         </NativeSelect>
       </Field>
-      <Field label="Font weight">
+      <Field label={t.styleFontWeight}>
         <NativeSelect
           value={getStringValue(selectedProps, "fontWeight", viewport) || "400"}
           onChange={(event) =>
             onUpdateSelectedProp("fontWeight", event.target.value)
           }
         >
-          <option value="400">Regular</option>
-          <option value="500">Medium</option>
-          <option value="600">Semibold</option>
-          <option value="700">Bold</option>
+          <option value="400">{t.styleWeightRegular}</option>
+          <option value="500">{t.styleWeightMedium}</option>
+          <option value="600">{t.styleWeightSemibold}</option>
+          <option value="700">{t.styleWeightBold}</option>
         </NativeSelect>
       </Field>
       <TextControl
-        label="Line height"
+        label={t.styleLineHeight}
         propKey="lineHeight"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -647,7 +663,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <TextControl
-        label="Letter spacing"
+        label={t.styleLetterSpacing}
         propKey="letterSpacing"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -655,7 +671,7 @@ function InputBlockControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Corner radius"
+        label={t.styleCornerRadius}
         propKey="borderRadius"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -682,10 +698,12 @@ function MediaBlockControls({
   onUpdateSelectedProp,
   isVideo = false,
 }: ControlProps & { isVideo?: boolean }) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-3">
       <TextControl
-        label="Source URL"
+        label={t.styleSourceUrl}
         propKey="src"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -695,29 +713,31 @@ function MediaBlockControls({
       />
       {!isVideo ? (
         <TextControl
-          label="Alt text"
+          label={t.styleAltText}
           propKey="alt"
           selectedProps={selectedProps}
           viewport={viewport}
           defaultValue=""
-          placeholder="Describe the image"
+          placeholder={t.styleDescribeImage}
           onUpdateSelectedProp={onUpdateSelectedProp}
         />
       ) : null}
-      <Field label="Object fit">
+      <Field label={t.styleObjectFit}>
         <NativeSelect
-          value={getStringValue(selectedProps, "objectFit", viewport) || "cover"}
+          value={
+            getStringValue(selectedProps, "objectFit", viewport) || "cover"
+          }
           onChange={(event) =>
             onUpdateSelectedProp("objectFit", event.target.value)
           }
         >
-          <option value="cover">Cover</option>
-          <option value="contain">Contain</option>
-          <option value="fill">Fill</option>
+          <option value="cover">{t.styleObjectFitCover}</option>
+          <option value="contain">{t.styleObjectFitContain}</option>
+          <option value="fill">{t.styleObjectFitFill}</option>
         </NativeSelect>
       </Field>
       <NumberControl
-        label="Corner radius"
+        label={t.styleCornerRadius}
         propKey="borderRadius"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -744,10 +764,12 @@ function CanvasControls({
   onUpdateSelectedProp,
   isPageCanvas = false,
 }: ControlProps & { isPageCanvas?: boolean }) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-3">
       <ColorControl
-        label="Background color"
+        label={t.styleBackgroundColor}
         propKey="backgroundColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -755,7 +777,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Border color"
+        label={t.styleBorderColor}
         propKey="borderColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -763,7 +785,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <ColorControl
-        label="Text color"
+        label={t.styleTextColor}
         propKey="textColor"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -771,7 +793,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Padding"
+        label={t.stylePadding}
         propKey="padding"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -779,7 +801,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Horizontal padding"
+        label={t.styleHorizontalPadding}
         propKey="paddingX"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -787,7 +809,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Vertical padding"
+        label={t.styleVerticalPadding}
         propKey="paddingY"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -796,7 +818,7 @@ function CanvasControls({
       />
       {!isPageCanvas ? (
         <NumberControl
-          label="Corner radius"
+          label={t.styleCornerRadius}
           propKey="borderRadius"
           selectedProps={selectedProps}
           viewport={viewport}
@@ -812,7 +834,7 @@ function CanvasControls({
         />
       ) : null}
       <AlignmentControl
-        label="Content alignment"
+        label={t.styleContentAlignment}
         propKey="alignItems"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -824,7 +846,7 @@ function CanvasControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
-        label="Gap"
+        label={t.styleGap}
         propKey="gap"
         selectedProps={selectedProps}
         viewport={viewport}
@@ -834,7 +856,7 @@ function CanvasControls({
       {!isPageCanvas ? (
         <>
           <NumberControl
-            label="Max width"
+            label={t.styleMaxWidth}
             propKey="maxWidth"
             selectedProps={selectedProps}
             viewport={viewport}
@@ -850,10 +872,10 @@ function CanvasControls({
                 onUpdateSelectedProp("fullWidth", event.target.checked)
               }
             />
-            Full width
+            {t.styleFullWidth}
           </label>
           <NumberControl
-            label="Width"
+            label={t.styleWidth}
             propKey="width"
             selectedProps={selectedProps}
             viewport={viewport}
@@ -862,7 +884,7 @@ function CanvasControls({
             onUpdateSelectedProp={onUpdateSelectedProp}
           />
           <NumberControl
-            label="Min width"
+            label={t.styleMinWidth}
             propKey="minWidth"
             selectedProps={selectedProps}
             viewport={viewport}
@@ -871,7 +893,7 @@ function CanvasControls({
             onUpdateSelectedProp={onUpdateSelectedProp}
           />
           <NumberControl
-            label="Min height"
+            label={t.styleMinHeight}
             propKey="minHeight"
             selectedProps={selectedProps}
             viewport={viewport}
@@ -894,18 +916,19 @@ export function ToolboxStyleInspector({
   onUpdateSelectedProp,
   onClearViewportOverrides,
 }: ToolboxStyleInspectorProps) {
+  const t = useTranslations()
+
   return (
     <div className="grid gap-4">
       {selectedNode && viewport !== "desktop" ? (
         <Button size="sm" variant="outline" onClick={onClearViewportOverrides}>
-          Clear {viewport} overrides
+          {t.styleClearViewportOverrides(getViewportLabel(viewport, t))}
         </Button>
       ) : null}
 
       {!selectedNode ? (
         <p className="text-xs leading-5 text-muted-foreground">
-          Select something on the canvas to tune content, colors, spacing, and
-          responsive overrides.
+          {t.styleSelectElementHint}
         </p>
       ) : null}
 
@@ -942,7 +965,9 @@ export function ToolboxStyleInspector({
         />
       ) : null}
 
-      {selectedType === "Canvas" || selectedType === "FormBlock" || selectedType === "div" ? (
+      {selectedType === "Canvas" ||
+      selectedType === "FormBlock" ||
+      selectedType === "div" ? (
         <CanvasControls
           selectedProps={selectedProps}
           viewport={viewport}

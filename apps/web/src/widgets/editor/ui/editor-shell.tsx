@@ -29,6 +29,8 @@ import {
   type EditorProjectContent,
 } from "@/src/entities/project/model/editor-content"
 import { Button } from "@workspace/ui/components/button"
+import { useI18n } from "@/src/shared/i18n/i18n-provider"
+import type { Messages } from "@/src/shared/i18n/translations"
 import {
   Alert,
   AlertDescription,
@@ -133,8 +135,26 @@ type ProjectsTableProps = {
   deletingProjectId: string | null
 }
 
-function formatProjectDate(value: string) {
-  return new Intl.DateTimeFormat(undefined, {
+function createLocalizedDefaultEditorContent(messages: Messages) {
+  const content = JSON.parse(
+    JSON.stringify(defaultEditorContent)
+  ) as EditorProjectContent
+  const textProps = content.page["node-text-1"]?.props
+  const buttonProps = content.page["node-button-1"]?.props
+
+  if (textProps) {
+    textProps.text = messages.defaultHeroText
+  }
+
+  if (buttonProps) {
+    buttonProps.text = messages.defaultCtaText
+  }
+
+  return content
+}
+
+function formatProjectDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value))
@@ -150,6 +170,7 @@ function ProjectsTable({
   isCreating,
   deletingProjectId,
 }: ProjectsTableProps) {
+  const { locale, messages: t } = useI18n()
   const [search, setSearch] = useState("")
   const [sortKey, setSortKey] = useState<ProjectSortKey>("updatedAt")
   const [sortDirection, setSortDirection] =
@@ -220,27 +241,25 @@ function ProjectsTable({
       return ""
     }
 
-    return sortDirection === "asc" ? " asc" : " desc"
+    return sortDirection === "asc" ? t.sortAsc : t.sortDesc
   }
 
   return (
     <Card>
       <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <CardTitle>Projects</CardTitle>
-          <CardDescription>
-            Search, sort, edit, and delete your projects.
-          </CardDescription>
+          <CardTitle>{t.projectsTitle}</CardTitle>
+          <CardDescription>{t.projectsDescription}</CardDescription>
         </div>
         <Button onClick={onCreateProject} disabled={isCreating}>
-          {isCreating ? "Creating..." : "New project"}
+          {isCreating ? t.projectCreating : t.projectNew}
         </Button>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <Input
             className="sm:max-w-sm"
-            placeholder="Search projects..."
+            placeholder={t.projectsSearchPlaceholder}
             value={search}
             onChange={(event) => {
               setSearch(event.target.value)
@@ -248,7 +267,7 @@ function ProjectsTable({
             }}
           />
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
-            Rows
+            {t.projectsRows}
             <select
               className="h-8 rounded-lg border border-border bg-background px-2 text-foreground"
               value={pageSize}
@@ -271,29 +290,33 @@ function ProjectsTable({
             <TableRow>
               <TableHead>
                 <Button variant="ghost" onClick={() => changeSort("title")}>
-                  Title{getSortLabel("title")}
+                  {t.projectTitle}
+                  {getSortLabel("title")}
                 </Button>
               </TableHead>
-              <TableHead>Description</TableHead>
+              <TableHead>{t.projectDescription}</TableHead>
               <TableHead>
                 <Button
                   variant="ghost"
                   onClick={() => changeSort("isPublished")}
                 >
-                  Status{getSortLabel("isPublished")}
+                  {t.projectStatus}
+                  {getSortLabel("isPublished")}
                 </Button>
               </TableHead>
               <TableHead>
                 <Button variant="ghost" onClick={() => changeSort("updatedAt")}>
-                  Updated{getSortLabel("updatedAt")}
+                  {t.projectUpdated}
+                  {getSortLabel("updatedAt")}
                 </Button>
               </TableHead>
               <TableHead>
                 <Button variant="ghost" onClick={() => changeSort("createdAt")}>
-                  Created{getSortLabel("createdAt")}
+                  {t.projectCreated}
+                  {getSortLabel("createdAt")}
                 </Button>
               </TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">{t.projectActions}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -302,13 +325,17 @@ function ProjectsTable({
                 <TableRow key={project.id}>
                   <TableCell className="font-medium">{project.title}</TableCell>
                   <TableCell className="max-w-[260px] truncate text-muted-foreground">
-                    {project.description || "No description"}
+                    {project.description || t.projectNoDescription}
                   </TableCell>
                   <TableCell>
-                    {project.isPublished ? "Published" : "Draft"}
+                    {project.isPublished ? t.projectPublished : t.projectDraft}
                   </TableCell>
-                  <TableCell>{formatProjectDate(project.updatedAt)}</TableCell>
-                  <TableCell>{formatProjectDate(project.createdAt)}</TableCell>
+                  <TableCell>
+                    {formatProjectDate(project.updatedAt, locale)}
+                  </TableCell>
+                  <TableCell>
+                    {formatProjectDate(project.createdAt, locale)}
+                  </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button
@@ -316,21 +343,21 @@ function ProjectsTable({
                         size="sm"
                         onClick={() => onOpenProject(project.id)}
                       >
-                        Open
+                        {t.open}
                       </Button>
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => onOpenFeedback(project.id)}
                       >
-                        Feedback
+                        {t.feedback}
                       </Button>
                       <Button
                         variant="secondary"
                         size="sm"
                         onClick={() => onEditProject(project)}
                       >
-                        Edit
+                        {t.edit}
                       </Button>
                       <Button
                         variant="destructive"
@@ -339,8 +366,8 @@ function ProjectsTable({
                         disabled={deletingProjectId === project.id}
                       >
                         {deletingProjectId === project.id
-                          ? "Deleting..."
-                          : "Delete"}
+                          ? t.deleting
+                          : t.delete}
                       </Button>
                     </div>
                   </TableCell>
@@ -352,7 +379,7 @@ function ProjectsTable({
                   colSpan={6}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  No projects found.
+                  {t.projectNoProjectsFound}
                 </TableCell>
               </TableRow>
             )}
@@ -361,9 +388,7 @@ function ProjectsTable({
 
         <div className="flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Showing {paginatedProjects.length} of {sortedProjects.length}{" "}
-            project
-            {sortedProjects.length === 1 ? "" : "s"}
+            {t.projectsShowing(paginatedProjects.length, sortedProjects.length)}
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -372,18 +397,16 @@ function ProjectsTable({
               onClick={() => setPageIndex(Math.max(0, currentPageIndex - 1))}
               disabled={currentPageIndex === 0}
             >
-              Previous
+              {t.paginationPrevious}
             </Button>
-            <span>
-              Page {currentPageIndex + 1} of {pageCount}
-            </span>
+            <span>{t.paginationPageOf(currentPageIndex + 1, pageCount)}</span>
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPageIndex(currentPageIndex + 1)}
               disabled={currentPageIndex >= pageCount - 1}
             >
-              Next
+              {t.paginationNext}
             </Button>
           </div>
         </div>
@@ -404,6 +427,7 @@ function EditorWorkspace({
   isInspectorOpen,
   onInspectorOpenChange,
 }: EditorWorkspaceProps) {
+  const { messages: t } = useI18n()
   const craftCanvasStateUpdateRef = useRef<number | null>(null)
   const [craftCanvasState, setCraftCanvasState] = useState<CraftEditorState>({
     nodes: {},
@@ -462,7 +486,7 @@ function EditorWorkspace({
               />
               <ToolboxEditorRegistration
                 editorId={pageToolboxEditorId}
-                label="Page canvas"
+                label={t.pageCanvas}
                 viewport={viewport}
                 craftEditorState={craftCanvasState}
               />
@@ -502,6 +526,7 @@ function EditorWorkspace({
 }
 
 export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
+  const { messages: t } = useI18n()
   const router = useRouter()
   const queryClient = useQueryClient()
   const [actionMessage, setActionMessage] = useState<string | null>(null)
@@ -551,8 +576,8 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
   async function createProject() {
     const response = await createProjectMutation.mutateAsync({
       data: {
-        title: `Untitled ${projects.length + 1}`,
-        content: defaultEditorContent,
+        title: t.projectUntitled(projects.length + 1),
+        content: createLocalizedDefaultEditorContent(t),
       },
     })
 
@@ -574,7 +599,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
 
     const trimmedTitle = editingTitle.trim()
     if (trimmedTitle.length < 2) {
-      setEditProjectError("Project title must be at least 2 characters.")
+      setEditProjectError(t.projectTitleTooShort)
       return
     }
 
@@ -595,10 +620,10 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
           : undefined,
       ])
       setEditingProject(null)
-      setActionMessage("Project updated")
+      setActionMessage(t.projectUpdatedMessage)
     } catch (error) {
       setEditProjectError(
-        error instanceof Error ? error.message : "Could not update project"
+        error instanceof Error ? error.message : t.projectCouldNotUpdate
       )
     }
   }
@@ -608,7 +633,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       return
     }
 
-    const confirmed = window.confirm(`Delete "${project.title}"?`)
+    const confirmed = window.confirm(t.projectDeleteConfirm(project.title))
     if (!confirmed) {
       return
     }
@@ -624,10 +649,10 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
         router.push("/")
       }
 
-      setActionMessage("Project deleted")
+      setActionMessage(t.projectDeletedMessage)
     } catch (error) {
       setActionMessage(
-        error instanceof Error ? error.message : "Could not delete project"
+        error instanceof Error ? error.message : t.projectCouldNotDelete
       )
     } finally {
       setDeletingProjectId(null)
@@ -679,11 +704,13 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       ])
 
       setActionMessage(
-        !current.isPublished ? "Project published" : "Project unpublished"
+        !current.isPublished
+          ? t.projectPublishedMessage
+          : t.projectUnpublishedMessage
       )
     } catch (error) {
       setActionMessage(
-        error instanceof Error ? error.message : "Publish action failed"
+        error instanceof Error ? error.message : t.projectPublishActionFailed
       )
     }
   }
@@ -716,9 +743,9 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
     try {
       const publicUrl = getPublicPreviewUrl(activeProjectId)
       await window.navigator.clipboard.writeText(publicUrl)
-      toast.success("Preview link copied")
+      toast.success(t.previewLinkCopied)
     } catch {
-      toast.error("Could not copy link")
+      toast.error(t.previewLinkCopyFailed)
     }
   }
 
@@ -783,7 +810,9 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 disabled={publishProjectMutation.isPending}
               >
                 <Icons.sparkles className="size-3.5" />
-                {projectDetailsQuery.data.data.isPublished ? "Live" : "Publish"}
+                {projectDetailsQuery.data.data.isPublished
+                  ? t.projectLive
+                  : t.projectPublish}
               </Button>
               <Button
                 variant="outline"
@@ -792,7 +821,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 disabled={!projectDetailsQuery.data.data.isPublished}
               >
                 <Icons.eye className="size-3.5" />
-                Open
+                {t.open}
               </Button>
               <Button
                 variant="outline"
@@ -803,7 +832,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 disabled={!projectDetailsQuery.data.data.isPublished}
               >
                 <Icons.copy className="size-3.5" />
-                Copy link
+                {t.projectCopyLink}
               </Button>
               <Button
                 variant="outline"
@@ -813,13 +842,13 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 }
               >
                 <Icons.clipboardList className="size-3.5" />
-                Feedback
+                {t.feedback}
               </Button>
             </>
           ) : null}
           <Button variant="outline" onClick={onSignOut}>
             <Icons.userRound className="size-3.5" />
-            Sign out
+            {t.signOut}
           </Button>
         </div>
       </header>
@@ -839,8 +868,8 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       {projectsQuery.isLoading ? (
         <Card>
           <CardHeader>
-            <CardTitle>Loading projects...</CardTitle>
-            <CardDescription>Preparing your workspace</CardDescription>
+            <CardTitle>{t.projectsLoading}</CardTitle>
+            <CardDescription>{t.projectsLoadingDescription}</CardDescription>
           </CardHeader>
         </Card>
       ) : null}
@@ -848,10 +877,8 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       {projectsQuery.isError ? (
         <Card>
           <CardHeader>
-            <CardTitle>Could not load projects</CardTitle>
-            <CardDescription>
-              Check your API connection and database, then retry.
-            </CardDescription>
+            <CardTitle>{t.projectsLoadFailed}</CardTitle>
+            <CardDescription>{t.projectsLoadFailedDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button
@@ -859,7 +886,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                 void projectsQuery.refetch()
               }}
             >
-              Retry
+              {t.retry}
             </Button>
           </CardContent>
         </Card>
@@ -871,10 +898,8 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
       !projectId ? (
         <Card>
           <CardHeader>
-            <CardTitle>No projects yet</CardTitle>
-            <CardDescription>
-              Create your first project to start editing.
-            </CardDescription>
+            <CardTitle>{t.projectsEmptyTitle}</CardTitle>
+            <CardDescription>{t.projectsEmptyDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button
@@ -882,8 +907,8 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
               disabled={createProjectMutation.isPending}
             >
               {createProjectMutation.isPending
-                ? "Creating..."
-                : "Create first project"}
+                ? t.projectCreating
+                : t.projectCreateFirst}
             </Button>
           </CardContent>
         </Card>
@@ -917,15 +942,15 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
           >
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Edit project</AlertDialogTitle>
+                <AlertDialogTitle>{t.projectEditTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Update the project name and description.
+                  {t.projectEditDescription}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <div className="grid gap-3">
                 {editProjectError ? (
                   <Alert variant="destructive">
-                    <AlertTitle>Could not update project</AlertTitle>
+                    <AlertTitle>{t.projectCouldNotUpdate}</AlertTitle>
                     <AlertDescription>{editProjectError}</AlertDescription>
                   </Alert>
                 ) : null}
@@ -934,7 +959,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                     className="text-sm font-medium"
                     htmlFor="project-title"
                   >
-                    Project name
+                    {t.projectName}
                   </label>
                   <Input
                     id="project-title"
@@ -950,7 +975,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                     className="text-sm font-medium"
                     htmlFor="project-description"
                   >
-                    Description
+                    {t.projectDescription}
                   </label>
                   <Input
                     id="project-description"
@@ -963,7 +988,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
               </div>
               <AlertDialogFooter>
                 <AlertDialogCancel disabled={updateProjectMutation.isPending}>
-                  Cancel
+                  {t.cancel}
                 </AlertDialogCancel>
                 <AlertDialogAction
                   disabled={updateProjectMutation.isPending}
@@ -972,7 +997,7 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
                     void editProject()
                   }}
                 >
-                  {updateProjectMutation.isPending ? "Saving..." : "Save"}
+                  {updateProjectMutation.isPending ? t.saving : t.save}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -985,29 +1010,25 @@ export function EditorShell({ projectId = null, onSignOut }: EditorShellProps) {
           {isActiveProjectUnavailable ? (
             <Card>
               <CardHeader>
-                <CardTitle>Project unavailable</CardTitle>
+                <CardTitle>{t.projectUnavailable}</CardTitle>
                 <CardDescription>
-                  This project could not be loaded. Return to the projects list
-                  and pick another project.
+                  {t.projectUnavailableDescription}
                 </CardDescription>
               </CardHeader>
             </Card>
           ) : !activeProject ? (
             <Card>
               <CardHeader>
-                <CardTitle>Loading project...</CardTitle>
-                <CardDescription>
-                  Fetching the saved canvas before opening the editor.
-                </CardDescription>
+                <CardTitle>{t.projectLoading}</CardTitle>
+                <CardDescription>{t.projectLoadingDescription}</CardDescription>
               </CardHeader>
             </Card>
           ) : !activeProjectContent ? (
             <Card>
               <CardHeader>
-                <CardTitle>Project content unavailable</CardTitle>
+                <CardTitle>{t.projectContentUnavailable}</CardTitle>
                 <CardDescription>
-                  This project loaded, but its saved canvas content is not a
-                  valid editor document.
+                  {t.projectContentUnavailableDescription}
                 </CardDescription>
               </CardHeader>
             </Card>

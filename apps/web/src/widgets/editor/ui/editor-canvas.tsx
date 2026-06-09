@@ -11,6 +11,11 @@ import {
   useState,
 } from "react"
 import { createPortal } from "react-dom"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
+import {
+  getLocalizedNodeKind,
+  getLocalizedNodeLabel,
+} from "@/src/shared/i18n/translations"
 import { Button } from "@workspace/ui/components/button"
 import {
   Tabs,
@@ -67,6 +72,7 @@ export function EditorCanvas({
   canvasWidth,
   toolbarPortalId,
 }: EditorCanvasProps) {
+  const t = useTranslations()
   const { actions, query, selectedNodeId, nodes } = useEditor((state) => {
     const [currentSelectedNodeId] = Array.from(state.events.selected)
 
@@ -110,8 +116,11 @@ export function EditorCanvas({
 
       summaries.push({
         id: nodeId,
-        label: nodeId === "ROOT" ? "Page canvas" : getNodeLabel(node),
-        kind: getNodeKind(node),
+        label:
+          nodeId === "ROOT"
+            ? t.pageCanvas
+            : getLocalizedNodeLabel(getNodeLabel(node), t),
+        kind: getLocalizedNodeKind(getNodeKind(node), t),
         depth,
       })
 
@@ -123,7 +132,7 @@ export function EditorCanvas({
     walk("ROOT", 0)
 
     return summaries
-  }, [nodes])
+  }, [nodes, t])
   useLayoutEffect(() => {
     if (!projectId || !serializedInitialContent) {
       return
@@ -254,8 +263,8 @@ export function EditorCanvas({
       >
         <div className="fixed top-[96px] left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-background/90 p-2 shadow-lg backdrop-blur">
           <TabsList>
-            <TabsTrigger value="design">Visual</TabsTrigger>
-            <TabsTrigger value="workflow">Logical</TabsTrigger>
+            <TabsTrigger value="design">{t.surfaceVisual}</TabsTrigger>
+            <TabsTrigger value="workflow">{t.surfaceLogical}</TabsTrigger>
           </TabsList>
         </div>
 
@@ -268,7 +277,7 @@ export function EditorCanvas({
                   onClick={() => historyActions.undo?.()}
                 >
                   <Icons.undo2 className="size-3.5" />
-                  Undo
+                  {t.undo}
                 </Button>
                 <Button
                   size="sm"
@@ -276,7 +285,7 @@ export function EditorCanvas({
                   onClick={() => historyActions.redo?.()}
                 >
                   <Icons.redo2 className="size-3.5" />
-                  Redo
+                  {t.redo}
                 </Button>
                 <Button
                   size="sm"
@@ -284,7 +293,7 @@ export function EditorCanvas({
                   disabled={isSaving || !canSave}
                 >
                   <Icons.save className="size-3.5" />
-                  {isSaving ? "Saving..." : "Save"}
+                  {isSaving ? t.saving : t.save}
                 </Button>
               </>,
               toolbarContainer

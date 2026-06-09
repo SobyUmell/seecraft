@@ -1,5 +1,6 @@
 "use client"
 
+import { useI18n } from "@/src/shared/i18n/i18n-provider"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -27,12 +28,14 @@ export function ProjectsSidebar({
   onSelectProject,
   onCreateProject,
 }: ProjectsSidebarProps) {
+  const { locale, messages: t } = useI18n()
+
   return (
     <Card className="h-full">
       <CardHeader className="flex-row items-center justify-between gap-2">
-        <CardTitle className="text-sm">Projects</CardTitle>
+        <CardTitle className="text-sm">{t.projectsTitle}</CardTitle>
         <Button size="sm" variant="secondary" onClick={onCreateProject}>
-          New
+          {t.projectsSidebarNew}
         </Button>
       </CardHeader>
       <CardContent className="space-y-2 overflow-y-auto pb-6">
@@ -48,7 +51,9 @@ export function ProjectsSidebar({
           >
             <p className="font-medium">{project.title}</p>
             <p className="mt-1 text-xs opacity-70">
-              Updated {new Date(project.updatedAt).toLocaleDateString()}
+              {t.projectsSidebarUpdated(
+                new Date(project.updatedAt).toLocaleDateString(locale)
+              )}
             </p>
           </button>
         ))}

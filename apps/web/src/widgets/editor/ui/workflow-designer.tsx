@@ -16,6 +16,7 @@ import {
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useTranslations } from "@/src/shared/i18n/i18n-provider"
 import { Button } from "@workspace/ui/components/button"
 import type {
   FlowPosition,
@@ -82,6 +83,7 @@ function positionsEqual(first: FlowPosition, second: FlowPosition) {
 }
 
 function ActionNodeCard({ data }: NodeProps<Node<ActionNodeData, "action">>) {
+  const t = useTranslations()
   const { node, onAddEvent, onOpenMenu } = data
 
   return (
@@ -102,7 +104,7 @@ function ActionNodeCard({ data }: NodeProps<Node<ActionNodeData, "action">>) {
     >
       <Handle type="source" position={Position.Right} />
       <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-        {node.kind} endpoint
+        {t.workflowEndpoint(node.kind)}
       </div>
       <div className="mt-1 truncate text-sm font-semibold">{node.label}</div>
       <Button
@@ -112,13 +114,14 @@ function ActionNodeCard({ data }: NodeProps<Node<ActionNodeData, "action">>) {
         className="mt-3 justify-self-start"
         onClick={() => onAddEvent(node.id)}
       >
-        Add event
+        {t.workflowAddEvent}
       </Button>
     </div>
   )
 }
 
 function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
+  const t = useTranslations()
   const { event, onDelete, onUpdate } = data
 
   return (
@@ -132,17 +135,19 @@ function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
       <Handle type="target" position={Position.Left} />
       <div className="cursor-grab rounded-2xl bg-muted/50 px-3 py-2 active:cursor-grabbing">
         <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-          User event
+          {t.workflowUserEvent}
         </div>
-        <div className="text-sm font-semibold text-foreground">Click logic</div>
+        <div className="text-sm font-semibold text-foreground">
+          {t.workflowClickLogic}
+        </div>
       </div>
 
-      <Field label="Event">
+      <Field label={t.workflowEvent}>
         <NativeSelect
           value={event.eventType}
           onChange={() => onUpdate(event.id, { eventType: "click" })}
         >
-          <option value="click">Click</option>
+          <option value="click">{t.workflowClick}</option>
         </NativeSelect>
       </Field>
       <Button
@@ -151,7 +156,7 @@ function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
         variant="outline"
         onClick={() => onDelete(event.id)}
       >
-        Remove event
+        {t.workflowRemoveEvent}
       </Button>
     </div>
   )
@@ -167,6 +172,7 @@ export function WorkflowDesigner({
   events,
   onEventsChange,
 }: WorkflowDesignerProps) {
+  const t = useTranslations()
   const [contextMenu, setContextMenu] = useState<WorkflowContextMenu | null>(
     null
   )
@@ -334,7 +340,7 @@ export function WorkflowDesigner({
             variant="ghost"
             onClick={() => addEvent(contextMenu.nodeId)}
           >
-            Add click event
+            {t.workflowAddClickEvent}
           </Button>
         </div>
       ) : null}
