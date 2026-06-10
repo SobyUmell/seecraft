@@ -1,0 +1,17 @@
+
+> seecraft@0.0.1 test:unit /home/sobar/Desktop/web/others/seecraft
+> pnpm --filter api test:unit
+
+
+> api@ test:unit /home/sobar/Desktop/web/others/seecraft/apps/api
+> vitest run --config vitest.config.ts
+
+
+ RUN  v4.1.8 /home/sobar/Desktop/web/others/seecraft/apps/api
+
+
+ Test Files  1 passed (1)
+      Tests  30 passed (30)
+   Start at  14:52:37
+   Duration  236ms (transform 40ms, setup 0ms, import 80ms, tests 10ms, environment 0ms)
+

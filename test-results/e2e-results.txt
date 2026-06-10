@@ -1,0 +1,43 @@
+
+> seecraft@0.0.1 test:e2e /home/sobar/Desktop/web/others/seecraft
+> pnpm db:generate && pnpm db:deploy && playwright test tests/e2e
+
+
+> seecraft@0.0.1 db:generate /home/sobar/Desktop/web/others/seecraft
+> pnpm --filter @repo/db db:generate
+
+
+> @repo/db@0.0.0 db:generate /home/sobar/Desktop/web/others/seecraft/packages/database
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (7.7.0) to ./generated/prisma in 52ms
+
+
+> seecraft@0.0.1 db:deploy /home/sobar/Desktop/web/others/seecraft
+> pnpm --filter @repo/db db:deploy
+
+
+> @repo/db@0.0.0 db:deploy /home/sobar/Desktop/web/others/seecraft/packages/database
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "seecraft", schema "public" at "localhost:5433"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+
+Running 3 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/seecraft.e2e.spec.ts:10:7 › SeeCraft E2E tests › E2E-001 creates, edits, saves, publishes, and opens a project (3.1s)
+  ✓  2 [chromium] › tests/e2e/seecraft.e2e.spec.ts:60:7 › SeeCraft E2E tests › E2E-002 submits a form from the published page (516ms)
+  ✓  3 [chromium] › tests/e2e/seecraft.e2e.spec.ts:71:7 › SeeCraft E2E tests › E2E-003 shows submitted data in the owner dashboard (2.0s)
+
+  3 passed (10.6s)

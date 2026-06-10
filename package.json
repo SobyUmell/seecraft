@@ -5,14 +5,22 @@
   "scripts": {
     "build": "turbo build",
     "db:down": "docker compose down",
+    "db:deploy": "pnpm --filter @repo/db db:deploy",
+    "db:generate": "pnpm --filter @repo/db db:generate",
+    "db:migrate": "pnpm --filter @repo/db db:migrate",
+    "db:test:create": "docker compose exec -T postgres createdb -U postgres seecraft_test || true",
     "db:up": "docker compose up -d postgres",
     "dev": "turbo dev",
     "lint": "turbo lint",
     "format": "turbo format",
+    "test:e2e": "pnpm db:generate && pnpm db:deploy && playwright test tests/e2e",
+    "test:e2e:report": "playwright show-report",
+    "test:functional": "pnpm db:generate && pnpm db:deploy && playwright test tests/functional",
     "test:unit": "pnpm --filter api test:unit",
     "typecheck": "turbo typecheck"
   },
   "devDependencies": {
+    "@playwright/test": "^1.56.1",
     "@workspace/eslint-config": "workspace:*",
     "@workspace/typescript-config": "workspace:*",
     "prettier": "^3.8.1",

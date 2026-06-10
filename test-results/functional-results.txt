@@ -1,0 +1,54 @@
+
+> seecraft@0.0.1 test:functional /home/sobar/Desktop/web/others/seecraft
+> pnpm db:generate && pnpm db:deploy && playwright test tests/functional
+
+
+> seecraft@0.0.1 db:generate /home/sobar/Desktop/web/others/seecraft
+> pnpm --filter @repo/db db:generate
+
+
+> @repo/db@0.0.0 db:generate /home/sobar/Desktop/web/others/seecraft/packages/database
+> prisma generate
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+
+✔ Generated Prisma Client (7.7.0) to ./generated/prisma in 53ms
+
+
+> seecraft@0.0.1 db:deploy /home/sobar/Desktop/web/others/seecraft
+> pnpm --filter @repo/db db:deploy
+
+
+> @repo/db@0.0.0 db:deploy /home/sobar/Desktop/web/others/seecraft/packages/database
+> prisma migrate deploy
+
+Loaded Prisma config from prisma.config.ts.
+
+Prisma schema loaded from prisma/schema.prisma.
+Datasource "db": PostgreSQL database "seecraft", schema "public" at "localhost:5433"
+
+3 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+
+Running 13 tests using 1 worker
+
+  ✓   1 [chromium] › tests/functional/seecraft.functional.spec.ts:17:7 › SeeCraft functional tests › FT-AUTH-001 registers a user through the registration form (903ms)
+  ✓   2 [chromium] › tests/functional/seecraft.functional.spec.ts:35:7 › SeeCraft functional tests › FT-AUTH-002 signs in and shows the projects area (806ms)
+[2m[WebServer] [22m[2m2026-06-09T11:52:49.293Z[0m [31mERROR[0m [1m[Better Auth]:[0m User not found { email: [32m'seecraft.test.invalid@example.com'[39m }
+  ✓   3 [chromium] › tests/functional/seecraft.functional.spec.ts:53:7 › SeeCraft functional tests › FT-AUTH-003 keeps project access closed for invalid credentials (600ms)
+  ✓   4 [chromium] › tests/functional/seecraft.functional.spec.ts:69:7 › SeeCraft functional tests › FT-SEC-001 rejects protected project routes without authorization (9ms)
+  ✓   5 [chromium] › tests/functional/seecraft.functional.spec.ts:85:7 › SeeCraft functional tests › FT-PROJ-001 creates a project and shows it in the project list (82ms)
+  ✓   6 [chromium] › tests/functional/seecraft.functional.spec.ts:101:7 › SeeCraft functional tests › FT-PROJ-002 returns projects for the current user (79ms)
+  ✓   7 [chromium] › tests/functional/seecraft.functional.spec.ts:117:7 › SeeCraft functional tests › FT-PROJ-003 opens a project by id (79ms)
+  ✓   8 [chromium] › tests/functional/seecraft.functional.spec.ts:131:7 › SeeCraft functional tests › FT-PROJ-004 saves project content changes (83ms)
+  ✓   9 [chromium] › tests/functional/seecraft.functional.spec.ts:155:7 › SeeCraft functional tests › FT-PROJ-005 deletes a temporary project (83ms)
+  ✓  10 [chromium] › tests/functional/seecraft.functional.spec.ts:173:7 › SeeCraft functional tests › FT-PUB-001 publishes a project and exposes a public page (82ms)
+  ✓  11 [chromium] › tests/functional/seecraft.functional.spec.ts:190:7 › SeeCraft functional tests › FT-PUB-002 unpublishes a project and closes the public page (86ms)
+  ✓  12 [chromium] › tests/functional/seecraft.functional.spec.ts:208:7 › SeeCraft functional tests › FT-FORM-001 submits feedback from a published form (84ms)
+  ✓  13 [chromium] › tests/functional/seecraft.functional.spec.ts:233:7 › SeeCraft functional tests › FT-DASH-001 displays submitted feedback in the dashboard (2.0s)
+
+  13 passed (10.0s)
