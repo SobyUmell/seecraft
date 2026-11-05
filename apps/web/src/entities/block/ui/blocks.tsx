@@ -432,7 +432,10 @@ export function ImageBlock(props: MediaBlockProps) {
         <img
           src={src}
           alt={String(resolved.alt ?? props.alt ?? t.uploadedImageAlt)}
-          className={cn("block w-full", resolved.height ? "h-full" : "h-auto")}
+          // h-full is auto while the box has no height, so the natural aspect
+          // ratio is kept; once a height is set (or previewed mid-resize) the
+          // media fills the box immediately.
+          className="block h-full w-full"
           style={{
             objectFit: String(
               resolved.objectFit ?? "cover"
@@ -508,10 +511,11 @@ export function VideoBlock(props: MediaBlockProps) {
         <video
           src={src}
           controls
-          className={cn("block w-full", resolved.height ? "h-full" : "")}
+          // Black fills the bars left by `contain`, like a regular player.
+          className="block h-full w-full bg-black"
           style={{
             objectFit: String(
-              resolved.objectFit ?? "cover"
+              resolved.objectFit ?? "contain"
             ) as CSSProperties["objectFit"],
           }}
         />
@@ -536,7 +540,7 @@ VideoBlock.craft = {
   displayName: "Video",
   props: {
     src: "",
-    objectFit: "cover",
+    objectFit: "contain",
     borderRadius: 18,
     fullWidth: true,
   },

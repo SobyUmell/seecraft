@@ -734,7 +734,8 @@ function MediaBlockControls({
       <Field label={t.styleObjectFit}>
         <NativeSelect
           value={
-            getStringValue(selectedProps, "objectFit", viewport) || "cover"
+            getStringValue(selectedProps, "objectFit", viewport) ||
+            (isVideo ? "contain" : "cover")
           }
           onChange={(event) =>
             onUpdateSelectedProp("objectFit", event.target.value)

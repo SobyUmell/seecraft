@@ -98,7 +98,7 @@ export function BlockInsertPanel({
       id: "video",
       title: t.insertVideo,
       icon: Icons.video,
-      element: <VideoBlock fullWidth borderRadius={18} objectFit="cover" />,
+      element: <VideoBlock fullWidth borderRadius={18} objectFit="contain" />,
     },
     {
       id: "section",

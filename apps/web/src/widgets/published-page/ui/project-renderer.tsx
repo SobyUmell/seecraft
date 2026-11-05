@@ -165,8 +165,14 @@ export function ProjectRenderer({
           key={nodeId}
           src={src}
           controls
-          className="my-4 block w-full"
-          style={getMediaBlockStyle(props, resolvedViewport)}
+          className="my-4 block w-full bg-black"
+          style={{
+            ...getMediaBlockStyle(props, resolvedViewport),
+            objectFit:
+              resolved.objectFit === "cover" || resolved.objectFit === "fill"
+                ? resolved.objectFit
+                : "contain",
+          }}
         />
       )
     }
