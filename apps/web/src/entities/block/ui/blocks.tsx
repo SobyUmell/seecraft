@@ -377,27 +377,41 @@ export function InputBlock(props: InputBlockProps) {
     viewport
   )
 
+  const { alignSelf, width, height, minWidth, maxWidth, ...inputStyle } =
+    getInputBlockStyle(props as unknown as Record<string, unknown>, viewport)
+
+  // The draggable node is a wrapper, not the <input>: browsers always clip
+  // an input's overflow, which makes Craft treat it as out of flow and draw
+  // a vertical drop line beside it. The wrapper carries the layout.
   return (
-    <Input
+    <div
       ref={(ref) => {
         if (ref) {
           connect(drag(ref))
         }
       }}
-      placeholder={String(
-        resolved.placeholder ?? props.placeholder ?? t.rendererDefaultInput
-      )}
       className={cn(
-        resolved.fullWidth ? "w-full" : "w-auto",
         "my-3 transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
-      style={getInputBlockStyle(
-        props as unknown as Record<string, unknown>,
-        viewport
-      )}
+      style={{
+        alignSelf,
+        width,
+        height,
+        minWidth,
+        maxWidth,
+        borderRadius: inputStyle.borderRadius,
+      }}
       onContextMenu={handleContextMenu}
-    />
+    >
+      <Input
+        placeholder={String(
+          resolved.placeholder ?? props.placeholder ?? t.rendererDefaultInput
+        )}
+        className={cn("w-full", height !== undefined ? "h-full" : "")}
+        style={inputStyle}
+      />
+    </div>
   )
 }
 
@@ -439,7 +453,10 @@ export function ImageBlock(props: MediaBlockProps) {
       }}
       onContextMenu={handleContextMenu}
       className={cn(
-        "relative my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        // No overflow clipping here: Craft treats a clipped block as out of
+        // flow and draws a vertical drop line beside it instead of a
+        // horizontal one. The inner box clips the rounded corners instead.
+        "my-4 rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
       style={getMediaBlockStyle(
@@ -447,33 +464,35 @@ export function ImageBlock(props: MediaBlockProps) {
         viewport
       )}
     >
-      {src ? (
-        <img
-          src={src}
-          alt={String(resolved.alt ?? props.alt ?? t.uploadedImageAlt)}
-          // h-full is auto while the box has no height, so the natural aspect
-          // ratio is kept; once a height is set (or previewed mid-resize) the
-          // media fills the box immediately.
-          className="block h-full w-full"
-          style={{
-            objectFit: String(
-              resolved.objectFit ?? "cover"
-            ) as CSSProperties["objectFit"],
-          }}
-        />
-      ) : (
-        <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
-          <div>{t.uploadImage}</div>
-          {selected ? (
+      <div className="relative h-full overflow-hidden rounded-[inherit]">
+        {src ? (
+          <img
+            src={src}
+            alt={String(resolved.alt ?? props.alt ?? t.uploadedImageAlt)}
+            // h-full is auto while the box has no height, so the natural aspect
+            // ratio is kept; once a height is set (or previewed mid-resize) the
+            // media fills the box immediately.
+            className="block h-full w-full"
+            style={{
+              objectFit: String(
+                resolved.objectFit ?? "cover"
+              ) as CSSProperties["objectFit"],
+            }}
+          />
+        ) : (
+          <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+            <div>{t.uploadImage}</div>
+            {selected ? (
+              <MediaUploadButton endpoint="image" onUploaded={setImage} />
+            ) : null}
+          </div>
+        )}
+        {src && selected ? (
+          <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
             <MediaUploadButton endpoint="image" onUploaded={setImage} />
-          ) : null}
-        </div>
-      )}
-      {src && selected ? (
-        <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
-          <MediaUploadButton endpoint="image" onUploaded={setImage} />
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -518,7 +537,10 @@ export function VideoBlock(props: MediaBlockProps) {
       }}
       onContextMenu={handleContextMenu}
       className={cn(
-        "relative my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        // No overflow clipping here: Craft treats a clipped block as out of
+        // flow and draws a vertical drop line beside it instead of a
+        // horizontal one. The inner box clips the rounded corners instead.
+        "my-4 rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
       style={getMediaBlockStyle(
@@ -526,31 +548,38 @@ export function VideoBlock(props: MediaBlockProps) {
         viewport
       )}
     >
-      {src ? (
-        <video
-          src={src}
-          controls
-          // Black fills the bars left by `contain`, like a regular player.
-          className="block h-full w-full bg-black"
-          style={{
-            objectFit: String(
-              resolved.objectFit ?? "contain"
-            ) as CSSProperties["objectFit"],
-          }}
-        />
-      ) : (
-        <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
-          <div>{t.uploadVideo}</div>
-          {selected ? (
+      <div className="relative h-full overflow-hidden rounded-[inherit]">
+        {src ? (
+          <video
+            src={src}
+            controls
+            // Black fills the bars left by `contain`, like a regular player.
+            // Until the block is selected the player ignores the pointer, so
+            // the first click selects the block instead of playing/pausing.
+            className={cn(
+              "block h-full w-full bg-black",
+              selected ? "" : "pointer-events-none"
+            )}
+            style={{
+              objectFit: String(
+                resolved.objectFit ?? "contain"
+              ) as CSSProperties["objectFit"],
+            }}
+          />
+        ) : (
+          <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+            <div>{t.uploadVideo}</div>
+            {selected ? (
+              <MediaUploadButton endpoint="video" onUploaded={setVideo} />
+            ) : null}
+          </div>
+        )}
+        {src && selected ? (
+          <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
             <MediaUploadButton endpoint="video" onUploaded={setVideo} />
-          ) : null}
-        </div>
-      )}
-      {src && selected ? (
-        <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
-          <MediaUploadButton endpoint="video" onUploaded={setVideo} />
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   )
 }
