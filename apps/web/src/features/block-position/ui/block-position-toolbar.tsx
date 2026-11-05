@@ -22,6 +22,21 @@ const toolbarGap = 8
  */
 const minToolbarTop = 140
 
+const mediaNodeNames = new Set(["ImageBlock", "VideoBlock"])
+
+/** Intrinsic width/height of the image or video rendered inside a block. */
+function getMediaSize(dom: HTMLElement | null) {
+  const media = dom?.querySelector("img, video")
+
+  if (media instanceof HTMLImageElement) {
+    return { width: media.naturalWidth, height: media.naturalHeight }
+  }
+  if (media instanceof HTMLVideoElement) {
+    return { width: media.videoWidth, height: media.videoHeight }
+  }
+  return null
+}
+
 type BlockPositionToolbarProps = {
   nodeId: string
   /** The selected block's on-screen rectangle. */
@@ -38,7 +53,7 @@ export function BlockPositionToolbar({
 }: BlockPositionToolbarProps) {
   const t = useTranslations()
   const viewport = useEditorViewport()
-  const { actions, placement } = useEditor((state) => {
+  const { actions, query, placement } = useEditor((state) => {
     const node = state.nodes[nodeId]
     const parentId = node?.data.parent
     const parent = parentId ? state.nodes[parentId] : undefined
@@ -49,6 +64,7 @@ export function BlockPositionToolbar({
 
     return {
       placement: {
+        name: node.data.name,
         props: node.data.props as Record<string, unknown>,
         parentId,
         parentProps: parent.data.props as Record<string, unknown>,
@@ -86,6 +102,23 @@ export function BlockPositionToolbar({
       if (!isRow) {
         setResponsiveProp(props, viewport, "fullWidth", alignment === "stretch")
       }
+    })
+  }
+
+  const isMedia = mediaNodeNames.has(placement.name)
+
+  // Keep the current width and derive the height from the media's intrinsic
+  // ratio, so the box hugs the image/video with no crop or letterbox bars.
+  function fitAspectRatio() {
+    const dom = query.node(nodeId).get()?.dom ?? null
+    const media = getMediaSize(dom)
+    if (!dom || !media || media.width === 0 || media.height === 0) {
+      return
+    }
+
+    const height = Math.round((dom.offsetWidth * media.height) / media.width)
+    actions.setProp(nodeId, (props: Record<string, unknown>) => {
+      setResponsiveProp(props, viewport, "height", height)
     })
   }
 
@@ -195,6 +228,16 @@ export function BlockPositionToolbar({
         </IconButton>
       ))}
       <div aria-hidden className="mx-1 h-4 w-px bg-border" />
+      {isMedia ? (
+        <IconButton
+          variant="ghost"
+          label={t.positionFitAspectRatio}
+          disabled={!resolved.src}
+          onClick={fitAspectRatio}
+        >
+          <Icons.proportions className="size-4" />
+        </IconButton>
+      ) : null}
       <IconButton
         variant="ghost"
         label={t.positionSelectParent}
