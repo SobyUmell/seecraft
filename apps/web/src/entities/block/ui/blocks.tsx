@@ -151,7 +151,7 @@ TextBlock.craft = {
 
 type ButtonBlockProps = {
   text: string
-  variant: "default" | "outline" | "secondary"
+  variant: "default" | "outline" | "secondary" | "raised"
   backgroundColor?: string
   textColor?: string
   fontSize?: number

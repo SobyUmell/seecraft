@@ -19,6 +19,10 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
         link: "text-primary underline-offset-4 hover:underline",
+        // 3D gradient button with a bottom "ledge" shadow; a pseudo-element
+        // grows from the top-left corner on hover to tint the surface.
+        raised:
+          "relative isolate overflow-hidden bg-linear-to-tr from-zinc-800 to-zinc-700 text-white shadow-[0px_3px_0px_rgba(82,82,91,0.9)] duration-300 ease-in-out before:absolute before:top-0 before:left-0 before:-z-10 before:size-0 before:rounded-lg before:bg-white before:opacity-10 before:transition-all before:duration-300 before:ease-out hover:before:size-full active:translate-y-0.5 active:shadow-none dark:from-zinc-50 dark:to-zinc-100 dark:text-zinc-800 dark:shadow-[0px_3px_0px_rgba(161,161,170,0.9)] dark:before:bg-black",
       },
       size: {
         default:

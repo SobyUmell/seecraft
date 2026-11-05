@@ -469,6 +469,7 @@ function ButtonBlockControls({
           <option value="default">{t.styleVariantDefault}</option>
           <option value="outline">{t.styleVariantOutline}</option>
           <option value="secondary">{t.styleVariantSecondary}</option>
+          <option value="raised">{t.styleVariantRaised}</option>
         </NativeSelect>
       </Field>
       <ColorControl

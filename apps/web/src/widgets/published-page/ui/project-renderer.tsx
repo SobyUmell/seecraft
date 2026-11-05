@@ -109,8 +109,11 @@ export function ProjectRenderer({
           key={nodeId}
           type="submit"
           variant={
-            (resolved.variant as "default" | "outline" | "secondary") ??
-            "default"
+            (resolved.variant as
+              | "default"
+              | "outline"
+              | "secondary"
+              | "raised") ?? "default"
           }
           className="my-4"
           style={getButtonBlockStyle(props, resolvedViewport)}
