@@ -29,6 +29,7 @@ export {
   getStringValue,
   getTextBlockStyle,
   resolveResponsiveProps,
+  setResponsiveProp,
 } from "./lib/responsive"
 export {
   BlockMenuProvider,

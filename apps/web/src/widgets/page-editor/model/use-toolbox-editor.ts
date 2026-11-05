@@ -2,7 +2,11 @@
 
 import { useEditor } from "@craftjs/core"
 import { useCallback, useMemo, type ReactElement } from "react"
-import { getResolvedNodeName, type EditorViewport } from "@/entities/block"
+import {
+  getResolvedNodeName,
+  setResponsiveProp,
+  type EditorViewport,
+} from "@/entities/block"
 import type { BlockConnectors } from "@/features/block-insert"
 import type { CraftEditorState } from "./craft-editor-state"
 
@@ -64,25 +68,9 @@ export function useToolboxEditor({
         return
       }
 
-      actions.setProp(selectedNodeId, (props: Record<string, unknown>) => {
-        if (viewport === "desktop") {
-          props[key] = value
-          return
-        }
-
-        const responsive =
-          props.responsive && typeof props.responsive === "object"
-            ? { ...(props.responsive as Record<string, unknown>) }
-            : {}
-        const viewportProps =
-          responsive[viewport] && typeof responsive[viewport] === "object"
-            ? { ...(responsive[viewport] as Record<string, unknown>) }
-            : {}
-
-        viewportProps[key] = value
-        responsive[viewport] = viewportProps
-        props.responsive = responsive
-      })
+      actions.setProp(selectedNodeId, (props: Record<string, unknown>) =>
+        setResponsiveProp(props, viewport, key, value)
+      )
     },
     [actions, selectedNodeId, viewport]
   )

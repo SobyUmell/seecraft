@@ -419,6 +419,15 @@ function SizeControls({
         onUpdateSelectedProp={onUpdateSelectedProp}
       />
       <NumberControl
+        label={t.styleHeight}
+        propKey="height"
+        selectedProps={selectedProps}
+        viewport={viewport}
+        max={2400}
+        step={10}
+        onUpdateSelectedProp={onUpdateSelectedProp}
+      />
+      <NumberControl
         label={t.styleMinWidth}
         propKey="minWidth"
         selectedProps={selectedProps}

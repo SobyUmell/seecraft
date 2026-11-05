@@ -420,7 +420,7 @@ export function ImageBlock(props: MediaBlockProps) {
       }}
       onContextMenu={handleContextMenu}
       className={cn(
-        "my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        "relative my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
       style={getMediaBlockStyle(
@@ -432,7 +432,7 @@ export function ImageBlock(props: MediaBlockProps) {
         <img
           src={src}
           alt={String(resolved.alt ?? props.alt ?? t.uploadedImageAlt)}
-          className="block h-auto w-full"
+          className={cn("block w-full", resolved.height ? "h-full" : "h-auto")}
           style={{
             objectFit: String(
               resolved.objectFit ?? "cover"
@@ -440,7 +440,7 @@ export function ImageBlock(props: MediaBlockProps) {
           }}
         />
       ) : (
-        <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+        <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
           <div>{t.uploadImage}</div>
           {selected ? (
             <MediaUploadButton endpoint="image" onUploaded={setImage} />
@@ -448,7 +448,7 @@ export function ImageBlock(props: MediaBlockProps) {
         </div>
       )}
       {src && selected ? (
-        <div className="border-t border-border bg-background p-3">
+        <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
           <MediaUploadButton endpoint="image" onUploaded={setImage} />
         </div>
       ) : null}
@@ -496,7 +496,7 @@ export function VideoBlock(props: MediaBlockProps) {
       }}
       onContextMenu={handleContextMenu}
       className={cn(
-        "my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
+        "relative my-4 overflow-hidden rounded-2xl transition-all hover:ring-1 hover:ring-border/80",
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
       style={getMediaBlockStyle(
@@ -508,7 +508,7 @@ export function VideoBlock(props: MediaBlockProps) {
         <video
           src={src}
           controls
-          className="block w-full"
+          className={cn("block w-full", resolved.height ? "h-full" : "")}
           style={{
             objectFit: String(
               resolved.objectFit ?? "cover"
@@ -516,7 +516,7 @@ export function VideoBlock(props: MediaBlockProps) {
           }}
         />
       ) : (
-        <div className="grid min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
+        <div className="grid h-full min-h-48 place-items-center gap-3 bg-muted p-6 text-center text-sm text-muted-foreground">
           <div>{t.uploadVideo}</div>
           {selected ? (
             <MediaUploadButton endpoint="video" onUploaded={setVideo} />
@@ -524,7 +524,7 @@ export function VideoBlock(props: MediaBlockProps) {
         </div>
       )}
       {src && selected ? (
-        <div className="border-t border-border bg-background p-3">
+        <div className="absolute inset-x-0 bottom-0 border-t border-border bg-background/90 p-3 backdrop-blur">
           <MediaUploadButton endpoint="video" onUploaded={setVideo} />
         </div>
       ) : null}

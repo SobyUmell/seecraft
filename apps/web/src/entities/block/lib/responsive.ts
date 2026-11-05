@@ -14,6 +14,36 @@ function getResponsiveOverrides(props: Record<string, unknown> | undefined) {
   return responsive as ResponsiveOverrides
 }
 
+/**
+ * Writes one prop for a viewport: desktop edits the base props, tablet and
+ * mobile edit their override bucket in `props.responsive`. Mutates `props`,
+ * so call it inside a Craft.js `setProp` callback.
+ */
+export function setResponsiveProp(
+  props: Record<string, unknown>,
+  viewport: EditorViewport,
+  key: string,
+  value: unknown
+) {
+  if (viewport === "desktop") {
+    props[key] = value
+    return
+  }
+
+  const responsive =
+    props.responsive && typeof props.responsive === "object"
+      ? { ...(props.responsive as Record<string, unknown>) }
+      : {}
+  const viewportProps =
+    responsive[viewport] && typeof responsive[viewport] === "object"
+      ? { ...(responsive[viewport] as Record<string, unknown>) }
+      : {}
+
+  viewportProps[key] = value
+  responsive[viewport] = viewportProps
+  props.responsive = responsive
+}
+
 export function resolveResponsiveProps(
   props: Record<string, unknown> | undefined,
   viewport: EditorViewport
@@ -82,9 +112,10 @@ function toStringValue(value: unknown) {
 
 function getSizeStyles(
   resolved: Record<string, unknown>
-): Pick<CSSProperties, "width" | "minWidth" | "maxWidth"> {
+): Pick<CSSProperties, "width" | "height" | "minWidth" | "maxWidth"> {
   return {
     width: resolved.fullWidth ? "100%" : toCssLength(resolved.width),
+    height: toCssLength(resolved.height),
     minWidth: toCssLength(resolved.minWidth),
     maxWidth: toCssLength(resolved.maxWidth),
   }

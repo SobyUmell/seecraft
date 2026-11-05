@@ -19,6 +19,7 @@ import {
 } from "@/entities/block"
 import type { EditorProjectContent } from "@/entities/project"
 import { BlockActionsScope } from "@/features/block-actions"
+import { ResizableRenderNode } from "@/features/block-resize"
 import { useTranslations } from "@/shared/i18n"
 import {
   Sidebar,
@@ -98,7 +99,11 @@ export function PageEditor({
 
   return (
     <ToolboxEditorProvider>
-      <Editor resolver={blockResolver} onNodesChange={handleNodesChange}>
+      <Editor
+        resolver={blockResolver}
+        onRender={ResizableRenderNode}
+        onNodesChange={handleNodesChange}
+      >
         <EditorViewportProvider viewport={viewport}>
           <BlockActionsScope>
             <div className="relative h-full min-h-0 overflow-hidden">
