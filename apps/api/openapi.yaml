@@ -77,6 +77,50 @@ components:
       properties:
         isPublished:
           type: boolean
+    FeedbackSubmission:
+      type: object
+      required: [id, data, createdAt]
+      properties:
+        id:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    ProjectFeedback:
+      type: object
+      required: [id, title, feedback]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        feedback:
+          type: array
+          items:
+            $ref: "#/components/schemas/FeedbackSubmission"
+    FeedbackInput:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          additionalProperties:
+            oneOf:
+              - type: string
+              - type: number
+              - type: boolean
+    FeedbackCreated:
+      type: object
+      required: [id, createdAt]
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
 paths:
   /health:
     get:
@@ -202,6 +246,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Project"
+  /api/projects/{projectId}/feedback:
+    get:
+      operationId: getProjectFeedback
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Feedback submitted through the project's forms
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectFeedback"
   /api/public/projects/{projectId}:
     get:
       operationId: getPublicProjectById
@@ -218,3 +280,25 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/PublicProject"
+  /api/public/projects/{projectId}/feedback:
+    post:
+      operationId: submitProjectFeedback
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeedbackInput"
+      responses:
+        "201":
+          description: Feedback stored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FeedbackCreated"

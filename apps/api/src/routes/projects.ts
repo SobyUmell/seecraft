@@ -7,6 +7,18 @@ import { projectSchema, publishSchema } from "./project-schemas.js"
 
 export const projectsRouter = new Hono<AppBindings>()
 
+async function assertProjectOwner(projectId: string, ownerId: string) {
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, ownerId },
+  })
+
+  if (!project) {
+    throw new HTTPException(404, { message: "Project not found" })
+  }
+
+  return project
+}
+
 projectsRouter.use("*", authMiddleware)
 
 projectsRouter.get("/", async (c) => {
@@ -40,16 +52,7 @@ projectsRouter.get("/:projectId", async (c) => {
   const auth = c.get("auth")
   const projectId = c.req.param("projectId")
 
-  const project = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: auth.userId,
-    },
-  })
-
-  if (!project) {
-    throw new HTTPException(404, { message: "Project not found" })
-  }
+  const project = await assertProjectOwner(projectId, auth.userId)
 
   return c.json(project)
 })
@@ -90,16 +93,7 @@ projectsRouter.put("/:projectId", async (c) => {
   const body = await c.req.json()
   const payload = projectSchema.parse(body)
 
-  const existing = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: auth.userId,
-    },
-  })
-
-  if (!existing) {
-    throw new HTTPException(404, { message: "Project not found" })
-  }
+  await assertProjectOwner(projectId, auth.userId)
 
   const project = await prisma.project.update({
     where: { id: projectId },
@@ -117,16 +111,7 @@ projectsRouter.delete("/:projectId", async (c) => {
   const auth = c.get("auth")
   const projectId = c.req.param("projectId")
 
-  const existing = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: auth.userId,
-    },
-  })
-
-  if (!existing) {
-    throw new HTTPException(404, { message: "Project not found" })
-  }
+  await assertProjectOwner(projectId, auth.userId)
 
   const project = await prisma.project.delete({
     where: { id: projectId },
@@ -141,16 +126,7 @@ projectsRouter.patch("/:projectId/publish", async (c) => {
   const body = await c.req.json()
   const payload = publishSchema.parse(body)
 
-  const existing = await prisma.project.findFirst({
-    where: {
-      id: projectId,
-      ownerId: auth.userId,
-    },
-  })
-
-  if (!existing) {
-    throw new HTTPException(404, { message: "Project not found" })
-  }
+  await assertProjectOwner(projectId, auth.userId)
 
   const project = await prisma.project.update({
     where: { id: projectId },

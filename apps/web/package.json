@@ -15,7 +15,6 @@
   "dependencies": {
     "@craftjs/core": "^0.2.12",
     "@hookform/resolvers": "^5.2.2",
-    "@repo/db": "workspace:*",
     "@tanstack/react-query": "^5.90.5",
     "@tanstack/react-query-devtools": "^5.90.6",
     "@uploadthing/react": "^7.3.3",

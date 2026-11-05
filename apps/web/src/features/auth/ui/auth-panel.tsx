@@ -1,9 +1,8 @@
 "use client"
 
 import { useId, useState, type FormEvent } from "react"
-import { normalizeEmail } from "@/src/features/auth/model/normalize-email"
-import { useTranslations } from "@/src/shared/i18n/i18n-provider"
-import { authClient } from "@/src/shared/lib/auth-client"
+import { authClient } from "@/shared/api"
+import { useTranslations } from "@/shared/i18n"
 import { Button } from "@workspace/ui/components/button"
 import {
   Card,
@@ -13,6 +12,7 @@ import {
 } from "@workspace/ui/components/card"
 import { Icons } from "@workspace/ui/icons"
 import { Input } from "@workspace/ui/components/input"
+import { normalizeEmail } from "../model/normalize-email"
 
 type AuthPanelProps = {
   onAuthenticated: () => void

@@ -1,4 +1,4 @@
-import { PublicPreviewPage } from "@/src/fsd-pages/public-preview-page/ui/public-preview-page"
+import { PublicPreviewPage } from "@/pages/public-preview"
 
 type PreviewRoutePageProps = {
   params: Promise<{

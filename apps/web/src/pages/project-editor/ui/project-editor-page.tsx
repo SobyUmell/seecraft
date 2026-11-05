@@ -1,0 +1,134 @@
+"use client"
+
+import { useRouter } from "next/navigation"
+import { useMemo, useState } from "react"
+import {
+  normalizeExistingEditorProjectContent,
+  useProjectQuery,
+} from "@/entities/project"
+import { AuthGuard } from "@/features/auth"
+import { PublishControls } from "@/features/project-publish"
+import { useSaveProjectContent } from "@/features/project-save"
+import { routes } from "@/shared/config"
+import { useTranslations } from "@/shared/i18n"
+import { Button } from "@workspace/ui/components/button"
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@workspace/ui/components/card"
+import { Icons } from "@workspace/ui/icons"
+import { AppHeader } from "@/widgets/app-header"
+import { PageEditor } from "@/widgets/page-editor"
+
+const editorToolbarId = "editor-navbar-actions"
+
+type ProjectEditorPageProps = {
+  projectId: string
+}
+
+export function ProjectEditorPage({ projectId }: ProjectEditorPageProps) {
+  return <AuthGuard>{() => <ProjectEditor projectId={projectId} />}</AuthGuard>
+}
+
+function StatusCard({
+  title,
+  description,
+}: {
+  title: string
+  description: string
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>{description}</CardDescription>
+      </CardHeader>
+    </Card>
+  )
+}
+
+function ProjectEditor({ projectId }: ProjectEditorPageProps) {
+  const t = useTranslations()
+  const router = useRouter()
+  const [actionMessage, setActionMessage] = useState<string | null>(null)
+  const projectQuery = useProjectQuery(projectId)
+  const project = projectQuery.data?.data ?? null
+  const content = useMemo(
+    () =>
+      project
+        ? normalizeExistingEditorProjectContent(
+            project.content as Record<string, unknown>
+          )
+        : null,
+    [project]
+  )
+  const { saveContent, isSaving } = useSaveProjectContent(project)
+
+  return (
+    <div className="h-svh overflow-hidden bg-background">
+      <AppHeader
+        floating
+        actions={
+          <>
+            <div id={editorToolbarId} className="flex items-center gap-2" />
+            {project ? (
+              <>
+                <PublishControls
+                  project={project}
+                  onMessage={setActionMessage}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push(routes.projectFeedback(projectId))}
+                >
+                  <Icons.clipboardList className="size-3.5" />
+                  {t.feedback}
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
+      />
+
+      {actionMessage ? (
+        <p className="fixed top-[84px] left-4 z-40 text-sm text-muted-foreground">
+          {actionMessage}
+        </p>
+      ) : null}
+
+      <div className="fixed inset-x-4 top-[96px] bottom-4">
+        {projectQuery.isError ? (
+          <StatusCard
+            title={t.projectUnavailable}
+            description={t.projectUnavailableDescription}
+          />
+        ) : !project ? (
+          <StatusCard
+            title={t.projectLoading}
+            description={t.projectLoadingDescription}
+          />
+        ) : !content ? (
+          <StatusCard
+            title={t.projectContentUnavailable}
+            description={t.projectContentUnavailableDescription}
+          />
+        ) : (
+          <PageEditor
+            key={projectId}
+            projectId={projectId}
+            initialContent={content}
+            canSave
+            isSaving={isSaving}
+            onSave={(nextContent) => {
+              void saveContent(nextContent)
+            }}
+            toolbarPortalId={editorToolbarId}
+          />
+        )}
+      </div>
+    </div>
+  )
+}

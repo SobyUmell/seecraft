@@ -1,4 +1,4 @@
-import { env } from "../config/env"
+import { env } from "../config"
 
 async function parseErrorMessage(response: Response): Promise<string> {
   try {
@@ -29,9 +29,6 @@ export async function customInstance<T>(
   const response = await fetch(`${env.apiUrl}${path}`, {
     ...options,
     credentials: "include",
-    headers: {
-      ...(options?.headers ?? {}),
-    },
   })
 
   if (!response.ok) {

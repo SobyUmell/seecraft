@@ -1,5 +1,5 @@
-import { EditorPage } from "@/src/fsd-pages/editor-page/ui/editor-page"
+import { ProjectsPage } from "@/pages/projects"
 
-export default function Page() {
-  return <EditorPage />
+export default function HomeRoutePage() {
+  return <ProjectsPage />
 }

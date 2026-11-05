@@ -23,9 +23,9 @@
 | Маршруты управления проектами | `apps/api/src/routes/projects.ts` |
 | Публичные маршруты | `apps/api/src/routes/public-projects.ts`, `apps/web/app/preview/[projectId]` |
 | Маршруты отправки форм | `POST /api/public/projects/:projectId/feedback` |
-| Визуальный редактор | `apps/web/src/widgets/editor` |
-| Dashboard отправленных данных | `apps/web/src/fsd-pages/project-feedback-page` |
-| Загрузка медиафайлов | `apps/web/app/api/uploadthing/core.ts` |
+| Визуальный редактор | `apps/web/src/widgets/page-editor` |
+| Dashboard отправленных данных | `apps/web/src/pages/project-feedback` |
+| Загрузка медиафайлов | `apps/web/src/shared/api/uploadthing/file-router.ts` |
 | Prisma schema и миграции | `packages/database/prisma` |
 | Unit-тесты | `apps/api/tests/unit.test.ts` |
 | Playwright-тесты | `tests/functional`, `tests/e2e` |

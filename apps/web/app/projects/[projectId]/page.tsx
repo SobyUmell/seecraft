@@ -1,4 +1,4 @@
-import { EditorPage } from "@/src/fsd-pages/editor-page/ui/editor-page"
+import { ProjectEditorPage } from "@/pages/project-editor"
 
 type ProjectRoutePageProps = {
   params: Promise<{
@@ -11,5 +11,5 @@ export default async function ProjectRoutePage({
 }: ProjectRoutePageProps) {
   const resolved = await params
 
-  return <EditorPage projectId={resolved.projectId} />
+  return <ProjectEditorPage projectId={resolved.projectId} />
 }

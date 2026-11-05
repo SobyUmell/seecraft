@@ -1,4 +1,4 @@
-import { ProjectFeedbackPage } from "@/src/fsd-pages/project-feedback-page/ui/project-feedback-page"
+import { ProjectFeedbackPage } from "@/pages/project-feedback"
 
 type ProjectFeedbackRoutePageProps = {
   params: Promise<{

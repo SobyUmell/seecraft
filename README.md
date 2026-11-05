@@ -48,6 +48,11 @@ packages/
 - `POST /api/projects` (Better Auth session required)
 - `GET /api/projects/:projectId` (Better Auth session required)
 - `PUT /api/projects/:projectId` (Better Auth session required)
+- `DELETE /api/projects/:projectId` (Better Auth session required)
+- `PATCH /api/projects/:projectId/publish` (Better Auth session required)
+- `GET /api/projects/:projectId/feedback` (Better Auth session required)
+- `GET /api/public/projects/:projectId`
+- `POST /api/public/projects/:projectId/feedback`
 
 ### Authentication design
 
@@ -103,33 +108,54 @@ What this gives:
 
 ## 6) Frontend (Next.js + FSD + Craft.js)
 
-### FSD-oriented folders in `apps/web/src`
+### Feature-Sliced Design layers in `apps/web/src`
 
-- `shared/`
-  - `api/` generated API client + custom HTTP mutator
-  - `config/` runtime env config
-  - `lib/` Better Auth client and shared browser utilities
-- `entities/`
-  - `session/` user session model hook
-  - `project/` default editor state model
-- `features/`
-  - `auth/` login/register UI and logic
+Layers may only import from layers below them, and slices on the same layer
+never import each other. Every slice exposes a public API through its
+`index.ts`; import from `@/<layer>/<slice>`, never from files inside a slice.
+
+- `app/` - global providers (i18n, React Query, toasts)
+- `pages/` - route-level compositions
+  - `projects/` dashboard (`/`)
+  - `project-editor/` visual editor (`/projects/:id`)
+  - `project-feedback/` form submissions dashboard (`/projects/:id/feedback`)
+  - `public-preview/` published page (`/preview/:id`)
 - `widgets/`
-  - `editor/` editor shell, toolbox, canvas, projects sidebar
-- `fsd-pages/`
-  - page-level composition (`EditorPage`)
+  - `app-header/` logo, page actions, sign out
+  - `projects-table/` searchable, sortable, paginated project list
+  - `page-editor/` Craft.js editor workspace: canvas, toolbox, logic surface
+  - `published-page/` renders saved page content for visitors
+  - `feedback-dashboard/` submission stats, charts and table
+- `features/`
+  - `auth/` sign in/up form, `AuthGuard`, sign out
+  - `project-create/`, `project-edit/`, `project-delete/`, `project-save/`, `project-publish/`
+  - `block-insert/`, `block-style/`, `block-actions/` (context menu), `logic-designer/`
+- `entities/`
+  - `session/` current user
+  - `project/` content model and normalization, project queries
+  - `block/` page blocks (Craft.js nodes), responsive styles, viewports
+  - `feedback/` feedback queries and statistics
+- `shared/`
+  - `api/` generated Orval client, HTTP mutator, Better Auth client, UploadThing router
+  - `config/` env and route paths
+  - `i18n/` locales, translations, provider
+  - `lib/`, `ui/` generic helpers and components
+
+The root `apps/web/app/` folder holds only Next.js routing files. The root
+`apps/web/pages/` folder is an intentionally empty stub so Next.js does not
+mistake `src/pages` for Pages Router routes.
 
 ### App entry points
 
-- `apps/web/app/layout.tsx` - Theme + React Query providers
-- `apps/web/app/page.tsx` - mounts editor page
+- `apps/web/app/layout.tsx` - mounts `AppProviders`
+- `apps/web/app/page.tsx` - mounts the projects page
 
 ### Craft.js usage
 
 Key files:
 
-- `apps/web/src/widgets/editor/ui/craft-nodes.tsx`
-- `apps/web/src/widgets/editor/ui/editor-canvas.tsx`
+- `apps/web/src/entities/block/ui/blocks.tsx`
+- `apps/web/src/widgets/page-editor/ui/editor-canvas.tsx`
 - `apps/web/src/entities/project/model/default-content.ts`
 
 Implemented editor behavior:

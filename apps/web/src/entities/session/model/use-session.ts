@@ -1,8 +1,8 @@
 "use client"
 
-import { authClient } from "@/src/shared/lib/auth-client"
+import { authClient } from "@/shared/api"
 
-type SessionUser = {
+export type SessionUser = {
   id: string
   email: string
   displayName: string

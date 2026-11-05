@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { defaultEditorContent } from "../../web/src/entities/project/model/default-content.js"
 import { normalizeEmail } from "../../web/src/features/auth/model/normalize-email.js"
-import { createMediaUploadResult } from "../../web/src/shared/lib/media-upload-result.js"
-import { resolveResponsiveProps } from "../../web/src/widgets/editor/ui/editor-responsive.js"
+import { createMediaUploadResult } from "../../web/src/shared/api/uploadthing/media-upload-result.js"
+import { resolveResponsiveProps } from "../../web/src/entities/block/lib/responsive.js"
 import {
   feedbackSchema,
   projectSchema,

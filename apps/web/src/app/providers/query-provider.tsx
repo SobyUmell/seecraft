@@ -1,14 +1,14 @@
 "use client"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { useState, type ReactNode } from "react"
 
-const queryClient = new QueryClient();
+export function QueryProvider({ children }: { children: ReactNode }) {
+  // One client per app instance: a module-level client would be shared
+  // between all requests rendered on the server.
+  const [queryClient] = useState(() => new QueryClient())
 
-
-export function QueryProvider({ children }: { children: React.ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      {children}
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   )
 }

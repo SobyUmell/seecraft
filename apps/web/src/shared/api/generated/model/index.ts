@@ -5,9 +5,15 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './feedbackCreated';
+export * from './feedbackInput';
+export * from './feedbackInputData';
+export * from './feedbackSubmission';
+export * from './feedbackSubmissionData';
 export * from './getHealth200';
 export * from './project';
 export * from './projectContent';
+export * from './projectFeedback';
 export * from './projectInput';
 export * from './projectInputContent';
 export * from './projectsResponse';
