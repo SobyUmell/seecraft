@@ -36,6 +36,7 @@ import {
   type CanvasNodeSummary,
 } from "@/features/logic-designer"
 import { useTranslations } from "@/shared/i18n"
+import { IconButton } from "@/shared/ui"
 import {
   pageToolboxEditorId,
   useToolboxEditorContext,
@@ -275,22 +276,22 @@ export function EditorCanvas({
         {toolbarContainer
           ? createPortal(
               <>
-                <Button
-                  size="sm"
+                <IconButton
                   variant="ghost"
+                  label={t.undo}
+                  tooltipSide="bottom"
                   onClick={() => historyActions.undo?.()}
                 >
                   <Icons.undo2 className="size-3.5" />
-                  {t.undo}
-                </Button>
-                <Button
-                  size="sm"
+                </IconButton>
+                <IconButton
                   variant="ghost"
+                  label={t.redo}
+                  tooltipSide="bottom"
                   onClick={() => historyActions.redo?.()}
                 >
                   <Icons.redo2 className="size-3.5" />
-                  {t.redo}
-                </Button>
+                </IconButton>
                 <Button
                   size="sm"
                   onClick={handleSave}

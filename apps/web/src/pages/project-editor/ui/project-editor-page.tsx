@@ -11,7 +11,7 @@ import { PublishControls } from "@/features/project-publish"
 import { useSaveProjectContent } from "@/features/project-save"
 import { routes } from "@/shared/config"
 import { useTranslations } from "@/shared/i18n"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@/shared/ui"
 import {
   Card,
   CardDescription,
@@ -79,14 +79,14 @@ function ProjectEditor({ projectId }: ProjectEditorPageProps) {
                   project={project}
                   onMessage={setActionMessage}
                 />
-                <Button
+                <IconButton
                   variant="outline"
-                  size="sm"
+                  label={t.feedback}
+                  tooltipSide="bottom"
                   onClick={() => router.push(routes.projectFeedback(projectId))}
                 >
-                  <Icons.clipboardList className="size-3.5" />
-                  {t.feedback}
-                </Button>
+                  <Icons.messageSquareText className="size-3.5" />
+                </IconButton>
               </>
             ) : null}
           </>

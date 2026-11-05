@@ -3,7 +3,7 @@
 import { useSession } from "@/entities/session"
 import { authClient } from "@/shared/api"
 import { useTranslations } from "@/shared/i18n"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@/shared/ui"
 import { Icons } from "@workspace/ui/icons"
 
 export function SignOutButton() {
@@ -11,14 +11,16 @@ export function SignOutButton() {
   const session = useSession()
 
   return (
-    <Button
+    <IconButton
+      size="icon"
       variant="outline"
+      label={t.signOut}
+      tooltipSide="bottom"
       onClick={() => {
         void authClient.signOut().then(session.refresh)
       }}
     >
-      <Icons.userRound className="size-3.5" />
-      {t.signOut}
-    </Button>
+      <Icons.logOut className="size-3.5" />
+    </IconButton>
   )
 }

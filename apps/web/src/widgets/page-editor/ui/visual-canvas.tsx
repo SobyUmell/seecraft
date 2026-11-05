@@ -13,7 +13,7 @@ import {
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
 import { useCallback, useState } from "react"
-import { useTranslations } from "@/shared/i18n"
+import { Icons } from "@workspace/ui/icons"
 
 type EditorVisualCanvasProps = {
   stageWidth: number
@@ -34,15 +34,16 @@ function RegularCanvasCard({
   stageWidth: number
   onSelectPage: () => void
 }) {
-  const t = useTranslations()
-
   return (
     <div
       className="visual-node overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
       onPointerDownCapture={onSelectPage}
     >
-      <div className="visual-node-drag-handle flex cursor-grab items-center justify-between gap-3 border-b border-border bg-muted/60 px-4 py-2 text-xs font-medium text-muted-foreground active:cursor-grabbing">
-        <span>{t.pageCanvas}</span>
+      <div
+        aria-hidden
+        className="visual-node-drag-handle flex h-5 cursor-grab items-center justify-center border-b border-border bg-muted/60 text-muted-foreground/70 active:cursor-grabbing"
+      >
+        <Icons.gripHorizontal className="size-4" />
       </div>
       <div className="bg-background p-6 sm:p-8">
         <div data-canvas-stage="true" style={{ width: stageWidth }}>

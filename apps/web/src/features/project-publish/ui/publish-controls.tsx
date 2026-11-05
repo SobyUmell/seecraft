@@ -5,6 +5,7 @@ import { useInvalidateProjects, type Project } from "@/entities/project"
 import { usePublishProject } from "@/shared/api"
 import { getAbsoluteUrl, routes } from "@/shared/config"
 import { useTranslations } from "@/shared/i18n"
+import { IconButton } from "@/shared/ui"
 import { Button } from "@workspace/ui/components/button"
 import { Icons } from "@workspace/ui/icons"
 
@@ -63,28 +64,28 @@ export function PublishControls({ project, onMessage }: PublishControlsProps) {
         <Icons.sparkles className="size-3.5" />
         {project.isPublished ? t.projectLive : t.projectPublish}
       </Button>
-      <Button
+      <IconButton
         variant="outline"
-        size="sm"
+        label={t.open}
+        tooltipSide="bottom"
         onClick={() =>
           window.open(publicUrl(), "_blank", "noopener,noreferrer")
         }
         disabled={!project.isPublished}
       >
-        <Icons.eye className="size-3.5" />
-        {t.open}
-      </Button>
-      <Button
+        <Icons.externalLink className="size-3.5" />
+      </IconButton>
+      <IconButton
         variant="outline"
-        size="sm"
+        label={t.projectCopyLink}
+        tooltipSide="bottom"
         onClick={() => {
           void copyPublicLink()
         }}
         disabled={!project.isPublished}
       >
-        <Icons.copy className="size-3.5" />
-        {t.projectCopyLink}
-      </Button>
+        <Icons.link className="size-3.5" />
+      </IconButton>
     </>
   )
 }

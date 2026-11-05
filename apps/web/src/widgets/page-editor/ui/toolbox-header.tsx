@@ -6,7 +6,7 @@ import {
   type EditorViewport,
 } from "@/entities/block"
 import { useTranslations } from "@/shared/i18n"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@/shared/ui"
 import { CardHeader } from "@workspace/ui/components/card"
 import { TabsList, TabsTrigger } from "@workspace/ui/components/tabs"
 import { Icons } from "@workspace/ui/icons"
@@ -36,20 +36,22 @@ export function ToolboxHeader({
           const OptionIcon = viewportIcons[option]
 
           return (
-            <Button
+            <IconButton
               key={option}
               type="button"
+              size="default"
+              label={getViewportLabel(option, t)}
+              aria-pressed={viewport === option}
               onClick={() => onViewportChange(option)}
               className={cn(
-                "text-xs",
+                "w-full",
                 viewport === option
                   ? "border-foreground/10 bg-foreground text-background shadow-sm"
                   : "border-border/70 bg-background/70 text-muted-foreground"
               )}
             >
               <OptionIcon className="size-4 shrink-0" />
-              {getViewportLabel(option, t)}
-            </Button>
+            </IconButton>
           )
         })}
       </div>

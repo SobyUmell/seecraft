@@ -4,7 +4,9 @@ import { useMemo, useState } from "react"
 import type { Project } from "@/entities/project"
 import { useI18n } from "@/shared/i18n"
 import { formatDateTime } from "@/shared/lib"
+import { IconButton } from "@/shared/ui"
 import { Button } from "@workspace/ui/components/button"
+import { Icons } from "@workspace/ui/icons"
 import {
   Card,
   CardContent,
@@ -211,7 +213,7 @@ export function ProjectsTable({
                     {formatDateTime(project.createdAt, locale)}
                   </TableCell>
                   <TableCell>
-                    <div className="flex justify-end gap-2">
+                    <div className="flex justify-end gap-1">
                       <Button
                         variant="outline"
                         size="sm"
@@ -219,30 +221,37 @@ export function ProjectsTable({
                       >
                         {t.open}
                       </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
+                      <IconButton
+                        variant="ghost"
+                        label={t.feedback}
                         onClick={() => onOpenFeedback(project.id)}
                       >
-                        {t.feedback}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        size="sm"
+                        <Icons.messageSquareText className="size-3.5" />
+                      </IconButton>
+                      <IconButton
+                        variant="ghost"
+                        label={t.edit}
                         onClick={() => onEditProject(project)}
                       >
-                        {t.edit}
-                      </Button>
-                      <Button
-                        variant="destructive"
-                        size="sm"
+                        <Icons.pencil className="size-3.5" />
+                      </IconButton>
+                      <IconButton
+                        variant="ghost"
+                        label={
+                          deletingProjectId === project.id
+                            ? t.deleting
+                            : t.delete
+                        }
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => onDeleteProject(project)}
                         disabled={deletingProjectId === project.id}
                       >
-                        {deletingProjectId === project.id
-                          ? t.deleting
-                          : t.delete}
-                      </Button>
+                        {deletingProjectId === project.id ? (
+                          <Icons.loader2 className="size-3.5 animate-spin" />
+                        ) : (
+                          <Icons.trash2 className="size-3.5" />
+                        )}
+                      </IconButton>
                     </div>
                   </TableCell>
                 </TableRow>

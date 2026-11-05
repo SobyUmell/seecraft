@@ -18,8 +18,9 @@ import "@xyflow/react/dist/style.css"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { FlowPosition, LogicEvent } from "@/entities/project"
 import { useTranslations } from "@/shared/i18n"
-import { Field, NativeSelect } from "@/shared/ui"
+import { Field, IconButton, NativeSelect } from "@/shared/ui"
 import { Button } from "@workspace/ui/components/button"
+import { Icons } from "@workspace/ui/icons"
 import type { CanvasNodeSummary, WorkflowContextMenu } from "../model/types"
 
 type LogicDesignerProps = {
@@ -100,16 +101,18 @@ function ActionNodeCard({ data }: NodeProps<Node<ActionNodeData, "action">>) {
       <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
         {t.workflowEndpoint(node.kind)}
       </div>
-      <div className="mt-1 truncate text-sm font-semibold">{node.label}</div>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        className="mt-3 justify-self-start"
-        onClick={() => onAddEvent(node.id)}
-      >
-        {t.workflowAddEvent}
-      </Button>
+      <div className="mt-1 flex items-center justify-between gap-2">
+        <span className="truncate text-sm font-semibold">{node.label}</span>
+        <IconButton
+          type="button"
+          variant="outline"
+          label={t.workflowAddEvent}
+          className="nodrag shrink-0"
+          onClick={() => onAddEvent(node.id)}
+        >
+          <Icons.plus className="size-3.5" />
+        </IconButton>
+      </div>
     </div>
   )
 }
@@ -127,13 +130,19 @@ function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
       }}
     >
       <Handle type="target" position={Position.Left} />
-      <div className="cursor-grab rounded-2xl bg-muted/50 px-3 py-2 active:cursor-grabbing">
-        <div className="text-[10px] tracking-[0.18em] text-muted-foreground uppercase">
-          {t.workflowUserEvent}
-        </div>
+      <div className="flex cursor-grab items-center justify-between gap-2 rounded-2xl bg-muted/50 py-1.5 pr-1.5 pl-3 active:cursor-grabbing">
         <div className="text-sm font-semibold text-foreground">
           {t.workflowClickLogic}
         </div>
+        <IconButton
+          type="button"
+          variant="ghost"
+          label={t.workflowRemoveEvent}
+          className="nodrag text-muted-foreground hover:text-destructive"
+          onClick={() => onDelete(event.id)}
+        >
+          <Icons.trash2 className="size-3.5" />
+        </IconButton>
       </div>
 
       <Field label={t.workflowEvent}>
@@ -144,14 +153,6 @@ function EventNodeCard({ data }: NodeProps<Node<EventNodeData, "event">>) {
           <option value="click">{t.workflowClick}</option>
         </NativeSelect>
       </Field>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        onClick={() => onDelete(event.id)}
-      >
-        {t.workflowRemoveEvent}
-      </Button>
     </div>
   )
 }

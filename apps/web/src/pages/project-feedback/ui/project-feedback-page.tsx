@@ -5,7 +5,8 @@ import { useProjectFeedbackQuery } from "@/entities/feedback"
 import { AuthGuard } from "@/features/auth"
 import { routes } from "@/shared/config"
 import { useTranslations } from "@/shared/i18n"
-import { Button } from "@workspace/ui/components/button"
+import { IconButton } from "@/shared/ui"
+import { Icons } from "@workspace/ui/icons"
 import {
   Card,
   CardDescription,
@@ -37,12 +38,15 @@ function ProjectFeedback({ projectId }: ProjectFeedbackPageProps) {
         title={t.feedbackPageTitle}
         subtitle={project?.title ?? t.feedbackLoadingProject}
         actions={
-          <Button
+          <IconButton
+            size="icon"
             variant="outline"
+            label={t.feedbackBackToEditor}
+            tooltipSide="bottom"
             onClick={() => router.push(routes.projectEditor(projectId))}
           >
-            {t.feedbackBackToEditor}
-          </Button>
+            <Icons.pencil className="size-3.5" />
+          </IconButton>
         }
       />
 
