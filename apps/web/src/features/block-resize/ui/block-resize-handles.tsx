@@ -1,19 +1,15 @@
 "use client"
 
-import { useEditor, useNode } from "@craftjs/core"
+import { useEditor } from "@craftjs/core"
+import { useState, type PointerEvent as ReactPointerEvent } from "react"
 import {
-  useEffect,
-  useState,
-  type PointerEvent as ReactPointerEvent,
-  type ReactElement,
-} from "react"
-import { createPortal } from "react-dom"
-import { setResponsiveProp, useEditorViewport } from "@/entities/block"
+  setResponsiveProp,
+  useEditorViewport,
+  type ScreenBox,
+} from "@/entities/block"
 import { cn } from "@workspace/ui/lib/utils"
 
 type ResizeAxis = "x" | "y" | "xy"
-
-type Box = { left: number; top: number; width: number; height: number }
 
 type Size = { width: number; height: number }
 
@@ -28,67 +24,30 @@ function cssName(key: string) {
   return key.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`)
 }
 
-function isSameBox(a: Box | null, b: Box) {
-  return (
-    a !== null &&
-    a.left === b.left &&
-    a.top === b.top &&
-    a.width === b.width &&
-    a.height === b.height
-  )
+const handleClassName =
+  "fixed z-20 touch-none rounded-full border-2 border-primary bg-background shadow-sm transition-colors hover:bg-primary"
+
+type BlockResizeHandlesProps = {
+  nodeId: string
+  /** The selected block's on-screen rectangle. */
+  box: ScreenBox
 }
 
 /**
- * Craft.js `onRender` component: renders every node unchanged and, for the
- * selected one, draws width/height handles that write the size props for the
- * current viewport.
+ * Right, bottom and corner handles around a selected block. Dragging writes
+ * its width/height props for the current viewport.
  */
-export function ResizableRenderNode({ render }: { render: ReactElement }) {
-  const { id, dom, name, isSelected } = useNode((node) => ({
-    dom: node.dom,
-    name: node.data.name,
-    isSelected: node.events.selected,
-  }))
-  const { actions, query, enabled } = useEditor((state) => ({
-    enabled: state.options.enabled,
-  }))
+export function BlockResizeHandles({ nodeId, box }: BlockResizeHandlesProps) {
+  const { actions, query } = useEditor()
   const viewport = useEditorViewport()
-  const [box, setBox] = useState<Box | null>(null)
   const [dragSize, setDragSize] = useState<Size | null>(null)
-  const isResizable = enabled && isSelected && id !== "ROOT" && dom !== null
-
-  // Follow the element on screen. React Flow pans and zooms the canvas with
-  // CSS transforms, which fire no scroll/resize events, so poll per frame
-  // while the node is selected.
-  useEffect(() => {
-    if (!isResizable || !dom) {
-      return
-    }
-
-    let frame = 0
-    const track = () => {
-      const rect = dom.getBoundingClientRect()
-      const next = {
-        left: rect.left,
-        top: rect.top,
-        width: rect.width,
-        height: rect.height,
-      }
-      setBox((previous) => (isSameBox(previous, next) ? previous : next))
-      frame = requestAnimationFrame(track)
-    }
-    frame = requestAnimationFrame(track)
-
-    return () => cancelAnimationFrame(frame)
-  }, [dom, isResizable])
 
   function startResize(
     axis: ResizeAxis,
     event: ReactPointerEvent<HTMLDivElement>
   ) {
-    // Read the node's element from the store rather than mutating the hook
-    // value: its inline style is driven directly while dragging.
-    const element = query.node(id).get().dom
+    const node = query.node(nodeId).get()
+    const element = node?.dom
     if (!element) {
       return
     }
@@ -105,7 +64,9 @@ export function ResizableRenderNode({ render }: { render: ReactElement }) {
     const startHeight = element.offsetHeight
     const scale =
       startWidth > 0 ? element.getBoundingClientRect().width / startWidth : 1
-    const heightKey = containerNodeNames.has(name) ? "minHeight" : "height"
+    const heightKey = containerNodeNames.has(node.data.name)
+      ? "minHeight"
+      : "height"
     // Blocks use `transition-all`, which would animate every size change and
     // make the block trail behind the cursor; switched off for the drag.
     const initialTransition = element.style.transition
@@ -163,7 +124,7 @@ export function ResizableRenderNode({ render }: { render: ReactElement }) {
         return
       }
 
-      actions.setProp(id, (props: Record<string, unknown>) => {
+      actions.setProp(nodeId, (props: Record<string, unknown>) => {
         if (committed.width !== undefined) {
           setResponsiveProp(props, viewport, "fullWidth", false)
           setResponsiveProp(props, viewport, "width", committed.width)
@@ -180,38 +141,6 @@ export function ResizableRenderNode({ render }: { render: ReactElement }) {
     handle.addEventListener("pointercancel", onEnd)
   }
 
-  return (
-    <>
-      {render}
-      {isResizable && box
-        ? createPortal(
-            <ResizeHandles
-              box={box}
-              dragSize={dragSize}
-              onResizeStart={startResize}
-            />,
-            document.body
-          )
-        : null}
-    </>
-  )
-}
-
-const handleClassName =
-  "fixed z-20 touch-none rounded-full border-2 border-primary bg-background shadow-sm transition-colors hover:bg-primary"
-
-function ResizeHandles({
-  box,
-  dragSize,
-  onResizeStart,
-}: {
-  box: Box
-  dragSize: Size | null
-  onResizeStart: (
-    axis: ResizeAxis,
-    event: ReactPointerEvent<HTMLDivElement>
-  ) => void
-}) {
   const right = box.left + box.width
   const bottom = box.top + box.height
 
@@ -221,19 +150,19 @@ function ResizeHandles({
         aria-hidden
         className={cn(handleClassName, "h-6 w-2 cursor-ew-resize")}
         style={{ left: right - 4, top: box.top + box.height / 2 - 12 }}
-        onPointerDown={(event) => onResizeStart("x", event)}
+        onPointerDown={(event) => startResize("x", event)}
       />
       <div
         aria-hidden
         className={cn(handleClassName, "h-2 w-6 cursor-ns-resize")}
         style={{ left: box.left + box.width / 2 - 12, top: bottom - 4 }}
-        onPointerDown={(event) => onResizeStart("y", event)}
+        onPointerDown={(event) => startResize("y", event)}
       />
       <div
         aria-hidden
         className={cn(handleClassName, "size-3 cursor-nwse-resize")}
         style={{ left: right - 6, top: bottom - 6 }}
-        onPointerDown={(event) => onResizeStart("xy", event)}
+        onPointerDown={(event) => startResize("xy", event)}
       />
       {dragSize ? (
         <div

@@ -19,7 +19,6 @@ import {
 } from "@/entities/block"
 import type { EditorProjectContent } from "@/entities/project"
 import { BlockActionsScope } from "@/features/block-actions"
-import { ResizableRenderNode } from "@/features/block-resize"
 import { useTranslations } from "@/shared/i18n"
 import {
   Sidebar,
@@ -38,6 +37,7 @@ import {
   ToolboxEditorProvider,
 } from "../model/toolbox-editor-context"
 import { EditorCanvas } from "./editor-canvas"
+import { SelectedBlockOverlay } from "./selected-block-overlay"
 import { Toolbox } from "./toolbox"
 import { ToolboxEditorRegistration } from "./toolbox-editor-registration"
 
@@ -101,7 +101,7 @@ export function PageEditor({
     <ToolboxEditorProvider>
       <Editor
         resolver={blockResolver}
-        onRender={ResizableRenderNode}
+        onRender={SelectedBlockOverlay}
         onNodesChange={handleNodesChange}
       >
         <EditorViewportProvider viewport={viewport}>

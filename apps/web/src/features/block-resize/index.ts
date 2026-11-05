@@ -1,1 +1,1 @@
-export { ResizableRenderNode } from "./ui/resizable-render-node"
+export { BlockResizeHandles } from "./ui/block-resize-handles"

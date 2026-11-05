@@ -48,3 +48,4 @@ export {
   EditorViewportProvider,
   useEditorViewport,
 } from "./model/viewport-context"
+export type { ScreenBox } from "./model/screen-box"
