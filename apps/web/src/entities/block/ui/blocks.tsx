@@ -19,6 +19,7 @@ import {
 import { useBlockMenu } from "../model/block-menu-context"
 import { defaultFontFamily } from "../model/typography"
 import { useEditorViewport } from "../model/viewport-context"
+import { InlineText, useInlineTextEdit } from "./inline-text"
 
 type TextBlockProps = {
   text: string
@@ -110,6 +111,7 @@ export function TextBlock(props: TextBlockProps) {
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
   const handleContextMenu = useBlockContextMenu(id)
+  const inlineEdit = useInlineTextEdit()
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -122,6 +124,7 @@ export function TextBlock(props: TextBlockProps) {
           connect(drag(ref))
         }
       }}
+      onDoubleClick={inlineEdit.startEditing}
       style={getTextBlockStyle(
         props as unknown as Record<string, unknown>,
         viewport
@@ -132,7 +135,14 @@ export function TextBlock(props: TextBlockProps) {
         selected ? "shadow-sm ring-2 ring-ring/70" : ""
       )}
     >
-      {String(resolved.text ?? props.text ?? t.rendererDefaultText)}
+      <InlineText
+        value={String(resolved.text ?? props.text ?? t.rendererDefaultText)}
+        isEditing={inlineEdit.isEditing}
+        caretPoint={inlineEdit.caretPoint}
+        boundary={inlineEdit.blockDom}
+        onCommit={inlineEdit.commit}
+        onCancel={inlineEdit.cancel}
+      />
     </p>
   )
 }
@@ -177,6 +187,7 @@ export function ButtonBlock(props: ButtonBlockProps) {
   } = useNode((node) => ({ selected: node.events.selected }))
   const viewport = useEditorViewport()
   const handleContextMenu = useBlockContextMenu(id)
+  const inlineEdit = useInlineTextEdit()
   const resolved = resolveResponsiveProps(
     props as unknown as Record<string, unknown>,
     viewport
@@ -189,6 +200,7 @@ export function ButtonBlock(props: ButtonBlockProps) {
           connect(drag(ref))
         }
       }}
+      onDoubleClick={inlineEdit.startEditing}
       variant={
         (resolved.variant as ButtonBlockProps["variant"]) ?? props.variant
       }
@@ -202,7 +214,14 @@ export function ButtonBlock(props: ButtonBlockProps) {
       )}
       onContextMenu={handleContextMenu}
     >
-      {String(resolved.text ?? props.text ?? t.rendererDefaultButton)}
+      <InlineText
+        value={String(resolved.text ?? props.text ?? t.rendererDefaultButton)}
+        isEditing={inlineEdit.isEditing}
+        caretPoint={inlineEdit.caretPoint}
+        boundary={inlineEdit.blockDom}
+        onCommit={inlineEdit.commit}
+        onCancel={inlineEdit.cancel}
+      />
     </Button>
   )
 }
