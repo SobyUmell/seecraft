@@ -7,6 +7,11 @@
 @source "../**/*.{ts,tsx}";
 
 @theme inline {
+    --color-electric-sapphire: var(--electric-sapphire);
+    --color-cornflower-blue: var(--cornflower-blue);
+    --color-baby-blue-ice: var(--baby-blue-ice);
+    --color-periwinkle: var(--periwinkle);
+    --color-light-cyan: var(--light-cyan);
     --font-heading: var(--font-sans);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -50,38 +55,48 @@
 }
 
 :root {
+    /* Brand palette */
+    --electric-sapphire: #5465ff;
+    --cornflower-blue: #788bff;
+    --baby-blue-ice: #9bb1ff;
+    --periwinkle: #bfd7ff;
+    --light-cyan: #e2fdff;
+    /* Derived from the sapphire hue: the palette has no dark shade for text */
+    --deep-navy: oklch(0.24 0.07 274);
+    --slate-navy: oklch(0.5 0.05 274);
+
     --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
+    --foreground: var(--deep-navy);
     --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
+    --card-foreground: var(--deep-navy);
     --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
+    --popover-foreground: var(--deep-navy);
+    --primary: var(--electric-sapphire);
+    --primary-foreground: oklch(1 0 0);
+    --secondary: var(--periwinkle);
+    --secondary-foreground: var(--deep-navy);
+    --muted: color-mix(in oklch, var(--light-cyan) 60%, white);
+    --muted-foreground: var(--slate-navy);
+    --accent: var(--light-cyan);
+    --accent-foreground: var(--deep-navy);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    --border: color-mix(in oklch, var(--periwinkle) 70%, white);
+    --input: color-mix(in oklch, var(--periwinkle) 70%, white);
+    --ring: var(--cornflower-blue);
+    --chart-1: var(--electric-sapphire);
+    --chart-2: var(--cornflower-blue);
+    --chart-3: var(--baby-blue-ice);
+    --chart-4: var(--periwinkle);
+    --chart-5: var(--light-cyan);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: color-mix(in oklch, var(--light-cyan) 35%, white);
+    --sidebar-foreground: var(--deep-navy);
+    --sidebar-primary: var(--electric-sapphire);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: var(--light-cyan);
+    --sidebar-accent-foreground: var(--deep-navy);
+    --sidebar-border: color-mix(in oklch, var(--periwinkle) 70%, white);
+    --sidebar-ring: var(--cornflower-blue);
 }
 
 @layer base {

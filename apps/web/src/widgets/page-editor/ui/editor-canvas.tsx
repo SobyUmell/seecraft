@@ -316,7 +316,7 @@ export function EditorCanvas({
 
         <TabsContent
           value="workflow"
-          className="absolute inset-0 m-0 min-h-0 overflow-hidden bg-muted/30 data-[state=active]:block"
+          className="absolute inset-0 m-0 min-h-0 overflow-hidden bg-background data-[state=active]:block"
         >
           <LogicDesigner
             canvasNodes={canvasNodeSummaries}

@@ -300,7 +300,7 @@ export function LogicDesigner({
   )
 
   return (
-    <div className="relative h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-muted/30">
+    <div className="relative h-full min-h-0 overflow-hidden rounded-[28px] border border-border/70 bg-background">
       <ReactFlow
         nodes={nodes}
         edges={edges}

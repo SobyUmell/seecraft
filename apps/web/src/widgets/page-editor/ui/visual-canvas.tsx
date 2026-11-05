@@ -99,7 +99,7 @@ export function EditorVisualCanvas({
   )
 
   return (
-    <div className="relative h-full min-h-0 overflow-hidden bg-muted/30">
+    <div className="relative h-full min-h-0 overflow-hidden bg-background">
       <ReactFlow
         nodes={nodes.map((node) => ({
           ...node,
