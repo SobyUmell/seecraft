@@ -1,3 +1,4 @@
+import { isLibraryKind, libraryBlocks } from "../model/library"
 import type { Messages } from "@/shared/i18n"
 
 export function getViewportLabel(viewport: string, messages: Messages) {
@@ -17,6 +18,7 @@ export function getViewportLabel(viewport: string, messages: Messages) {
 }
 
 export function getLocalizedNodeLabel(label: string, messages: Messages) {
+  if (isLibraryKind(label)) return messages[libraryBlocks[label].title]
   if (label === "Text" || label === "TextBlock") {
     return messages.nodeText
   }
@@ -53,6 +55,7 @@ export function getLocalizedNodeLabel(label: string, messages: Messages) {
 }
 
 export function getLocalizedNodeKind(kind: string, messages: Messages) {
+  if (isLibraryKind(kind)) return messages[libraryBlocks[kind].title]
   if (kind === "text") {
     return messages.nodeKindText
   }

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react"
 
 import {
   TextView,
+  LibraryView,
+  isLibraryKind,
   ButtonView,
   InputView,
   ImageView,
@@ -89,6 +91,16 @@ export function ProjectRenderer({
     const nodeType = getSerializedNodeName(node.type)
     const children = (node.nodes ?? []).map((childId) => renderNode(childId))
     const props = node.props ?? {}
+    if (isLibraryKind(nodeType))
+      return (
+        <LibraryView
+          key={nodeId}
+          kind={nodeType}
+          nodeId={nodeId}
+          block={props}
+          viewport={resolvedViewport}
+        />
+      )
     const resolved = resolveResponsiveProps(props, resolvedViewport)
 
     if (nodeType === "TextBlock") {

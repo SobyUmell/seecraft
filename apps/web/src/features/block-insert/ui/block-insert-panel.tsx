@@ -1,29 +1,12 @@
 "use client"
-
-import { Element } from "@craftjs/core"
-import type { ReactElement } from "react"
-import {
-  ButtonBlock,
-  Canvas,
-  defaultFontFamily,
-  FormBlock,
-  ImageBlock,
-  InputBlock,
-  TextBlock,
-  VideoBlock,
-} from "@/entities/block"
+import { useMemo, useState, type ReactElement } from "react"
+import { categories, type Category } from "@/entities/block"
 import { useTranslations } from "@/shared/i18n"
-import { Icons } from "@workspace/ui/icons"
+import { getPresets } from "./presets"
+import { Preview } from "./preview"
 
 export type BlockConnectors = {
   create: (element: HTMLElement, userElement: ReactElement) => void
-}
-
-type InsertPreset = {
-  id: string
-  title: string
-  icon: React.ComponentType<{ className?: string }>
-  element: ReactElement
 }
 
 type BlockInsertPanelProps = {
@@ -36,139 +19,112 @@ export function BlockInsertPanel({
   onInsert,
 }: BlockInsertPanelProps) {
   const t = useTranslations()
-  const insertPresets: InsertPreset[] = [
-    {
-      id: "heading",
-      title: t.insertHeading,
-      icon: Icons.type,
-      element: (
-        <TextBlock
-          text={t.insertHeadingText}
-          fontSize={36}
-          color="var(--foreground)"
-          fontFamily={defaultFontFamily}
-          fontWeight="700"
-        />
-      ),
-    },
-    {
-      id: "paragraph",
-      title: t.insertParagraph,
-      icon: Icons.layoutTemplate,
-      element: (
-        <TextBlock
-          text={t.insertParagraphText}
-          fontSize={18}
-          color="var(--muted-foreground)"
-          fontFamily={defaultFontFamily}
-          fontWeight="400"
-        />
-      ),
-    },
-    {
-      id: "button",
-      title: t.insertButton,
-      icon: Icons.squareMousePointer,
-      element: (
-        <ButtonBlock
-          text={t.insertButtonText}
-          variant="default"
-          fontFamily={defaultFontFamily}
-          fontWeight="500"
-          paddingX={16}
-          paddingY={10}
-        />
-      ),
-    },
-    {
-      id: "input",
-      title: t.insertInput,
-      icon: Icons.textCursorInput,
-      element: (
-        <InputBlock placeholder={t.insertEmailPlaceholder} borderRadius={10} />
-      ),
-    },
-    {
-      id: "image",
-      title: t.insertImage,
-      icon: Icons.image,
-      element: <ImageBlock fullWidth borderRadius={18} objectFit="cover" />,
-    },
-    {
-      id: "video",
-      title: t.insertVideo,
-      icon: Icons.video,
-      element: <VideoBlock fullWidth borderRadius={18} objectFit="contain" />,
-    },
-    {
-      id: "section",
-      title: t.insertSection,
-      icon: Icons.panelTop,
-      element: (
-        <Element
-          is={Canvas}
-          canvas
-          padding={24}
-          borderRadius={24}
-          minHeight={240}
-        />
-      ),
-    },
-    {
-      id: "form",
-      title: t.insertForm,
-      icon: Icons.clipboardList,
-      element: (
-        <Element
-          is={FormBlock}
-          canvas
-          className="bg-background"
-          padding={24}
-          borderRadius={24}
-          minHeight={220}
-        >
-          <InputBlock
-            placeholder={t.insertEmailPlaceholder}
-            name="email"
-            borderRadius={10}
-          />
-          <InputBlock
-            placeholder={t.insertMessagePlaceholder}
-            name="message"
-            borderRadius={10}
-          />
-          <ButtonBlock text={t.insertSendFeedback} variant="default" />
-        </Element>
-      ),
-    },
-  ]
-
+  const [search, setSearch] = useState("")
+  const [category, setCategory] = useState<Category | "libraryAll">(
+    "libraryAll"
+  )
+  const presets = useMemo(() => getPresets(t), [t])
+  const query = search.trim().toLowerCase()
+  const matches = presets.filter(
+    (item) =>
+      (category === "libraryAll" || category === item.category) &&
+      [item.title, item.id, t[item.category]].some((value) =>
+        value.toLowerCase().includes(query)
+      )
+  )
   return (
-    <div className="grid gap-3">
-      {insertPresets.map((preset) => {
-        const PresetIcon = preset.icon
-
-        return (
-          <button
-            key={preset.id}
-            type="button"
-            onClick={() => onInsert(preset.element)}
-            ref={(ref) => {
-              if (ref) {
-                connectors.create(ref, preset.element)
-              }
-            }}
-            className="flex items-center gap-3 rounded-2xl border border-border/70 bg-background/70 p-3 text-left shadow-sm transition-transform hover:scale-[1.02]"
+    <section aria-label={t.libraryTitle} className="grid gap-4">
+      <div className="sticky -top-4 z-10 -mx-1 grid grid-cols-[1fr_auto] items-center gap-2 bg-card px-1 pt-1 pb-2">
+        <label className="flex h-9 min-w-0 items-center gap-2 rounded-xl border border-input bg-background px-3 focus-within:ring-2 focus-within:ring-ring/40">
+          <svg
+            aria-hidden="true"
+            className="size-4 shrink-0 text-muted-foreground"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
           >
-            <span className="grid size-9 place-items-center rounded-2xl bg-muted text-muted-foreground">
-              <PresetIcon className="size-4" />
-            </span>
-            <div className="text-sm font-semibold text-foreground">
-              {preset.title}
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
+          <input
+            type="search"
+            aria-label={t.librarySearch}
+            placeholder={t.librarySearch}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+          />
+        </label>
+        <select
+          aria-label={t.libraryTitle}
+          value={category}
+          onChange={(e) => setCategory(e.target.value as typeof category)}
+          className="h-9 max-w-28 rounded-xl border border-input bg-background px-2 text-xs font-medium"
+        >
+          <option value="libraryAll">{t.libraryAll}</option>
+          {categories.map((cat) => (
+            <option value={cat} key={cat}>
+              {t[cat]}
+            </option>
+          ))}
+        </select>
+      </div>
+      {categories.map((cat) => {
+        const group = matches.filter((item) => item.category === cat)
+        if (!group.length) return null
+        return (
+          <div key={cat}>
+            <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+              {t[cat]}
+              <span className="font-normal tabular-nums">{group.length}</span>
+            </h3>
+            <div className="grid grid-cols-2 gap-2">
+              {group.map((item) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  data-preset={item.id}
+                  aria-label={item.title}
+                  ref={(ref) => {
+                    if (ref) connectors.create(ref, item.element)
+                  }}
+                  onClick={() => onInsert(item.element)}
+                  className="group min-w-0 cursor-grab rounded-xl border border-border/80 bg-background p-1 text-left transition hover:border-primary/60 hover:shadow-sm focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none grid h-14 place-items-center overflow-hidden rounded-lg bg-muted/50 text-primary transition-colors group-hover:bg-primary/10"
+                  >
+                    <Preview id={item.id} />
+                  </div>
+                  <div className="px-1.5 py-1 text-xs font-semibold">
+                    {item.title}
+                  </div>
+                </button>
+              ))}
             </div>
-          </button>
+          </div>
         )
       })}
-    </div>
+      {!matches.length && (
+        <div
+          role="status"
+          className="grid justify-items-center gap-2 py-6 text-sm text-muted-foreground"
+        >
+          {t.libraryEmpty}
+          <button
+            type="button"
+            className="text-primary underline"
+            onClick={() => {
+              setSearch("")
+              setCategory("libraryAll")
+            }}
+          >
+            {t.libraryClear}
+          </button>
+        </div>
+      )}
+    </section>
   )
 }

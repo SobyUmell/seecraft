@@ -57,3 +57,16 @@ export {
   ImageView,
   VideoView,
 } from "./ui/block-views"
+export { LibraryView, libraryKinds, libraryResolver } from "./ui/library-block"
+export {
+  categories,
+  libraryBlocks,
+  isLibraryKind,
+  symbols,
+  type BlockValue,
+  type BlockItem,
+  readItems,
+  type Category,
+  type Access,
+  type LibraryKind,
+} from "./model/library"

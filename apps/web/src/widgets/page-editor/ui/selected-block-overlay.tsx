@@ -73,7 +73,7 @@ export function SelectedBlockOverlay({ render }: { render: ReactElement }) {
               </BlockPositionToolbar>
               <BlockResizeHandles nodeId={id} box={box} />
             </>,
-            document.body
+            document.getElementById("editor-block-overlays") ?? document.body
           )
         : null}
     </>

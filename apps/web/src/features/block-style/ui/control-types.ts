@@ -1,10 +1,7 @@
 import type { Node } from "@craftjs/core"
-import { type EditorViewport } from "@/entities/block"
+import { type BlockValue, type EditorViewport } from "@/entities/block"
 
-type UpdateSelectedProp = (
-  key: string,
-  value: boolean | number | string
-) => void
+type UpdateSelectedProp = (key: string, value: BlockValue) => void
 
 export type BlockStyleInspectorProps = {
   selectedNodeId?: string

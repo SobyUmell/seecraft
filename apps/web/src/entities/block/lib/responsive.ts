@@ -110,7 +110,7 @@ function toStringValue(value: unknown) {
   return value.trim() ? value : undefined
 }
 
-function getSizeStyles(
+export function getSizeStyles(
   resolved: Record<string, unknown>
 ): Pick<CSSProperties, "width" | "height" | "minWidth" | "maxWidth"> {
   const marginX = toCssLength(resolved.marginX)

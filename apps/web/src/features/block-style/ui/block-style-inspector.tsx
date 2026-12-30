@@ -1,6 +1,7 @@
 "use client"
 
-import { getViewportLabel } from "@/entities/block"
+import { LibraryControls } from "./library-controls"
+import { isLibraryKind, getViewportLabel } from "@/entities/block"
 import { useTranslations } from "@/shared/i18n"
 import { Button } from "@workspace/ui/components/button"
 import type { BlockStyleInspectorProps } from "./control-types"
@@ -36,6 +37,14 @@ export function BlockStyleInspector({
         </p>
       ) : null}
 
+      {isLibraryKind(selectedType) ? (
+        <LibraryControls
+          kind={selectedType}
+          selectedProps={selectedProps}
+          viewport={viewport}
+          onUpdateSelectedProp={onUpdateSelectedProp}
+        />
+      ) : null}
       {selectedType === "TextBlock" ? (
         <TextBlockControls
           selectedProps={selectedProps}

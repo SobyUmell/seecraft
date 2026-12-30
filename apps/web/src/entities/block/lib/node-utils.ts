@@ -1,3 +1,4 @@
+import { isLibraryKind } from "../model/library"
 import type { Node } from "@craftjs/core"
 
 export function getResolvedNodeName(type: unknown) {
@@ -31,6 +32,7 @@ export function getNodeLabel(node: Pick<Node, "data"> | undefined) {
 }
 
 export function getNodeKind(node: Pick<Node, "data"> | undefined) {
+  if (isLibraryKind(node?.data.name)) return node.data.name
   const resolvedName = getResolvedNodeName(node?.data.type)
 
   if (!resolvedName) {

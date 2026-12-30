@@ -107,6 +107,8 @@ export function PageEditor({
         <EditorViewportProvider viewport={viewport}>
           <BlockActionsScope>
             <div className="relative h-full min-h-0 overflow-hidden">
+              {/* Keep floating controls in the editor stacking context, below the toolbox. */}
+              <div id="editor-block-overlays" />
               <EditorCanvas
                 projectId={projectId}
                 initialContent={initialContent}
@@ -124,7 +126,7 @@ export function PageEditor({
               />
 
               <SidebarProvider
-                className="pointer-events-none fixed inset-y-0 right-0 z-30 min-h-0 w-auto bg-transparent"
+                className="pointer-events-none fixed inset-y-0 right-0 z-40 min-h-0 w-auto bg-transparent"
                 style={{ "--sidebar-width": "24rem" } as CSSProperties}
                 open={isInspectorOpen}
                 onOpenChange={setIsInspectorOpen}

@@ -5,6 +5,7 @@ import { useCallback, useMemo, type ReactElement } from "react"
 import {
   getResolvedNodeName,
   setResponsiveProp,
+  type BlockValue,
   type EditorViewport,
 } from "@/entities/block"
 import type { BlockConnectors } from "@/features/block-insert"
@@ -24,7 +25,7 @@ export type ToolboxEditor = {
   totalNodes: number
   sectionCount: number
   insertComponent: (element: ReactElement) => void
-  updateSelectedProp: (key: string, value: boolean | number | string) => void
+  updateSelectedProp: (key: string, value: BlockValue) => void
   clearViewportOverrides: () => void
 }
 
@@ -48,7 +49,8 @@ export function useToolboxEditor({
   const selectedProps = selectedNode?.data.props as
     | Record<string, unknown>
     | undefined
-  const selectedType = getResolvedNodeName(selectedNode?.data.type)
+  const selectedType =
+    selectedNode?.data.name ?? getResolvedNodeName(selectedNode?.data.type)
   const totalNodes = Math.max(Object.keys(liveNodes).length - 1, 0)
   const sectionCount = Object.values(liveNodes).filter(
     (node) => node.id !== "ROOT" && node.data.isCanvas
@@ -63,7 +65,7 @@ export function useToolboxEditor({
   )
 
   const updateSelectedProp = useCallback(
-    (key: string, value: boolean | number | string) => {
+    (key: string, value: BlockValue) => {
       if (!selectedNodeId) {
         return
       }
