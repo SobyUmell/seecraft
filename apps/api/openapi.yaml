@@ -54,6 +54,43 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Project"
+    ProjectSummary:
+      type: object
+      required: [id, ownerId, title, isPublished, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        ownerId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        isPublished:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ProjectMetadata:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+    ProjectSummariesResponse:
+      type: object
+      required: [projects]
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProjectSummary"
     PublicProject:
       type: object
       required: [id, title, content, updatedAt]
@@ -164,7 +201,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Project"
+  /api/projects/summaries:
+    get:
+      operationId: getProjectSummaries
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Projects list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProjectSummariesResponse"
   /api/projects/{projectId}:
+    patch:
+      operationId: updateProjectMetadata
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProjectMetadata"
+      responses:
+        "204":
+          description: Project metadata updated
     get:
       operationId: getProjectById
       security:

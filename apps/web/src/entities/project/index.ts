@@ -20,4 +20,4 @@ export {
   createDefaultEditorContent,
   defaultEditorContent,
 } from "./model/default-content"
-export type { Project, PublicProject } from "@/shared/api"
+export type { Project, ProjectSummary, PublicProject } from "@/shared/api"

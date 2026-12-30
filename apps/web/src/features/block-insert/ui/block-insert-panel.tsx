@@ -108,7 +108,6 @@ export function BlockInsertPanel({
         <Element
           is={Canvas}
           canvas
-          className="bg-accent/40"
           padding={24}
           borderRadius={24}
           minHeight={240}

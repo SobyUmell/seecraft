@@ -1,12 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { useInvalidateProjects, type Project } from "@/entities/project"
+import { useInvalidateProjects, type ProjectSummary } from "@/entities/project"
 import { useDeleteProject as useDeleteProjectMutation } from "@/shared/api"
 import { useTranslations } from "@/shared/i18n"
 
 type UseDeleteProjectOptions = {
-  onDeleted?: (project: Project) => void
+  onDeleted?: (project: ProjectSummary) => void
   onMessage?: (message: string) => void
 }
 
@@ -22,7 +22,7 @@ export function useDeleteProject({
     null
   )
 
-  async function deleteProject(project: Project) {
+  async function deleteProject(project: ProjectSummary) {
     if (!window.confirm(t.projectDeleteConfirm(project.title))) {
       return
     }

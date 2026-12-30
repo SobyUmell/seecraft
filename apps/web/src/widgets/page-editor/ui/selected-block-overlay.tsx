@@ -6,6 +6,10 @@ import { createPortal } from "react-dom"
 import type { ScreenBox } from "@/entities/block"
 import { BlockPositionToolbar } from "@/features/block-position"
 import { BlockResizeHandles } from "@/features/block-resize"
+import {
+  BlockColorControls,
+  BlockSpacingControls,
+} from "@/features/block-style"
 
 function isSameBox(a: ScreenBox | null, b: ScreenBox) {
   return (
@@ -63,7 +67,10 @@ export function SelectedBlockOverlay({ render }: { render: ReactElement }) {
       {isActive && box
         ? createPortal(
             <>
-              <BlockPositionToolbar nodeId={id} box={box} />
+              <BlockPositionToolbar nodeId={id} box={box}>
+                <BlockColorControls nodeId={id} />
+                <BlockSpacingControls nodeId={id} />
+              </BlockPositionToolbar>
               <BlockResizeHandles nodeId={id} box={box} />
             </>,
             document.body

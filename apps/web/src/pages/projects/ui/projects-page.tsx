@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation"
 import { useState } from "react"
-import { useProjectsQuery, type Project } from "@/entities/project"
+import { useProjectsQuery, type ProjectSummary } from "@/entities/project"
 import { AuthGuard } from "@/features/auth"
 import { useCreateProject } from "@/features/project-create"
 import { useDeleteProject } from "@/features/project-delete"
@@ -28,7 +28,9 @@ function ProjectsDashboard() {
   const t = useTranslations()
   const router = useRouter()
   const [actionMessage, setActionMessage] = useState<string | null>(null)
-  const [editingProject, setEditingProject] = useState<Project | null>(null)
+  const [editingProject, setEditingProject] = useState<ProjectSummary | null>(
+    null
+  )
   const projectsQuery = useProjectsQuery()
   const projects = projectsQuery.data?.data.projects ?? []
   const { createProject, isCreating } = useCreateProject()

@@ -1,26 +1,27 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { toast } from "sonner"
+
 import {
-  getButtonBlockStyle,
+  TextView,
+  ButtonView,
+  InputView,
+  ImageView,
+  VideoView,
+  getCanvasClassName,
   getCanvasStyle,
   getInputBlockStyle,
-  getMediaBlockStyle,
   getPageCanvasStyle,
-  getTextBlockStyle,
   resolveResponsiveProps,
   resolveViewportFromWidth,
   type EditorViewport,
 } from "@/entities/block"
-import { useSubmitFeedbackMutation } from "@/entities/feedback"
+import { useFormFeedback } from "./use-form-feedback"
 import {
   getSerializedNodeName,
   normalizeEditorProjectContent,
 } from "@/entities/project"
 import { useTranslations } from "@/shared/i18n"
-import { Button } from "@workspace/ui/components/button"
-import { Input } from "@workspace/ui/components/input"
 
 function getInputName(props: Record<string, unknown>, fallback: string) {
   if (typeof props.name === "string" && props.name.trim()) {
@@ -58,8 +59,7 @@ export function ProjectRenderer({
     () => normalizeEditorProjectContent(content),
     [content]
   )
-  const submitFeedback = useSubmitFeedbackMutation()
-  const [formStatus, setFormStatus] = useState<Record<string, string>>({})
+  const { formStatus, handleSubmit } = useFormFeedback(projectId)
   const [detectedViewport, setDetectedViewport] = useState<EditorViewport>(
     viewport ?? "desktop"
   )
@@ -93,19 +93,22 @@ export function ProjectRenderer({
 
     if (nodeType === "TextBlock") {
       return (
-        <p
+        <TextView
+          block={props}
+          viewport={resolvedViewport}
           key={nodeId}
           className="my-2 leading-tight"
-          style={getTextBlockStyle(props, resolvedViewport)}
         >
           {String(resolved.text ?? t.rendererDefaultText)}
-        </p>
+        </TextView>
       )
     }
 
     if (nodeType === "ButtonBlock") {
       return (
-        <Button
+        <ButtonView
+          block={props}
+          viewport={resolvedViewport}
           key={nodeId}
           type="submit"
           variant={
@@ -116,127 +119,53 @@ export function ProjectRenderer({
               | "raised") ?? "default"
           }
           className="my-4"
-          style={getButtonBlockStyle(props, resolvedViewport)}
         >
           {String(resolved.text ?? t.rendererDefaultButton)}
-        </Button>
+        </ButtonView>
       )
     }
 
     if (nodeType === "InputBlock") {
       return (
-        <Input
+        <InputView
           key={nodeId}
           className={resolved.fullWidth ? "my-3 w-full" : "my-3 w-auto"}
           name={getInputName(props, nodeId)}
-          placeholder={String(resolved.placeholder ?? t.rendererDefaultInput)}
+          placeholder={resolved.placeholder}
+          fallback={t.rendererDefaultInput}
           style={getInputBlockStyle(props, resolvedViewport)}
         />
       )
     }
 
-    if (nodeType === "ImageBlock") {
+    if (nodeType === "ImageBlock" || nodeType === "VideoBlock") {
       const src = String(resolved.src ?? "")
-
-      if (!src) {
-        return null
+      if (!src) return null
+      const media = {
+        src,
+        block: props,
+        viewport: resolvedViewport,
+        objectFit: resolved.objectFit,
       }
-
-      return (
-        <img
-          key={nodeId}
-          src={src}
-          alt={String(resolved.alt ?? "")}
-          className="my-4 block h-auto w-full"
-          style={getMediaBlockStyle(props, resolvedViewport)}
-        />
+      return nodeType === "ImageBlock" ? (
+        <ImageView key={nodeId} {...media} alt={String(resolved.alt ?? "")} />
+      ) : (
+        <VideoView key={nodeId} {...media} />
       )
     }
-
-    if (nodeType === "VideoBlock") {
-      const src = String(resolved.src ?? "")
-
-      if (!src) {
-        return null
-      }
-
-      return (
-        <video
-          key={nodeId}
-          src={src}
-          controls
-          className="my-4 block w-full bg-black"
-          style={{
-            ...getMediaBlockStyle(props, resolvedViewport),
-            objectFit:
-              resolved.objectFit === "cover" || resolved.objectFit === "fill"
-                ? resolved.objectFit
-                : "contain",
-          }}
-        />
-      )
-    }
-
     if (nodeType === "FormBlock") {
       const status = formStatus[nodeId]
 
       return (
         <form
           key={nodeId}
-          className={String(resolved.className ?? "")}
+          className={getCanvasClassName(resolved.className)}
           style={
             nodeId === "ROOT"
               ? getPageCanvasStyle(props, resolvedViewport)
               : getCanvasStyle(props, resolvedViewport)
           }
-          onSubmit={(event) => {
-            event.preventDefault()
-            const form = event.currentTarget
-
-            if (!projectId) {
-              setFormStatus((current) => ({
-                ...current,
-                [nodeId]: t.rendererPreviewFormsDisabled,
-              }))
-              return
-            }
-
-            const data = Object.fromEntries(
-              Array.from(new FormData(form).entries()).map(([key, value]) => [
-                key,
-                String(value),
-              ])
-            )
-
-            setFormStatus((current) => ({
-              ...current,
-              [nodeId]: t.rendererSending,
-            }))
-            void submitFeedback
-              .mutateAsync({ projectId, data: { data } })
-              .then(() => {
-                form.reset()
-                toast.success(t.rendererFeedbackSent)
-                setFormStatus((current) => ({
-                  ...current,
-                  [nodeId]: t.rendererFeedbackSentStatus,
-                }))
-              })
-              .catch((error: unknown) => {
-                toast.error(
-                  error instanceof Error
-                    ? error.message
-                    : t.rendererFeedbackSendFailed
-                )
-                setFormStatus((current) => ({
-                  ...current,
-                  [nodeId]:
-                    error instanceof Error
-                      ? error.message
-                      : t.rendererFeedbackSendFailedStatus,
-                }))
-              })
-          }}
+          onSubmit={(event) => void handleSubmit(nodeId, event)}
         >
           {children}
           {status ? (
@@ -254,7 +183,7 @@ export function ProjectRenderer({
       return (
         <div
           key={nodeId}
-          className={String(resolved.className ?? "")}
+          className={getCanvasClassName(resolved.className)}
           style={
             nodeId === "ROOT"
               ? getPageCanvasStyle(props, resolvedViewport)

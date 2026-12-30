@@ -269,3 +269,23 @@ test.describe("SeeCraft functional tests", () => {
     await context.close()
   })
 })
+
+test("dashboard summaries and renaming preserve the saved page", async ({
+  request,
+}) => {
+  const { api } = await createAuthenticatedApi(request)
+  const project = await createProject(api, { title: "Before" })
+  const base = apiBaseURL + "/api/projects"
+  const list = await api.get(base + "/summaries")
+  expect(list.status()).toBe(200)
+  const { projects } = await list.json()
+  expect(projects).toHaveLength(1)
+  expect(projects[0]).not.toHaveProperty("content")
+  const url = base + "/" + project.id
+  const rename = await api.patch(url, { data: { title: "After", content: {} } })
+  expect(rename.status()).toBe(204)
+  expect(await (await api.get(url)).json()).toMatchObject({
+    title: "After",
+    content: project.content,
+  })
+})

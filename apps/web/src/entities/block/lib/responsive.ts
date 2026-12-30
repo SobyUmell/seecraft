@@ -113,8 +113,15 @@ function toStringValue(value: unknown) {
 function getSizeStyles(
   resolved: Record<string, unknown>
 ): Pick<CSSProperties, "width" | "height" | "minWidth" | "maxWidth"> {
+  const marginX = toCssLength(resolved.marginX)
+
   return {
-    width: resolved.fullWidth ? "100%" : toCssLength(resolved.width),
+    // A full-width block with side margins shrinks so it does not overflow.
+    width: resolved.fullWidth
+      ? marginX
+        ? `calc(100% - 2 * ${marginX})`
+        : "100%"
+      : toCssLength(resolved.width),
     height: toCssLength(resolved.height),
     minWidth: toCssLength(resolved.minWidth),
     maxWidth: toCssLength(resolved.maxWidth),
@@ -164,6 +171,17 @@ export function getBlockWrapperStyle(
 
   return {
     alignSelf: toAlignSelf(resolved.alignSelf),
+    // Inline margins win over each block's default `my-*` spacing class.
+    marginInline: toCssLength(resolved.marginX),
+    marginBlock: toCssLength(resolved.marginY),
+  }
+}
+
+/** Padding props shared by text, button and input blocks. */
+function getPaddingStyle(resolved: Record<string, unknown>): CSSProperties {
+  return {
+    paddingInline: toCssLength(resolved.paddingX),
+    paddingBlock: toCssLength(resolved.paddingY),
   }
 }
 
@@ -176,6 +194,7 @@ export function getTextBlockStyle(
   return {
     ...getBlockWrapperStyle(props, viewport),
     ...getSizeStyles(resolved),
+    ...getPaddingStyle(resolved),
     fontSize: toCssLength(resolved.fontSize) ?? "20px",
     color: toStringValue(resolved.color),
     fontFamily: toStringValue(resolved.fontFamily),
@@ -223,6 +242,7 @@ export function getInputBlockStyle(
     fontWeight: toStringValue(resolved.fontWeight),
     lineHeight: toStringValue(resolved.lineHeight),
     letterSpacing: toStringValue(resolved.letterSpacing),
+    ...getPaddingStyle(resolved),
     borderRadius: toCssLength(resolved.borderRadius),
   }
 }
@@ -270,7 +290,8 @@ export function getCanvasStyle(
     alignItems: toAlignItems(resolved.alignItems),
     gap: toCssLength(resolved.gap),
     minHeight,
-    marginInline: maxWidth ? "auto" : undefined,
+    marginInline:
+      toCssLength(resolved.marginX) ?? (maxWidth ? "auto" : undefined),
   }
 }
 
@@ -317,4 +338,16 @@ export function getBooleanValue(
 ) {
   const resolved = resolveResponsiveProps(props, viewport)
   return Boolean(resolved[key])
+}
+
+/**
+ * Sections used to be inserted with a `bg-accent/40` tint class. That color
+ * lived outside the `backgroundColor` prop, so it showed as an unexplained
+ * blue fill the inspector could not display; drop it from saved pages.
+ */
+export function getCanvasClassName(className: unknown) {
+  return String(className ?? "")
+    .split(/\s+/)
+    .filter((token) => token !== "bg-accent/40")
+    .join(" ")
 }

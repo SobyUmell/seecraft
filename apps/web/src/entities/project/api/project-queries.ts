@@ -5,13 +5,14 @@ import { useCallback } from "react"
 import {
   getGetProjectByIdQueryKey,
   getGetProjectsQueryKey,
+  getGetProjectSummariesQueryKey,
   useGetProjectById,
-  useGetProjects,
+  useGetProjectSummaries,
   useGetPublicProjectById,
 } from "@/shared/api"
 
 export function useProjectsQuery() {
-  return useGetProjects()
+  return useGetProjectSummaries()
 }
 
 export function useProjectQuery(projectId: string) {
@@ -35,6 +36,9 @@ export function useInvalidateProjects() {
     (projectId?: string) =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: getGetProjectsQueryKey() }),
+        queryClient.invalidateQueries({
+          queryKey: getGetProjectSummariesQueryKey(),
+        }),
         projectId
           ? queryClient.invalidateQueries({
               queryKey: getGetProjectByIdQueryKey(projectId),

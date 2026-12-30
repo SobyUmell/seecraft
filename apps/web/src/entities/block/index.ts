@@ -21,6 +21,7 @@ export {
 export {
   getBooleanValue,
   getButtonBlockStyle,
+  getCanvasClassName,
   getCanvasStyle,
   getInputBlockStyle,
   getMediaBlockStyle,
@@ -49,3 +50,10 @@ export {
   useEditorViewport,
 } from "./model/viewport-context"
 export type { ScreenBox } from "./model/screen-box"
+export {
+  TextView,
+  ButtonView,
+  InputView,
+  ImageView,
+  VideoView,
+} from "./ui/block-views"

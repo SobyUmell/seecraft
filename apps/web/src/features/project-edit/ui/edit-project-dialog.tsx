@@ -1,8 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useInvalidateProjects, type Project } from "@/entities/project"
-import { useUpdateProject } from "@/shared/api"
+import { useInvalidateProjects, type ProjectSummary } from "@/entities/project"
+import { useUpdateProjectMetadata } from "@/shared/api"
 import { useTranslations } from "@/shared/i18n"
 import {
   Alert,
@@ -23,7 +23,7 @@ import { Input } from "@workspace/ui/components/input"
 
 type EditProjectDialogProps = {
   /** The project being edited; the dialog is open while this is set. */
-  project: Project | null
+  project: ProjectSummary | null
   onClose: () => void
   onUpdated?: () => void
 }
@@ -58,10 +58,10 @@ function EditProjectForm({
   project,
   onClose,
   onUpdated,
-}: EditProjectDialogProps & { project: Project }) {
+}: EditProjectDialogProps & { project: ProjectSummary }) {
   const t = useTranslations()
   const invalidateProjects = useInvalidateProjects()
-  const mutation = useUpdateProject()
+  const mutation = useUpdateProjectMetadata()
   const [title, setTitle] = useState(project.title)
   const [description, setDescription] = useState(project.description ?? "")
   const [error, setError] = useState<string | null>(null)
@@ -79,7 +79,6 @@ function EditProjectForm({
         data: {
           title: trimmedTitle,
           description: description.trim(),
-          content: project.content,
         },
       })
       await invalidateProjects(project.id)

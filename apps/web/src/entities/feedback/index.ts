@@ -8,3 +8,4 @@ export type {
   FeedbackSubmission,
   ProjectFeedback,
 } from "@/shared/api"
+export { collectFeedback } from "./lib/collect-feedback"

@@ -3,7 +3,11 @@ import { Hono } from "hono"
 import { HTTPException } from "hono/http-exception"
 import { authMiddleware } from "../middleware/auth.js"
 import type { AppBindings } from "../types.js"
-import { projectSchema, publishSchema } from "./project-schemas.js"
+import {
+  projectMetadataSchema,
+  projectSchema,
+  publishSchema,
+} from "./project-schemas.js"
 
 export const projectsRouter = new Hono<AppBindings>()
 
@@ -46,6 +50,34 @@ projectsRouter.post("/", async (c) => {
   })
 
   return c.json(project, 201)
+})
+
+const summaryFields = {
+  id: true,
+  ownerId: true,
+  title: true,
+  description: true,
+  isPublished: true,
+  createdAt: true,
+  updatedAt: true,
+} as const
+
+projectsRouter.get("/summaries", async (c) => {
+  const projects = await prisma.project.findMany({
+    where: { ownerId: c.get("auth").userId },
+    orderBy: { updatedAt: "desc" },
+    select: summaryFields,
+  })
+  return c.json({ projects })
+})
+
+projectsRouter.patch("/:projectId", async (c) => {
+  const where = { id: c.req.param("projectId"), ownerId: c.get("auth").userId }
+  const data = projectMetadataSchema.parse(await c.req.json())
+  const result = await prisma.project.updateMany({ where, data })
+  if (!result.count)
+    throw new HTTPException(404, { message: "Project not found" })
+  return c.body(null, 204)
 })
 
 projectsRouter.get("/:projectId", async (c) => {

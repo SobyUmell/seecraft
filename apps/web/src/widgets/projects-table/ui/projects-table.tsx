@@ -1,7 +1,7 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import type { Project } from "@/entities/project"
+import type { ProjectSummary } from "@/entities/project"
 import { useI18n } from "@/shared/i18n"
 import { formatDateTime } from "@/shared/lib"
 import { IconButton } from "@/shared/ui"
@@ -29,12 +29,12 @@ type ProjectSortKey = "title" | "updatedAt" | "createdAt" | "isPublished"
 type ProjectSortDirection = "asc" | "desc"
 
 type ProjectsTableProps = {
-  projects: Project[]
+  projects: ProjectSummary[]
   onCreateProject: () => void
   onOpenProject: (projectId: string) => void
   onOpenFeedback: (projectId: string) => void
-  onEditProject: (project: Project) => void
-  onDeleteProject: (project: Project) => void
+  onEditProject: (project: ProjectSummary) => void
+  onDeleteProject: (project: ProjectSummary) => void
   isCreating: boolean
   deletingProjectId: string | null
 }

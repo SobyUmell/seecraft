@@ -1,7 +1,7 @@
 "use client"
 
 import { useEditor } from "@craftjs/core"
-import type { ComponentType } from "react"
+import type { ComponentType, ReactNode } from "react"
 import {
   resolveResponsiveProps,
   setResponsiveProp,
@@ -41,6 +41,8 @@ type BlockPositionToolbarProps = {
   nodeId: string
   /** The selected block's on-screen rectangle. */
   box: ScreenBox
+  /** Extra controls (e.g. color swatches) shown before the parent button. */
+  children?: ReactNode
 }
 
 /**
@@ -50,6 +52,7 @@ type BlockPositionToolbarProps = {
 export function BlockPositionToolbar({
   nodeId,
   box,
+  children,
 }: BlockPositionToolbarProps) {
   const t = useTranslations()
   const viewport = useEditorViewport()
@@ -201,7 +204,7 @@ export function BlockPositionToolbar({
     <div
       role="toolbar"
       aria-label={t.positionToolbar}
-      className="fixed z-20 flex items-center gap-0.5 rounded-lg border border-border bg-background p-0.5 shadow-md"
+      className="fixed z-30 flex items-center gap-0.5 rounded-lg border border-border bg-background p-0.5 shadow-md"
       style={{ left: Math.max(8, box.left), top, height: toolbarHeight }}
     >
       {alignButtons.map(({ alignment, label, icon: Icon }) => (
@@ -228,6 +231,7 @@ export function BlockPositionToolbar({
         </IconButton>
       ))}
       <div aria-hidden className="mx-1 h-4 w-px bg-border" />
+      {children}
       {isMedia ? (
         <IconButton
           variant="ghost"
