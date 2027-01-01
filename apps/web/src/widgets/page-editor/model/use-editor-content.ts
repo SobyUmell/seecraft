@@ -2,6 +2,10 @@
 
 import { useEditor } from "@craftjs/core"
 import {
+  createContext,
+  useContext,
+  createElement,
+  type ReactNode,
   startTransition,
   useCallback,
   useLayoutEffect,
@@ -20,7 +24,7 @@ import {
   useToolboxEditorContext,
 } from "./toolbox-editor-context"
 
-export function useEditorContent(
+function useContentState(
   projectId: string,
   initialContent: EditorProjectContent
 ) {
@@ -78,4 +82,25 @@ export function useEditorContent(
   }, [logicEvents, query])
 
   return { logicEvents, setLogicEvents, serializeContent }
+}
+
+const ContentContext = createContext<ReturnType<typeof useContentState> | null>(
+  null
+)
+export function EditorContentProvider({
+  projectId,
+  initialContent,
+  children,
+}: {
+  projectId: string
+  initialContent: EditorProjectContent
+  children: ReactNode
+}) {
+  const value = useContentState(projectId, initialContent)
+  return createElement(ContentContext.Provider, { value }, children)
+}
+export function useEditorContent() {
+  const value = useContext(ContentContext)
+  if (!value) throw new Error("Missing editor content provider")
+  return value
 }

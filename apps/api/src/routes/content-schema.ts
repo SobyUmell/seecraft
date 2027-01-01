@@ -59,3 +59,27 @@ export const projectContentSchema = z
     (value) => documentShape.safeParse(value).success,
     "Invalid project content"
   )
+
+// New library entries must be self-contained. Keep legacy project reads permissive.
+export const templateContentSchema = z
+  .record(z.string(), z.json())
+  .refine((value) => {
+    const parsed = versionTwo.safeParse(value)
+    if (!parsed.success || !parsed.data.logic?.events) return false
+    const tree = parsed.data.page
+    const queue = ["ROOT"]
+    const seen = new Set<string>()
+    for (const id of queue) {
+      const block = tree[id]
+      if (!Object.hasOwn(tree, id) || !block?.type || seen.has(id)) return false
+      seen.add(id)
+      queue.push(
+        ...(block.nodes ?? []),
+        ...Object.values(block.linkedNodes ?? {})
+      )
+    }
+    return (
+      seen.size === Object.keys(tree).length &&
+      parsed.data.logic.events.every((e) => seen.has(e.sourceNodeId))
+    )
+  }, "Expected a complete template tree")

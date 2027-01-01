@@ -34,7 +34,12 @@ import type {
   ProjectSummariesResponse,
   ProjectsResponse,
   PublicProject,
-  PublishProjectInput
+  PublishProjectInput,
+  SavedTemplate,
+  TemplateId,
+  TemplateInput,
+  TemplateList,
+  TemplateTitle
 } from './model';
 
 import { customInstance } from '../http-client';
@@ -43,6 +48,344 @@ import { customInstance } from '../http-client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+export type getTemplatesResponse200 = {
+  data: TemplateList
+  status: 200
+}
+
+export type getTemplatesResponseSuccess = (getTemplatesResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getTemplatesResponse = (getTemplatesResponseSuccess)
+
+export const getGetTemplatesUrl = () => {
+
+
+
+
+  return `/api/templates`
+}
+
+export const getTemplates = async ( options?: RequestInit): Promise<getTemplatesResponse> => {
+
+  return customInstance<getTemplatesResponse>(getGetTemplatesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetTemplatesQueryKey = () => {
+    return [
+    `/api/templates`
+    ] as const;
+    }
+
+
+export const getGetTemplatesQueryOptions = <TData = Awaited<ReturnType<typeof getTemplates>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetTemplatesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTemplates>>> = ({ signal }) => getTemplates({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetTemplatesQueryResult = NonNullable<Awaited<ReturnType<typeof getTemplates>>>
+export type GetTemplatesQueryError = unknown
+
+
+export function useGetTemplates<TData = Awaited<ReturnType<typeof getTemplates>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof getTemplates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTemplates<TData = Awaited<ReturnType<typeof getTemplates>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getTemplates>>,
+          TError,
+          Awaited<ReturnType<typeof getTemplates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetTemplates<TData = Awaited<ReturnType<typeof getTemplates>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetTemplates<TData = Awaited<ReturnType<typeof getTemplates>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTemplates>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetTemplatesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export type saveTemplateResponse201 = {
+  data: SavedTemplate
+  status: 201
+}
+
+export type saveTemplateResponseSuccess = (saveTemplateResponse201) & {
+  headers: Headers;
+};
+;
+
+export type saveTemplateResponse = (saveTemplateResponseSuccess)
+
+export const getSaveTemplateUrl = () => {
+
+
+
+
+  return `/api/templates`
+}
+
+export const saveTemplate = async (templateInput: TemplateInput, options?: RequestInit): Promise<saveTemplateResponse> => {
+
+  return customInstance<saveTemplateResponse>(getSaveTemplateUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      templateInput,)
+  }
+);}
+
+
+
+
+export const getSaveTemplateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveTemplate>>, TError,{data: TemplateInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveTemplate>>, TError,{data: TemplateInput}, TContext> => {
+
+const mutationKey = ['saveTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveTemplate>>, {data: TemplateInput}> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveTemplate(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof saveTemplate>>>
+    export type SaveTemplateMutationBody = TemplateInput
+    export type SaveTemplateMutationError = unknown
+
+    export const useSaveTemplate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveTemplate>>, TError,{data: TemplateInput}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveTemplate>>,
+        TError,
+        {data: TemplateInput},
+        TContext
+      > => {
+      return useMutation(getSaveTemplateMutationOptions(options), queryClient);
+    }
+
+export type renameTemplateResponse200 = {
+  data: TemplateId
+  status: 200
+}
+
+export type renameTemplateResponseSuccess = (renameTemplateResponse200) & {
+  headers: Headers;
+};
+;
+
+export type renameTemplateResponse = (renameTemplateResponseSuccess)
+
+export const getRenameTemplateUrl = (id: string,) => {
+
+
+
+
+  return `/api/templates/${id}`
+}
+
+export const renameTemplate = async (id: string,
+    templateTitle: TemplateTitle, options?: RequestInit): Promise<renameTemplateResponse> => {
+
+  return customInstance<renameTemplateResponse>(getRenameTemplateUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      templateTitle,)
+  }
+);}
+
+
+
+
+export const getRenameTemplateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTemplate>>, TError,{id: string;data: TemplateTitle}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof renameTemplate>>, TError,{id: string;data: TemplateTitle}, TContext> => {
+
+const mutationKey = ['renameTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof renameTemplate>>, {id: string;data: TemplateTitle}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  renameTemplate(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RenameTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof renameTemplate>>>
+    export type RenameTemplateMutationBody = TemplateTitle
+    export type RenameTemplateMutationError = unknown
+
+    export const useRenameTemplate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof renameTemplate>>, TError,{id: string;data: TemplateTitle}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof renameTemplate>>,
+        TError,
+        {id: string;data: TemplateTitle},
+        TContext
+      > => {
+      return useMutation(getRenameTemplateMutationOptions(options), queryClient);
+    }
+
+export type deleteTemplateResponse200 = {
+  data: TemplateId
+  status: 200
+}
+
+export type deleteTemplateResponseSuccess = (deleteTemplateResponse200) & {
+  headers: Headers;
+};
+;
+
+export type deleteTemplateResponse = (deleteTemplateResponseSuccess)
+
+export const getDeleteTemplateUrl = (id: string,) => {
+
+
+
+
+  return `/api/templates/${id}`
+}
+
+export const deleteTemplate = async (id: string, options?: RequestInit): Promise<deleteTemplateResponse> => {
+
+  return customInstance<deleteTemplateResponse>(getDeleteTemplateUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteTemplateMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTemplate>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteTemplate>>, TError,{id: string}, TContext> => {
+
+const mutationKey = ['deleteTemplate'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTemplate>>, {id: string}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteTemplate(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteTemplateMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTemplate>>>
+
+    export type DeleteTemplateMutationError = unknown
+
+    export const useDeleteTemplate = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTemplate>>, TError,{id: string}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteTemplate>>,
+        TError,
+        {id: string},
+        TContext
+      > => {
+      return useMutation(getDeleteTemplateMutationOptions(options), queryClient);
+    }
 
 export type getHealthResponse200 = {
   data: GetHealth200

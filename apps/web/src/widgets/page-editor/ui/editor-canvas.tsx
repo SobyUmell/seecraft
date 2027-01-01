@@ -11,7 +11,7 @@ import {
   TabsTrigger,
 } from "@workspace/ui/components/tabs"
 import { Icons } from "@workspace/ui/icons"
-import { type EditorProjectContent } from "@/entities/project"
+
 import { LogicDesigner } from "@/features/logic-designer"
 import { useTranslations } from "@/shared/i18n"
 import { IconButton } from "@/shared/ui"
@@ -25,8 +25,6 @@ import { useEditorKeyboard } from "../model/use-editor-keyboard"
 import { useEditorSelection } from "../model/use-editor-selection"
 
 type EditorCanvasProps = {
-  projectId: string
-  initialContent: EditorProjectContent
   onSave: (content: Record<string, unknown>) => void
   isSaving: boolean
   canSave: boolean
@@ -35,8 +33,6 @@ type EditorCanvasProps = {
 }
 
 export function EditorCanvas({
-  projectId,
-  initialContent,
   onSave,
   isSaving,
   canSave,
@@ -57,10 +53,7 @@ export function EditorCanvas({
   const historyActions = actions.history
   const { setActiveEditorId } = useToolboxEditorContext()
   const { selectedNodeId, canvasNodeSummaries } = useEditorSelection()
-  const { logicEvents, setLogicEvents, serializeContent } = useEditorContent(
-    projectId,
-    initialContent
-  )
+  const { logicEvents, setLogicEvents, serializeContent } = useEditorContent()
   const handleSave = useCallback(() => {
     if (canSave) onSave(serializeContent())
   }, [canSave, onSave, serializeContent])

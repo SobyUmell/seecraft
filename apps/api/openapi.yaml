@@ -11,6 +11,42 @@ components:
       in: cookie
       name: better-auth.session_token
   schemas:
+    TemplateInput:
+      type: object
+      required: [kind, title, content]
+      properties:
+        kind:
+          type: string
+          enum: [section, page]
+        title:
+          type: string
+        content:
+          type: object
+          additionalProperties: true
+    SavedTemplate:
+      allOf:
+        - $ref: "#/components/schemas/TemplateInput"
+        - $ref: "#/components/schemas/TemplateId"
+    TemplateId:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+    TemplateList:
+      type: object
+      required: [templates]
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: "#/components/schemas/SavedTemplate"
+    TemplateTitle:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
     Project:
       type: object
       required: [id, ownerId, title, isPublished, content, createdAt, updatedAt]
@@ -159,6 +195,76 @@ components:
           type: string
           format: date-time
 paths:
+  /api/templates:
+    get:
+      operationId: getTemplates
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateList"
+    post:
+      operationId: saveTemplate
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateInput"
+      responses:
+        "201":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SavedTemplate"
+  /api/templates/{id}:
+    patch:
+      operationId: renameTemplate
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TemplateTitle"
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateId"
+    delete:
+      operationId: deleteTemplate
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TemplateId"
   /health:
     get:
       operationId: getHealth

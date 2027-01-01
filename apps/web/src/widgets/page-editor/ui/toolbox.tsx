@@ -1,5 +1,6 @@
 "use client"
 
+import { SectionLibrary } from "./section-library"
 import { useState } from "react"
 import type { EditorViewport } from "@/entities/block"
 import { BlockInsertPanel } from "@/features/block-insert"
@@ -15,7 +16,7 @@ type ToolboxProps = {
   onViewportChange: (viewport: EditorViewport) => void
 }
 
-type EditorPanel = "insert" | "style"
+type EditorPanel = "insert" | "sections" | "style"
 
 export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
   const t = useTranslations()
@@ -23,7 +24,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
   const { activeEditor: editor } = useToolboxEditorContext()
 
   function handlePanelChange(value: string) {
-    if (value === "insert" || value === "style") {
+    if (value === "sections" || value === "insert" || value === "style") {
       setActivePanel(value)
     }
   }
@@ -54,6 +55,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
             )
           ) : null}
 
+          {activePanel === "sections" && <SectionLibrary />}
           {activePanel === "style" ? (
             <BlockStyleInspector
               selectedNodeId={editor?.selectedNodeId}

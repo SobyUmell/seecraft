@@ -5,7 +5,10 @@ import {
   createDefaultEditorContent,
   useInvalidateProjects,
 } from "@/entities/project"
-import { useCreateProject as useCreateProjectMutation } from "@/shared/api"
+import {
+  type TemplateInput,
+  useCreateProject as useCreateProjectMutation,
+} from "@/shared/api"
 import { routes } from "@/shared/config"
 import { useTranslations } from "@/shared/i18n"
 
@@ -16,14 +19,22 @@ export function useCreateProject() {
   const invalidateProjects = useInvalidateProjects()
   const mutation = useCreateProjectMutation()
 
-  async function createProject(existingProjectCount: number) {
+  async function createProject(
+    existingProjectCount: number,
+    template?: Pick<TemplateInput, "title" | "content">
+  ) {
     const response = await mutation.mutateAsync({
       data: {
-        title: t.projectUntitled(existingProjectCount + 1),
-        content: createDefaultEditorContent({
-          heroText: t.defaultHeroText,
-          ctaText: t.defaultCtaText,
-        }),
+        title:
+          template && template.title.trim().length >= 2
+            ? template.title.slice(0, 120)
+            : t.projectUntitled(existingProjectCount + 1),
+        content:
+          template?.content ??
+          createDefaultEditorContent({
+            heroText: t.defaultHeroText,
+            ctaText: t.defaultCtaText,
+          }),
       },
     })
 

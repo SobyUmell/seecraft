@@ -1,5 +1,15 @@
 "use client"
 
+import { LibraryGrid } from "@/features/templates"
+import { toast } from "sonner"
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@workspace/ui/components/dialog"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { useProjectsQuery, type ProjectSummary } from "@/entities/project"
@@ -38,6 +48,28 @@ function ProjectsDashboard() {
     onMessage: setActionMessage,
   })
 
+  const gallery = (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="outline">{t.templateGallery}</Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{t.templateGallery}</DialogTitle>
+          <DialogDescription>{t.templateHint}</DialogDescription>
+        </DialogHeader>
+        <LibraryGrid
+          kind="page"
+          busy={isCreating}
+          onChoose={(item) => {
+            void createProject(projects.length, item).catch(() =>
+              toast.error(t.templateError)
+            )
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  )
   return (
     <div className="min-h-svh bg-background p-4 sm:p-6">
       <AppHeader />
@@ -75,7 +107,8 @@ function ProjectsDashboard() {
             <CardTitle>{t.projectsEmptyTitle}</CardTitle>
             <CardDescription>{t.projectsEmptyDescription}</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-wrap gap-2">
+            {gallery}
             <Button
               onClick={() => {
                 void createProject(projects.length)
@@ -90,6 +123,7 @@ function ProjectsDashboard() {
         <>
           <ProjectsTable
             projects={projects}
+            templateAction={gallery}
             onCreateProject={() => {
               void createProject(projects.length)
             }}

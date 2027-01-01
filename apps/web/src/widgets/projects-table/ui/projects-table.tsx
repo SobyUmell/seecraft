@@ -30,6 +30,7 @@ type ProjectSortDirection = "asc" | "desc"
 
 type ProjectsTableProps = {
   projects: ProjectSummary[]
+  templateAction: React.ReactNode
   onCreateProject: () => void
   onOpenProject: (projectId: string) => void
   onOpenFeedback: (projectId: string) => void
@@ -41,6 +42,7 @@ type ProjectsTableProps = {
 
 export function ProjectsTable({
   projects,
+  templateAction,
   onCreateProject,
   onOpenProject,
   onOpenFeedback,
@@ -127,9 +129,12 @@ export function ProjectsTable({
           <CardTitle>{t.projectsTitle}</CardTitle>
           <CardDescription>{t.projectsDescription}</CardDescription>
         </div>
-        <Button onClick={onCreateProject} disabled={isCreating}>
-          {isCreating ? t.projectCreating : t.projectNew}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          {templateAction}
+          <Button onClick={onCreateProject} disabled={isCreating}>
+            {isCreating ? t.projectCreating : t.projectNew}
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

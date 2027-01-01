@@ -61,6 +61,7 @@ export function ToolboxHeader({
           <Icons.sparkles className="size-4" />
           {t.toolboxInsert}
         </TabsTrigger>
+        <TabsTrigger value="sections">{t.sectionLibrary}</TabsTrigger>
         <TabsTrigger value="style">
           <Icons.slidersHorizontal className="size-4" />
           {t.toolboxStyle}
