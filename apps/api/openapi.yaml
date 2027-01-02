@@ -11,6 +11,31 @@ components:
       in: cookie
       name: better-auth.session_token
   schemas:
+    SubscriptionStatus:
+      type: object
+      required: [active, expiresAt, enabled, pending, sandbox]
+      properties:
+        active:
+          type: boolean
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        enabled:
+          type: boolean
+        pending:
+          type: boolean
+        sandbox:
+          type: boolean
+    CheckoutResult:
+      type: object
+      required: [status, url]
+      properties:
+        status:
+          type: string
+        url:
+          type: string
+          nullable: true
     TemplateInput:
       type: object
       required: [kind, title, content]
@@ -201,6 +226,47 @@ components:
           type: string
           format: date-time
 paths:
+  /api/billing:
+    get:
+      operationId: getSubscriptionStatus
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Account billing information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SubscriptionStatus"
+  /api/billing/checkout:
+    post:
+      operationId: startCheckout
+      security:
+        - cookieAuth: []
+      responses:
+        "200":
+          description: Account billing information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResult"
+  /api/billing/check:
+    post:
+      operationId: checkPayment
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: order
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Account billing information
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckoutResult"
   /api/templates:
     get:
       operationId: getTemplates

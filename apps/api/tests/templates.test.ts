@@ -69,9 +69,14 @@ describe("templates", () => {
   })
   it("creates valid localized starter documents with unique IDs", () => {
     for (const t of [en, ru]) {
-      const { sections, pages } = starterLibrary(t)
+      const { sections, pages, proSections, proPages } = starterLibrary(t)
       expect(pages.length).toBeGreaterThanOrEqual(3)
-      for (const { content } of [...sections, ...pages]) {
+      for (const { content } of [
+        ...sections,
+        ...pages,
+        ...proSections,
+        ...proPages,
+      ]) {
         expect(templateContentSchema.parse(content)).toEqual(content)
         for (const [id, node] of Object.entries(content.page)) {
           for (const child of node.nodes ?? [])

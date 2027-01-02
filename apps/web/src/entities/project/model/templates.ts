@@ -1,3 +1,4 @@
+import { libraryBlocks } from "../../block/model/library"
 import type { Messages } from "@/shared/i18n"
 import type {
   EditorProjectContent,
@@ -193,6 +194,17 @@ export function starterLibrary(t: Messages) {
     ],
     "FormBlock"
   )
+  const pricing = section("#f8fcfb", [
+    text(t.proPricing, 32, "#103f3b"),
+    { kind: "PricingBlock", props: libraryBlocks.PricingBlock.defaults(t) },
+  ])
+  const reviews = section("#ffffff", [
+    text(t.proReviews, 32, "#2d3347"),
+    {
+      kind: "TestimonialsBlock",
+      props: libraryBlocks.TestimonialsBlock.defaults(t),
+    },
+  ])
   function entry(title: string, part: Part) {
     return { title, content: documentFrom(part) }
   }
@@ -204,6 +216,22 @@ export function starterLibrary(t: Messages) {
     })
   }
   return {
+    proSections: [entry(t.proPricing, pricing), entry(t.proReviews, reviews)],
+    proPages: [
+      page(
+        t.proServices,
+        hero(
+          t.proServices,
+          t.proServicesTitle,
+          t.proServicesCopy,
+          "#103f3b",
+          "#ecfff9"
+        ),
+        pricing,
+        reviews,
+        contact
+      ),
+    ],
     sections: [
       entry(t.templateHero, studio),
       entry(t.templateWorkshopHero, workshop),

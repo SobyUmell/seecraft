@@ -2,7 +2,13 @@
 
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
-import { starterLibrary } from "@/entities/project"
+import { usePlan } from "@/entities/subscription"
+import { isLibraryKind, libraryBlocks } from "@/entities/block"
+import {
+  starterLibrary,
+  getSerializedNodeName,
+  type EditorProjectContent,
+} from "@/entities/project"
 import { useTranslations } from "@/shared/i18n"
 import type { SavedTemplate, TemplateInput } from "@/shared/api"
 import { Button } from "@workspace/ui/components/button"
@@ -39,6 +45,7 @@ export function LibraryGrid({
   canCaptureSection,
 }: Props) {
   const t = useTranslations()
+  const { pro, show } = usePlan()
   const { list, items, save, remove, rename } = useLibrary()
   const [operation, setOperation] = useState<Operation | null>(null)
   const [title, setTitle] = useState("")
@@ -80,6 +87,13 @@ export function LibraryGrid({
     }
   }
   function card(item: Entry, stored?: SavedTemplate) {
+    const premium = Object.values(
+      (item.content as EditorProjectContent).page
+    ).some((node) => {
+      const name = getSerializedNodeName(node.type)
+      return isLibraryKind(name) && libraryBlocks[name].access === "pro"
+    })
+
     return (
       <div
         key={stored?.id ?? item.title}
@@ -98,12 +112,18 @@ export function LibraryGrid({
             " · " +
             item.title
           }
-          onClick={() => onChoose(item)}
+          onClick={() => (premium && !pro ? show() : onChoose(item))}
         >
           <Thumbnail content={item.content} page={isPage} />
           <span className="flex min-w-0 items-center justify-between gap-1 px-2 py-1 text-xs font-semibold">
             <span className="truncate">{item.title}</span>
-            <Icons.plus className="size-3.5 shrink-0 text-primary" />
+            {premium ? (
+              <span className="rounded bg-secondary px-1 text-[10px] text-primary">
+                Pro
+              </span>
+            ) : (
+              <Icons.plus className="size-3.5 shrink-0 text-primary" />
+            )}
           </span>
         </button>
         {stored && (
@@ -184,9 +204,10 @@ export function LibraryGrid({
           {isPage ? t.templateGallery : t.starterSections}
         </h3>
         <div className={grid}>
-          {(isPage ? library.pages : library.sections).map((item) =>
-            card(item)
-          )}
+          {(isPage
+            ? [...library.pages, ...library.proPages]
+            : [...library.sections, ...library.proSections]
+          ).map((item) => card(item))}
         </div>
       </div>
       <Dialog

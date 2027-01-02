@@ -5,6 +5,8 @@
  * OpenAPI spec version: 1.0.0
  */
 
+export * from './checkoutResult';
+export * from './checkPaymentParams';
 export * from './feedbackCreated';
 export * from './feedbackInput';
 export * from './feedbackInputData';
@@ -25,6 +27,7 @@ export * from './publicProject';
 export * from './publicProjectContent';
 export * from './publishProjectInput';
 export * from './savedTemplate';
+export * from './subscriptionStatus';
 export * from './templateId';
 export * from './templateInput';
 export * from './templateInputContent';

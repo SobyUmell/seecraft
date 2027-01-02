@@ -107,7 +107,7 @@ export function LibraryControls({
           propKey="color"
         />
       )}
-      {kind === "BadgeBlock" && (
+      {(kind === "BadgeBlock" || definition.access === "pro") && (
         <ColorControl
           {...controls}
           label={t.styleBackgroundColor}

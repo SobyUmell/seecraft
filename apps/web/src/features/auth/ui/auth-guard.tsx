@@ -1,6 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { PlanProvider } from "@/entities/subscription"
 import { useSession, type SessionUser } from "@/entities/session"
 import { useTranslations } from "@/shared/i18n"
 import { useIsClient } from "@/shared/lib"
@@ -28,5 +29,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return <AuthPanel onAuthenticated={session.refresh} />
   }
 
-  return children(session.user)
+  return (
+    <PlanProvider key={session.user.id} userId={session.user.id}>
+      {children(session.user)}
+    </PlanProvider>
+  )
 }

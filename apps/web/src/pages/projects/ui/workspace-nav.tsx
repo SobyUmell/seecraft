@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { useSession } from "@/entities/session"
+import { usePlan } from "@/entities/subscription"
 import { SignOutButton } from "@/features/auth"
 import { useTranslations } from "@/shared/i18n"
 import { Icons } from "@workspace/ui/icons"
@@ -27,6 +28,7 @@ export function WorkspaceNav({
   unread,
 }: Props) {
   const t = useTranslations()
+  const { pro, show } = usePlan()
   const { user } = useSession()
   const [compact, setCompact] = useState(false)
   function item(
@@ -100,7 +102,11 @@ export function WorkspaceNav({
         >
           <Icons.panelLeft />
         </Button>
-        <div className="md:hidden">
+        <div className="flex gap-2 md:hidden">
+          <Button variant="secondary" onClick={show}>
+            <Icons.sparkles />
+            Pro
+          </Button>
           <SignOutButton />
         </div>
       </div>
@@ -145,9 +151,21 @@ export function WorkspaceNav({
         {item(Icons.layoutTemplate, t.templateGallery, () => onLibrary("page"))}
         {item(Icons.layers, t.sectionLibrary, () => onLibrary("section"))}
       </nav>
+      <div className="mt-auto hidden px-3 py-4 md:block">
+        <Button
+          title="SeeCraft Pro"
+          aria-label="SeeCraft Pro"
+          variant="secondary"
+          className="w-full"
+          onClick={show}
+        >
+          <Icons.sparkles />
+          {!compact && (pro ? "SeeCraft Pro" : t.proUpgrade)}
+        </Button>
+      </div>
       <div
         className={cn(
-          "mt-auto hidden items-center gap-2 border-t p-4 md:flex",
+          "hidden items-center gap-2 border-t p-4 md:flex",
           compact && "justify-center"
         )}
       >

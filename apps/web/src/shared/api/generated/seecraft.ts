@@ -24,6 +24,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CheckPaymentParams,
+  CheckoutResult,
   FeedbackCreated,
   FeedbackInput,
   GetHealth200,
@@ -37,6 +39,7 @@ import type {
   PublicProject,
   PublishProjectInput,
   SavedTemplate,
+  SubscriptionStatus,
   TemplateId,
   TemplateInput,
   TemplateList,
@@ -51,6 +54,272 @@ import { customInstance } from '../http-client';
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
+
+export type getSubscriptionStatusResponse200 = {
+  data: SubscriptionStatus
+  status: 200
+}
+
+export type getSubscriptionStatusResponseSuccess = (getSubscriptionStatusResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getSubscriptionStatusResponse = (getSubscriptionStatusResponseSuccess)
+
+export const getGetSubscriptionStatusUrl = () => {
+
+
+
+
+  return `/api/billing`
+}
+
+export const getSubscriptionStatus = async ( options?: RequestInit): Promise<getSubscriptionStatusResponse> => {
+
+  return customInstance<getSubscriptionStatusResponse>(getGetSubscriptionStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSubscriptionStatusQueryKey = () => {
+    return [
+    `/api/billing`
+    ] as const;
+    }
+
+
+export const getGetSubscriptionStatusQueryOptions = <TData = Awaited<ReturnType<typeof getSubscriptionStatus>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSubscriptionStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSubscriptionStatus>>> = ({ signal }) => getSubscriptionStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetSubscriptionStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getSubscriptionStatus>>>
+export type GetSubscriptionStatusQueryError = unknown
+
+
+export function useGetSubscriptionStatus<TData = Awaited<ReturnType<typeof getSubscriptionStatus>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionStatus<TData = Awaited<ReturnType<typeof getSubscriptionStatus>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSubscriptionStatus>>,
+          TError,
+          Awaited<ReturnType<typeof getSubscriptionStatus>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetSubscriptionStatus<TData = Awaited<ReturnType<typeof getSubscriptionStatus>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetSubscriptionStatus<TData = Awaited<ReturnType<typeof getSubscriptionStatus>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSubscriptionStatus>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetSubscriptionStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export type startCheckoutResponse200 = {
+  data: CheckoutResult
+  status: 200
+}
+
+export type startCheckoutResponseSuccess = (startCheckoutResponse200) & {
+  headers: Headers;
+};
+;
+
+export type startCheckoutResponse = (startCheckoutResponseSuccess)
+
+export const getStartCheckoutUrl = () => {
+
+
+
+
+  return `/api/billing/checkout`
+}
+
+export const startCheckout = async ( options?: RequestInit): Promise<startCheckoutResponse> => {
+
+  return customInstance<startCheckoutResponse>(getStartCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getStartCheckoutMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCheckout>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof startCheckout>>, TError,void, TContext> => {
+
+const mutationKey = ['startCheckout'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startCheckout>>, void> = () => {
+
+
+          return  startCheckout(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof startCheckout>>>
+
+    export type StartCheckoutMutationError = unknown
+
+    export const useStartCheckout = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startCheckout>>, TError,void, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof startCheckout>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartCheckoutMutationOptions(options), queryClient);
+    }
+
+export type checkPaymentResponse200 = {
+  data: CheckoutResult
+  status: 200
+}
+
+export type checkPaymentResponseSuccess = (checkPaymentResponse200) & {
+  headers: Headers;
+};
+;
+
+export type checkPaymentResponse = (checkPaymentResponseSuccess)
+
+export const getCheckPaymentUrl = (params?: CheckPaymentParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/check?${stringifiedParams}` : `/api/billing/check`
+}
+
+export const checkPayment = async (params?: CheckPaymentParams, options?: RequestInit): Promise<checkPaymentResponse> => {
+
+  return customInstance<checkPaymentResponse>(getCheckPaymentUrl(params),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getCheckPaymentMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkPayment>>, TError,{params?: CheckPaymentParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkPayment>>, TError,{params?: CheckPaymentParams}, TContext> => {
+
+const mutationKey = ['checkPayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkPayment>>, {params?: CheckPaymentParams}> = (props) => {
+          const {params} = props ?? {};
+
+          return  checkPayment(params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckPaymentMutationResult = NonNullable<Awaited<ReturnType<typeof checkPayment>>>
+
+    export type CheckPaymentMutationError = unknown
+
+    export const useCheckPayment = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkPayment>>, TError,{params?: CheckPaymentParams}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkPayment>>,
+        TError,
+        {params?: CheckPaymentParams},
+        TContext
+      > => {
+      return useMutation(getCheckPaymentMutationOptions(options), queryClient);
+    }
 
 export type getTemplatesResponse200 = {
   data: TemplateList

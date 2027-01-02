@@ -6,6 +6,7 @@ export const categories = [
   "libraryMedia",
   "libraryForms",
   "libraryInteractive",
+  "libraryPro",
 ] as const
 export type Category = (typeof categories)[number]
 export type Access = "free" | "pro"
@@ -160,6 +161,35 @@ export const libraryBlocks = {
         { title: t.libraryTabsSecondTitle, body: t.libraryTabsSecondBody },
       ],
       fullWidth: true,
+    }),
+  },
+  PricingBlock: {
+    id: "pricing",
+    title: "insertPricing",
+    category: "libraryPro",
+    access: "pro",
+    fields: ["items"],
+    defaults: (t) => ({
+      items: [
+        { title: t.proPlanOne, body: t.proPriceOne },
+        { title: t.proPlanTwo, body: t.proPriceTwo },
+      ],
+      fullWidth: true,
+      color: "#11534c",
+      backgroundColor: "#e1f4ef",
+    }),
+  },
+  TestimonialsBlock: {
+    id: "testimonials",
+    title: "insertTestimonials",
+    category: "libraryPro",
+    access: "pro",
+    fields: ["items"],
+    defaults: (t) => ({
+      items: [{ title: t.proSampleName, body: t.proSampleReview }],
+      fullWidth: true,
+      color: "#2d3347",
+      backgroundColor: "#f2f4fa",
     }),
   },
 } as const satisfies Record<string, Definition>

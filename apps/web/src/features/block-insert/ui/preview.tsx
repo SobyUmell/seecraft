@@ -3,6 +3,29 @@ import { Icons } from "@workspace/ui/icons"
 export function Preview({ id }: { id: string }) {
   const line = "h-1 rounded-full bg-current"
   switch (id) {
+    case "pricing":
+      return (
+        <span className="flex gap-1">
+          {[1, 2].map((n) => (
+            <span
+              key={n}
+              className="grid w-9 gap-1 rounded border border-primary/30 bg-white p-1 text-center text-xs font-bold text-primary"
+            >
+              ₽<span className={line} />
+            </span>
+          ))}
+        </span>
+      )
+    case "testimonials":
+      return (
+        <span className="flex items-center gap-1 rounded-lg bg-white px-2 text-primary">
+          <span className="text-3xl">“</span>
+          <span className="grid w-12 gap-1">
+            <span className={line} />
+            <span className={line + " w-7 opacity-50"} />
+          </span>
+        </span>
+      )
     case "heading":
       return (
         <span className="text-3xl font-bold tracking-tight text-foreground">

@@ -21,6 +21,8 @@ model User {
   passwordHash  String?
   projects      Project[]
   templates     SavedTemplate[]
+  subscriptions Subscription[]
+  payments      ProPayment[]
   sessions      Session[]
   accounts      Account[]
   createdAt     DateTime  @default(now())
@@ -126,4 +128,24 @@ model ProjectWorkspace {
   project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   favorite  Boolean  @default(false)
   seenAt    DateTime?
+}
+
+model Subscription {
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sandbox Boolean
+  expiresAt DateTime
+  @@id([userId, sandbox])
+}
+
+model ProPayment {
+  id String @id @default(uuid())
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sandbox Boolean
+  pendingKey String? @unique
+  providerId String? @unique
+  status String @default("pending")
+  createdAt DateTime @default(now())
+  @@index([userId, createdAt])
 }

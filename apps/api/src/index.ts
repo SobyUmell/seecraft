@@ -8,6 +8,7 @@ import { config } from "./config.js"
 import { auth } from "./lib/auth.js"
 import { publicProjectsRouter } from "./routes/public-projects.js"
 import { projectsRouter } from "./routes/projects.js"
+import { billingRouter } from "./routes/billing.js"
 import { templatesRouter } from "./routes/templates.js"
 
 const app = new Hono()
@@ -41,6 +42,7 @@ app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
 app.route("/api/public/projects", publicProjectsRouter)
 app.route("/api/projects", projectsRouter)
 app.route("/api/templates", templatesRouter)
+app.route("/api/billing", billingRouter)
 
 serve(
   {

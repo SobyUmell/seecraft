@@ -1,3 +1,4 @@
+import { checkAccess } from "../billing/service.js"
 import { prisma } from "@repo/db"
 import { z } from "zod"
 import { thumbnail } from "./thumbnail.js"
@@ -42,6 +43,7 @@ projectsRouter.post("/", async (c) => {
   const body = await c.req.json()
   const payload = projectSchema.parse(body)
 
+  await checkAccess(auth.userId, payload.content)
   const project = await prisma.project.create({
     data: {
       ownerId: auth.userId,
@@ -196,8 +198,8 @@ projectsRouter.put("/:projectId", async (c) => {
   const body = await c.req.json()
   const payload = projectSchema.parse(body)
 
-  await assertProjectOwner(projectId, auth.userId)
-
+  const prior = await assertProjectOwner(projectId, auth.userId)
+  await checkAccess(auth.userId, payload.content, prior.content)
   const project = await prisma.project.update({
     where: { id: projectId },
     data: {

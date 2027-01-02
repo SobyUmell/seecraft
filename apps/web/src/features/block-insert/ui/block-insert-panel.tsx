@@ -1,5 +1,6 @@
 "use client"
 import { useMemo, useState, type ReactElement } from "react"
+import { usePlan } from "@/entities/subscription"
 import { categories, type Category } from "@/entities/block"
 import { useTranslations } from "@/shared/i18n"
 import { getPresets } from "./presets"
@@ -19,6 +20,7 @@ export function BlockInsertPanel({
   onInsert,
 }: BlockInsertPanelProps) {
   const t = useTranslations()
+  const { pro, show } = usePlan()
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<Category | "libraryAll">(
     "libraryAll"
@@ -83,14 +85,23 @@ export function BlockInsertPanel({
               {group.map((item) => (
                 <button
                   type="button"
-                  key={item.id}
+                  key={item.id + (pro ? "-active" : "-free")}
                   data-preset={item.id}
-                  aria-label={item.title}
+                  data-access={item.access}
+                  data-locked={item.access === "pro" && !pro}
+                  aria-label={
+                    item.title + (item.access === "pro" && !pro ? " · Pro" : "")
+                  }
                   ref={(ref) => {
-                    if (ref) connectors.create(ref, item.element)
+                    if (ref && (item.access === "free" || pro))
+                      connectors.create(ref, item.element)
                   }}
-                  onClick={() => onInsert(item.element)}
-                  className="group/preset min-w-0 cursor-grab rounded-lg border border-border bg-background p-1 text-left transition-colors duration-150 hover:border-primary/60 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing"
+                  onClick={() =>
+                    item.access === "pro" && !pro
+                      ? show()
+                      : onInsert(item.element)
+                  }
+                  className="group/preset min-w-0 cursor-grab rounded-lg border border-border bg-background p-1 text-left transition-colors duration-150 hover:border-primary/60 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing data-[locked=true]:cursor-pointer"
                 >
                   <div
                     aria-hidden="true"
@@ -98,8 +109,13 @@ export function BlockInsertPanel({
                   >
                     <Preview id={item.id} />
                   </div>
-                  <div className="px-1.5 py-1.5 text-xs font-semibold">
+                  <div className="flex items-center justify-between gap-1 px-1.5 py-1.5 text-xs font-semibold">
                     {item.title}
+                    {item.access === "pro" && (
+                      <span className="rounded bg-secondary px-1 text-[10px] text-primary">
+                        Pro
+                      </span>
+                    )}
                   </div>
                 </button>
               ))}

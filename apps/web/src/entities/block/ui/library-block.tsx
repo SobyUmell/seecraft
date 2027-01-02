@@ -44,6 +44,47 @@ function Content({ kind, nodeId, values, editing }: ViewProps) {
   const inputClass =
     "block w-full rounded-xl border border-input bg-background px-3 py-2 text-inherit"
   switch (kind) {
+    case "PricingBlock":
+    case "TestimonialsBlock":
+      return (
+        <div
+          className="grid gap-3"
+          style={{
+            gridTemplateColumns:
+              "repeat(auto-fit,minmax(min(100%, 220px),1fr))",
+          }}
+        >
+          {readItems(values.items).map(({ title, body }, i) => {
+            const [price, ...notes] = body.split("\n")
+            return kind === "PricingBlock" ? (
+              <div
+                key={i}
+                style={{ backgroundColor }}
+                className="rounded-2xl border border-current/10 p-6"
+              >
+                <strong>{title}</strong>
+                <p className="my-3 text-[1.8em] font-bold tracking-tight">
+                  {price}
+                </p>
+                <p className="whitespace-pre-wrap">{notes.join("\n")}</p>
+              </div>
+            ) : (
+              <figure
+                key={i}
+                style={{ backgroundColor }}
+                className="rounded-2xl p-6"
+              >
+                <blockquote className="text-[1.2em] leading-snug whitespace-pre-wrap">
+                  “{body}”
+                </blockquote>
+                <figcaption className="mt-4 font-semibold">
+                  — {title}
+                </figcaption>
+              </figure>
+            )
+          })}
+        </div>
+      )
     case "DividerBlock":
       return (
         <hr

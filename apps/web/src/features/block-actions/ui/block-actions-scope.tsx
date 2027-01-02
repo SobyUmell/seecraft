@@ -17,10 +17,13 @@ import {
 } from "@workspace/ui/components/command"
 import {
   BlockMenuProvider,
+  isLibraryKind,
+  libraryBlocks,
   getLocalizedNodeLabel,
   getNodeLabel,
   type BlockMenuRequest,
 } from "@/entities/block"
+import { usePlan } from "@/entities/subscription"
 import { useTranslations } from "@/shared/i18n"
 import { Icons } from "@workspace/ui/icons"
 import { cloneNodeTree } from "../lib/clone-node-tree"
@@ -52,6 +55,7 @@ function clampMenuPosition({ nodeId, x, y }: BlockMenuRequest) {
 
 function BlockActionsMenu({ request, onClose }: BlockActionsMenuProps) {
   const t = useTranslations()
+  const { pro, show } = usePlan()
   const menuRef = useRef<HTMLDivElement | null>(null)
   const { actions, query } = useEditor()
 
@@ -111,6 +115,18 @@ function BlockActionsMenu({ request, onClose }: BlockActionsMenuProps) {
     const currentIndex = siblingIds.indexOf(nodeId)
     const clonedTree = cloneNodeTree(query.node(nodeId).toNodeTree())
 
+    if (
+      !pro &&
+      Object.values(clonedTree.nodes).some(
+        (n) =>
+          isLibraryKind(n.data.name) &&
+          libraryBlocks[n.data.name].access === "pro"
+      )
+    ) {
+      onClose()
+      show()
+      return
+    }
     actions.addNodeTree(clonedTree, parentId, currentIndex + 1)
     actions.selectNode(clonedTree.rootNodeId)
     onClose()
