@@ -54,7 +54,8 @@
     --font-sans: var(--font-sans);
 }
 
-:root {
+:root,
+[data-canvas-stage], [data-project-thumbnail] {
     /* Brand palette */
     --electric-sapphire: #5465ff;
     --cornflower-blue: #788bff;
@@ -106,4 +107,93 @@
   body {
     @apply bg-background text-foreground;
     }
+}
+
+/* Only the application shell and its portals use the workspace palette.
+   The editable stage above and public routes retain the original site tokens. */
+body:has(.sc-workspace) {
+  --foreground: #20282d;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: #087568;
+  --secondary: #ddf3ef;
+  --secondary-foreground: #075d54;
+  --muted: #f0f3f4;
+  --muted-foreground: #57656e;
+  --accent: #e4f5f1;
+  --accent-foreground: #075d54;
+  --border: #dce2e5;
+  --input: #cdd6da;
+  --ring: #149f90;
+  --sidebar: white;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-primary: var(--primary);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-ring: var(--ring);
+  --chart-1: #087568;
+  --chart-2: #526977;
+  --radius: 0.5rem;
+  color: var(--foreground);
+  background: #f2f4f5;
+}
+[data-canvas-stage], [data-project-thumbnail] { color: var(--foreground); }
+.sc-workspace [data-slot="tabs-trigger"]:not([data-canvas-stage] *, [data-project-thumbnail] *) {
+  transition-property: color, background-color, box-shadow;
+}
+.sc-workspace [data-slot="tabs-trigger"][data-state="active"]:not([data-canvas-stage] *, [data-project-thumbnail] *) {
+  color: var(--primary);
+  font-weight: 700;
+}
+.sc-workspace [data-slot="button"]:not([data-canvas-stage] *, [data-project-thumbnail] *) {
+  transition-property: color, background-color, border-color, box-shadow;
+}
+.sc-workspace [data-slot="button"].bg-primary:enabled:hover:not([data-canvas-stage] *, [data-project-thumbnail] *) {
+  background: #065e55;
+}
+.sc-workspace .react-flow__controls, .sc-workspace .react-flow__minimap {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 6px #1827280a;
+}
+.sc-workspace .react-flow__controls-button {
+  color: var(--muted-foreground);
+  width: 32px;
+  height: 32px;
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.sc-workspace) :not([data-canvas-stage], [data-canvas-stage] *) {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* Keep sorting available above the stacked rows on narrow screens. */
+@media (width < 48rem) {
+  .sc-projects, .sc-projects :is(thead, tbody) { display: block; }
+  .sc-projects thead tr { display: flex; flex-wrap: wrap; }
+  .sc-projects th { height: auto; padding: 0; }
+  .sc-projects th button { font-size: 0.75rem; }
+  .sc-projects th:nth-child(2), .sc-projects th:last-child { display: none; }
+  .sc-projects tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 12px 0;
+    gap: 8px;
+  }
+  .sc-projects tbody tr td { padding: 0; }
+  .sc-projects td:nth-child(3) { grid-row: 1; grid-column: 2; justify-self: end; }
+  .sc-projects td:nth-child(2), .sc-projects td:last-child {
+    grid-column: 1/-1;
+    max-width: 100%;
+  }
+  .sc-projects td:nth-child(4), .sc-projects td:nth-child(5) {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    white-space: normal;
+  }
 }

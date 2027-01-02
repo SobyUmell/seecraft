@@ -1,4 +1,6 @@
 import { prisma } from "@repo/db"
+import { z } from "zod"
+import { thumbnail } from "./thumbnail.js"
 import { Hono } from "hono"
 import { HTTPException } from "hono/http-exception"
 import { authMiddleware } from "../middleware/auth.js"
@@ -66,9 +68,78 @@ projectsRouter.get("/summaries", async (c) => {
   const projects = await prisma.project.findMany({
     where: { ownerId: c.get("auth").userId },
     orderBy: { updatedAt: "desc" },
-    select: summaryFields,
+    select: {
+      ...summaryFields,
+      workspace: true,
+      _count: { select: { feedback: true } },
+      feedback: {
+        select: { createdAt: true },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
   })
-  return c.json({ projects })
+  return c.json({
+    projects: projects.map(({ workspace, feedback, _count, ...project }) => ({
+      ...project,
+      favorite: workspace?.favorite ?? false,
+      feedbackCount: _count.feedback,
+      unread:
+        !!feedback[0] &&
+        (!workspace?.seenAt || workspace.seenAt < feedback[0].createdAt),
+    })),
+  })
+})
+
+projectsRouter.get("/:projectId/thumbnail", async (c) => {
+  const project = await prisma.project.findFirst({
+    where: { id: c.req.param("projectId"), ownerId: c.get("auth").userId },
+    select: { content: true },
+  })
+  if (!project) throw new HTTPException(404, { message: "Project not found" })
+  const preview = thumbnail(project.content)
+  if (!preview) throw new HTTPException(422, { message: "Preview unavailable" })
+  c.header("Cache-Control", "private, no-store")
+  return c.json(preview)
+})
+
+const preference = z.union([
+  z.object({ favorite: z.boolean() }).strict(),
+  z.object({ seenSubmissionId: z.string() }).strict(),
+])
+projectsRouter.patch("/:projectId/workspace", async (c) => {
+  const input = preference.parse(await c.req.json())
+  const projectId = c.req.param("projectId")
+  const project = await prisma.project.findFirst({
+    where: { id: projectId, ownerId: c.get("auth").userId },
+    select: { id: true },
+  })
+  if (!project) throw new HTTPException(404, { message: "Project not found" })
+  const where = { projectId }
+  if ("favorite" in input) {
+    await prisma.projectWorkspace.upsert({
+      where,
+      create: { projectId, ...input },
+      update: input,
+    })
+  } else {
+    const item = await prisma.feedbackSubmission.findFirst({
+      where: { projectId, id: input.seenSubmissionId },
+      select: { createdAt: true },
+    })
+    if (!item) throw new HTTPException(404, { message: "Feedback not found" })
+    const seenAt = item.createdAt
+    await prisma.projectWorkspace.upsert({
+      where,
+      create: { projectId, seenAt },
+      update: {},
+    })
+    await prisma.projectWorkspace.updateMany({
+      where: { projectId, OR: [{ seenAt: null }, { seenAt: { lt: seenAt } }] },
+      data: { seenAt },
+    })
+  }
+  return c.json({ projectId })
 })
 
 projectsRouter.patch("/:projectId", async (c) => {

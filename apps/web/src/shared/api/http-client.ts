@@ -35,9 +35,9 @@ export async function customInstance<T>(
     throw new Error(await parseErrorMessage(response))
   }
 
-  const data = (await response.json()) as T extends { data: infer Data }
-    ? Data
-    : T
+  const data = (
+    response.status === 204 ? undefined : await response.json()
+  ) as T extends { data: infer Data } ? Data : T
   return {
     data,
     status: response.status,

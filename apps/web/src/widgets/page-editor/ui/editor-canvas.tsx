@@ -75,7 +75,7 @@ export function EditorCanvas({
         onValueChange={handleSurfaceChange}
         className="relative h-full min-h-0 overflow-hidden"
       >
-        <div className="fixed top-[96px] left-1/2 z-30 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-2xl border border-border/70 bg-background/90 p-2 shadow-lg backdrop-blur">
+        <div className="absolute inset-x-0 top-0 z-20 flex h-12 items-center justify-center border-b bg-card">
           <TabsList>
             <TabsTrigger value="design">{t.surfaceVisual}</TabsTrigger>
             <TabsTrigger value="workflow">{t.surfaceLogical}</TabsTrigger>
@@ -107,7 +107,9 @@ export function EditorCanvas({
                   disabled={isSaving || !canSave}
                 >
                   <Icons.save className="size-3.5" />
-                  {isSaving ? t.saving : t.save}
+                  <span className="max-sm:sr-only">
+                    {isSaving ? t.saving : t.save}
+                  </span>
                 </Button>
               </>,
               toolbarContainer
@@ -116,7 +118,7 @@ export function EditorCanvas({
 
         <TabsContent
           value="design"
-          className="absolute inset-0 m-0 min-h-0 overflow-hidden data-[state=active]:block"
+          className="absolute inset-x-0 top-12 bottom-0 m-0 min-h-0 overflow-hidden data-[state=active]:block"
         >
           <EditorVisualCanvas
             stageWidth={stageWidth}
@@ -126,7 +128,7 @@ export function EditorCanvas({
 
         <TabsContent
           value="workflow"
-          className="absolute inset-0 m-0 min-h-0 overflow-hidden bg-background data-[state=active]:block"
+          className="absolute inset-x-0 top-12 bottom-0 m-0 min-h-0 overflow-hidden bg-background data-[state=active]:block"
         >
           <LogicDesigner
             canvasNodes={canvasNodeSummaries}

@@ -30,8 +30,8 @@ export function ToolboxHeader({
   const t = useTranslations()
 
   return (
-    <CardHeader className="gap-4">
-      <div className="grid grid-cols-3 gap-2">
+    <CardHeader className="gap-3 border-b px-4 pt-3 pb-3">
+      <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
         {editorViewports.map((option) => {
           const OptionIcon = viewportIcons[option]
 
@@ -46,8 +46,8 @@ export function ToolboxHeader({
               className={cn(
                 "w-full",
                 viewport === option
-                  ? "border-foreground/10 bg-foreground text-background shadow-sm"
-                  : "border-border/70 bg-background/70 text-muted-foreground"
+                  ? "border-border bg-white text-primary shadow-sm hover:bg-white hover:text-primary"
+                  : "border-transparent bg-transparent text-muted-foreground shadow-none hover:bg-white/70"
               )}
             >
               <OptionIcon className="size-4 shrink-0" />
@@ -56,12 +56,15 @@ export function ToolboxHeader({
         })}
       </div>
 
-      <TabsList>
+      <TabsList className="w-full [&_button]:text-xs">
         <TabsTrigger value="insert">
           <Icons.sparkles className="size-4" />
           {t.toolboxInsert}
         </TabsTrigger>
-        <TabsTrigger value="sections">{t.sectionLibrary}</TabsTrigger>
+        <TabsTrigger value="sections">
+          <Icons.layoutTemplate className="size-4" />
+          {t.sectionLibrary}
+        </TabsTrigger>
         <TabsTrigger value="style">
           <Icons.slidersHorizontal className="size-4" />
           {t.toolboxStyle}

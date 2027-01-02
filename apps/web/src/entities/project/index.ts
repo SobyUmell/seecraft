@@ -21,4 +21,9 @@ export {
   defaultEditorContent,
 } from "./model/default-content"
 export type { Project, ProjectSummary, PublicProject } from "@/shared/api"
-export { starterLibrary, snapshot, instantiateSection } from "./model/templates"
+export {
+  createWorkspaceDraft,
+  starterLibrary,
+  snapshot,
+  instantiateSection,
+} from "./model/templates"

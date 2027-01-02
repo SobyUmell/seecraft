@@ -6,8 +6,8 @@ import { Icons } from "@workspace/ui/icons"
 import { cn } from "@workspace/ui/lib/utils"
 
 type AppHeaderProps = {
-  /** Float above a full-screen workspace instead of sitting in the page flow. */
-  floating?: boolean
+  /** Use the compact editor toolbar layout. */
+  compact?: boolean
   /** Page heading shown next to the logo. */
   title?: string
   subtitle?: string
@@ -16,7 +16,7 @@ type AppHeaderProps = {
 }
 
 export function AppHeader({
-  floating = false,
+  compact = false,
   title,
   subtitle,
   actions,
@@ -24,31 +24,46 @@ export function AppHeader({
   return (
     <header
       className={cn(
-        "flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border px-4 py-3",
-        floating
-          ? "fixed top-4 right-4 left-4 z-40 bg-card/95 shadow-lg backdrop-blur"
-          : "mb-4 bg-card"
+        "flex items-center justify-between gap-2 border-border bg-card",
+        compact
+          ? "shrink-0 border-b px-3 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-0 max-md:pt-1 sm:px-5 md:h-14"
+          : "mb-7 border-b px-5 py-4 sm:px-8"
       )}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <Link
           href={routes.home()}
-          className="inline-flex items-center gap-2 font-bold"
+          className="inline-flex shrink-0 items-center gap-2 text-lg font-extrabold tracking-tight"
         >
-          <Icons.seeCraft className="h-7 w-5" title="SeeCraft" />
+          <Icons.seeCraft className="h-7 w-6" title="SeeCraft" />
           {title ? null : <span>SeeCraft</span>}
         </Link>
         {title ? (
-          <div>
-            <h1 className="text-lg font-semibold">{title}</h1>
+          <div className="min-w-0 border-l pl-3">
+            <h1 className="truncate text-sm font-semibold">{title}</h1>
             {subtitle ? (
-              <p className="text-xs text-muted-foreground">{subtitle}</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {subtitle}
+              </p>
             ) : null}
           </div>
         ) : null}
       </div>
-      <div className="flex items-center gap-2">
-        {actions}
+      <div
+        className={cn(
+          "flex min-w-0 items-center gap-1 py-1 sm:gap-2",
+          compact && "max-md:contents"
+        )}
+      >
+        <div
+          className={cn(
+            "flex items-center gap-1 sm:gap-2",
+            compact &&
+              "min-w-0 overflow-x-auto py-1 max-md:col-span-2 max-md:row-start-2 max-md:justify-evenly"
+          )}
+        >
+          {actions}
+        </div>
         <SignOutButton />
       </div>
     </header>

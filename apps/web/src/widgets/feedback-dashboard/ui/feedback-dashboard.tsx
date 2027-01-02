@@ -64,17 +64,21 @@ export function FeedbackDashboard({ feedback }: FeedbackDashboardProps) {
 
   return (
     <div className="grid gap-4">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-3 [&_[data-slot=card]]:shadow-none">
         <Card>
           <CardHeader>
             <CardDescription>{t.feedbackTotalSubmissions}</CardDescription>
-            <CardTitle className="text-3xl">{feedback.length}</CardTitle>
+            <CardTitle className="text-3xl font-bold tracking-tight text-primary tabular-nums">
+              {feedback.length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader>
             <CardDescription>{t.feedbackFieldsCaptured}</CardDescription>
-            <CardTitle className="text-3xl">{fields.length}</CardTitle>
+            <CardTitle className="text-3xl font-bold tracking-tight text-primary tabular-nums">
+              {fields.length}
+            </CardTitle>
           </CardHeader>
         </Card>
         <Card>
@@ -89,7 +93,7 @@ export function FeedbackDashboard({ feedback }: FeedbackDashboardProps) {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <Card>
           <CardHeader>
             <CardTitle>{t.feedbackSubmissionsThisWeek}</CardTitle>
@@ -174,7 +178,7 @@ export function FeedbackDashboard({ feedback }: FeedbackDashboardProps) {
                       {formatDateTime(item.createdAt, locale)}
                     </TableCell>
                     <TableCell>
-                      <pre className="max-w-[720px] overflow-auto rounded-xl bg-muted p-3 text-xs">
+                      <pre className="max-w-[min(60vw,720px)] overflow-auto rounded-xl bg-muted p-3 text-xs">
                         {JSON.stringify(item.data, null, 2)}
                       </pre>
                     </TableCell>

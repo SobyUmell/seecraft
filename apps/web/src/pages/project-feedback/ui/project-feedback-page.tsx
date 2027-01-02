@@ -1,5 +1,8 @@
 "use client"
 
+import { useEffect } from "react"
+import { updateProjectWorkspace } from "@/shared/api"
+import { useInvalidateProjects } from "@/entities/project"
 import { useRouter } from "next/navigation"
 import { useProjectFeedbackQuery } from "@/entities/feedback"
 import { AuthGuard } from "@/features/auth"
@@ -32,8 +35,18 @@ function ProjectFeedback({ projectId }: ProjectFeedbackPageProps) {
   const feedbackQuery = useProjectFeedbackQuery(projectId)
   const project = feedbackQuery.data?.data
 
+  const latest = project?.feedback[0]?.id
+  const refresh = useInvalidateProjects()
+  useEffect(() => {
+    if (latest)
+      void updateProjectWorkspace(projectId, { seenSubmissionId: latest })
+        .then(() => refresh())
+        .catch(() => {
+          /* Keep the unread indicator until the next successful visit. */
+        })
+  }, [latest, projectId, refresh])
   return (
-    <div className="min-h-svh bg-background p-4 sm:p-6">
+    <div className="sc-workspace min-h-svh">
       <AppHeader
         title={t.feedbackPageTitle}
         subtitle={project?.title ?? t.feedbackLoadingProject}
@@ -50,26 +63,28 @@ function ProjectFeedback({ projectId }: ProjectFeedbackPageProps) {
         }
       />
 
-      {feedbackQuery.isLoading ? (
-        <div className="grid min-h-[320px] place-items-center text-sm">
-          {t.feedbackLoading}
-        </div>
-      ) : null}
+      <main className="mx-auto max-w-7xl px-4 pb-10 sm:px-8">
+        {feedbackQuery.isLoading ? (
+          <div className="grid min-h-[320px] place-items-center text-sm">
+            {t.feedbackLoading}
+          </div>
+        ) : null}
 
-      {feedbackQuery.isError ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t.feedbackUnavailable}</CardTitle>
-            <CardDescription>
-              {feedbackQuery.error instanceof Error
-                ? feedbackQuery.error.message
-                : t.feedbackCouldNotLoad}
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      ) : null}
+        {feedbackQuery.isError ? (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t.feedbackUnavailable}</CardTitle>
+              <CardDescription>
+                {feedbackQuery.error instanceof Error
+                  ? feedbackQuery.error.message
+                  : t.feedbackCouldNotLoad}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        ) : null}
 
-      {project ? <FeedbackDashboard feedback={project.feedback} /> : null}
+        {project ? <FeedbackDashboard feedback={project.feedback} /> : null}
+      </main>
     </div>
   )
 }

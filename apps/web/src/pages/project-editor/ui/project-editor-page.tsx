@@ -67,12 +67,16 @@ function ProjectEditor({ projectId }: ProjectEditorPageProps) {
   const { saveContent, isSaving } = useSaveProjectContent(project)
 
   return (
-    <div className="h-svh overflow-hidden bg-background">
+    <div className="sc-workspace flex h-svh flex-col overflow-hidden">
       <AppHeader
-        floating
+        compact
+        title={project?.title}
         actions={
           <>
-            <div id={editorToolbarId} className="flex items-center gap-2" />
+            <div
+              id={editorToolbarId}
+              className="flex shrink-0 items-center gap-1 sm:gap-2"
+            />
             {project ? (
               <>
                 <PublishControls
@@ -94,12 +98,15 @@ function ProjectEditor({ projectId }: ProjectEditorPageProps) {
       />
 
       {actionMessage ? (
-        <p className="fixed top-[84px] left-4 z-40 text-sm text-muted-foreground">
+        <p
+          role="status"
+          className="pointer-events-none fixed bottom-5 left-16 z-40 max-w-[65vw] rounded-lg border bg-card px-3 py-2 text-sm shadow-sm"
+        >
           {actionMessage}
         </p>
       ) : null}
 
-      <div className="fixed inset-x-4 top-[96px] bottom-4">
+      <div className="relative min-h-0 flex-1">
         {projectQuery.isError ? (
           <StatusCard
             title={t.projectUnavailable}

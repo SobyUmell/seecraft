@@ -49,12 +49,14 @@ type ProjectRendererProps = {
   content: Record<string, unknown>
   viewport?: EditorViewport
   projectId?: string
+  thumbnail?: boolean
 }
 
 export function ProjectRenderer({
   content,
   viewport,
   projectId,
+  thumbnail = false,
 }: ProjectRendererProps) {
   const t = useTranslations()
   const projectContent = useMemo(
@@ -151,6 +153,15 @@ export function ProjectRenderer({
     }
 
     if (nodeType === "ImageBlock" || nodeType === "VideoBlock") {
+      if (thumbnail && nodeType === "VideoBlock")
+        return (
+          <div
+            key={nodeId}
+            className="grid aspect-video place-items-center bg-slate-800 text-6xl text-white"
+          >
+            ▶
+          </div>
+        )
       const src = String(resolved.src ?? "")
       if (!src) return null
       const media = {

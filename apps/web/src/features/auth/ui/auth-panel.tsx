@@ -82,13 +82,15 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
   }
 
   return (
-    <div className="mx-auto flex min-h-svh w-full max-w-6xl items-center justify-center bg-background px-4 py-8 sm:px-8">
-      <Card className="w-full max-w-md bg-card">
-        <CardHeader className="items-center justify-center gap-3 pb-5 text-center">
-          <div className="flex flex-col items-center gap-2">
-            <Icons.seeCraft className="h-20 w-16" />
-            <CardTitle className="text-2xl tracking-tight">SeeCraft</CardTitle>
+    <div className="sc-workspace flex min-h-svh items-center justify-center bg-[radial-gradient(#cdd6da_1px,transparent_1px)] bg-size-[20px_20px] px-4 py-8">
+      <Card className="w-full max-w-[410px] gap-0 rounded-2xl bg-card px-2 py-3 shadow-xl shadow-slate-900/5">
+        <CardHeader className="gap-6">
+          <div className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+            <Icons.seeCraft className="h-9 w-7" /> SeeCraft{" "}
           </div>
+          <CardTitle className="text-2xl tracking-tight">
+            {submitLabel}
+          </CardTitle>
         </CardHeader>
         <CardContent className="pt-5 pb-6">
           <form className="grid gap-4" onSubmit={onSubmit}>
@@ -189,7 +191,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
             <Button
               type="submit"
               size="lg"
-              className="mt-1"
+              className="mt-2 h-11"
               disabled={isPending}
             >
               {isPending ? (
@@ -201,7 +203,7 @@ export function AuthPanel({ onAuthenticated }: AuthPanelProps) {
               {isLogin ? t.authDontHaveAccount : t.authAlreadyHaveAccount}{" "}
               <button
                 type="button"
-                className="font-medium text-foreground underline-offset-2 hover:underline"
+                className="font-bold text-primary underline-offset-2 hover:underline"
                 onClick={() => switchMode(isLogin ? "register" : "login")}
                 disabled={isPending}
               >

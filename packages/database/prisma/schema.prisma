@@ -78,6 +78,7 @@ model Project {
   id          String   @id @default(cuid())
   ownerId     String
   owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  workspace   ProjectWorkspace?
   feedback    FeedbackSubmission[]
   title       String
   description String?
@@ -118,4 +119,11 @@ model SavedTemplate {
   updatedAt DateTime     @updatedAt
 
   @@index([ownerId, kind, updatedAt(sort: Desc)])
+}
+
+model ProjectWorkspace {
+  projectId String   @id
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  favorite  Boolean  @default(false)
+  seenAt    DateTime?
 }

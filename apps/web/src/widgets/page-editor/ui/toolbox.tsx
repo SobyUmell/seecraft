@@ -30,7 +30,7 @@ export function Toolbox({ viewport, onViewportChange }: ToolboxProps) {
   }
 
   return (
-    <Card className="h-full min-h-0 overflow-hidden">
+    <Card className="h-full min-h-0 overflow-hidden rounded-none border-none shadow-none">
       <Tabs
         value={activePanel}
         onValueChange={handlePanelChange}

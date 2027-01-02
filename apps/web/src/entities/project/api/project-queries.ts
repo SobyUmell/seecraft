@@ -1,6 +1,7 @@
 "use client"
 
 import { useQueryClient } from "@tanstack/react-query"
+import { useSession } from "@/entities/session"
 import { useCallback } from "react"
 import {
   getGetProjectByIdQueryKey,
@@ -12,7 +13,13 @@ import {
 } from "@/shared/api"
 
 export function useProjectsQuery() {
-  return useGetProjectSummaries()
+  const { user } = useSession()
+  return useGetProjectSummaries({
+    query: {
+      queryKey: [...getGetProjectSummariesQueryKey(), user?.id],
+      enabled: !!user,
+    },
+  })
 }
 
 export function useProjectQuery(projectId: string) {

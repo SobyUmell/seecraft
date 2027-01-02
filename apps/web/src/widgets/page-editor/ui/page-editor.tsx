@@ -114,13 +114,19 @@ export function PageEditor({
               <div className="relative h-full min-h-0 overflow-hidden">
                 {/* Keep floating controls in the editor stacking context, below the toolbox. */}
                 <div id="editor-block-overlays" />
-                <EditorCanvas
-                  canSave={canSave}
-                  onSave={onSave}
-                  isSaving={isSaving}
-                  canvasWidth={canvasWidth}
-                  toolbarPortalId={toolbarPortalId}
-                />
+                <div
+                  className={
+                    isInspectorOpen ? "h-full md:pr-[22rem]" : "h-full"
+                  }
+                >
+                  <EditorCanvas
+                    canSave={canSave}
+                    onSave={onSave}
+                    isSaving={isSaving}
+                    canvasWidth={canvasWidth}
+                    toolbarPortalId={toolbarPortalId}
+                  />
+                </div>
                 <ToolboxEditorRegistration
                   editorId={pageToolboxEditorId}
                   label={t.pageCanvas}
@@ -129,19 +135,20 @@ export function PageEditor({
                 />
 
                 <SidebarProvider
-                  className="pointer-events-none fixed inset-y-0 right-0 z-40 min-h-0 w-auto bg-transparent"
-                  style={{ "--sidebar-width": "24rem" } as CSSProperties}
+                  className="pointer-events-none absolute inset-y-0 right-0 z-40 min-h-0 w-auto bg-transparent"
+                  style={{ "--sidebar-width": "22rem" } as CSSProperties}
                   open={isInspectorOpen}
                   onOpenChange={setIsInspectorOpen}
                 >
                   <Sidebar
                     side="right"
-                    variant="floating"
+                    variant="sidebar"
                     collapsible="offcanvas"
-                    className="pointer-events-auto top-[96px] right-4 bottom-4 z-30 h-auto"
+                    className="pointer-events-auto top-14 bottom-0 z-30 h-auto"
                   >
-                    <SidebarHeader className="flex-row items-center justify-end gap-2 border-b border-sidebar-border">
-                      <SidebarTrigger />
+                    <SidebarHeader className="flex-row items-center justify-between gap-2 border-b border-sidebar-border px-4">
+                      <span className="text-sm font-bold">{t.inspector}</span>
+                      <SidebarTrigger aria-label={t.inspector} />
                     </SidebarHeader>
                     <SidebarContent>
                       <Toolbox
@@ -150,9 +157,11 @@ export function PageEditor({
                       />
                     </SidebarContent>
                   </Sidebar>
-                  {!isInspectorOpen ? (
-                    <SidebarTrigger className="pointer-events-auto fixed top-[104px] right-4 z-40 border border-border bg-background/90 shadow-lg backdrop-blur" />
-                  ) : null}
+
+                  <SidebarTrigger
+                    aria-label={t.inspector}
+                    className={`pointer-events-auto absolute top-[9px] right-3 z-40 border bg-card ${isInspectorOpen ? "md:hidden" : ""}`}
+                  />
                 </SidebarProvider>
               </div>
             </BlockActionsScope>

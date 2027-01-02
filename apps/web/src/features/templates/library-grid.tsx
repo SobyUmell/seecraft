@@ -90,7 +90,13 @@ export function LibraryGrid({
           type="button"
           className="grid w-full min-w-0 grid-cols-1 gap-1 rounded-lg text-left focus-visible:ring-2 focus-visible:ring-primary"
           aria-label={
-            (isPage ? t.templateUse : t.templateInsert) + " · " + item.title
+            (isPage
+              ? t.templateUse
+              : capture
+                ? t.templateInsert
+                : t.useSection) +
+            " · " +
+            item.title
           }
           onClick={() => onChoose(item)}
         >

@@ -1,4 +1,13 @@
 import {
+  Star,
+  PanelsTopLeft,
+  LayoutGrid,
+  List,
+  Ellipsis,
+  PanelLeft,
+  Search,
+  Layers,
+  ArrowUpDown,
   AlignCenterHorizontal,
   AlignCenterVertical,
   AlignEndHorizontal,
@@ -108,6 +117,15 @@ export const Icons = {
   messageSquareText: MessageSquareText,
   pencil: Pencil,
   plus: Plus,
+  star: Star,
+  projects: PanelsTopLeft,
+  grid: LayoutGrid,
+  list: List,
+  more: Ellipsis,
+  panelLeft: PanelLeft,
+  search: Search,
+  layers: Layers,
+  sort: ArrowUpDown,
 } as const
 
 export type IconName = keyof typeof Icons

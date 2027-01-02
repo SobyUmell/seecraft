@@ -27,6 +27,7 @@ import type {
   FeedbackCreated,
   FeedbackInput,
   GetHealth200,
+  GetProjectThumbnail200,
   Project,
   ProjectFeedback,
   ProjectInput,
@@ -39,7 +40,9 @@ import type {
   TemplateId,
   TemplateInput,
   TemplateList,
-  TemplateTitle
+  TemplateTitle,
+  UpdateProjectWorkspace200,
+  UpdateProjectWorkspaceBody
 } from './model';
 
 import { customInstance } from '../http-client';
@@ -784,6 +787,191 @@ export function useGetProjectSummaries<TData = Awaited<ReturnType<typeof getProj
 
 
 
+
+export type getProjectThumbnailResponse200 = {
+  data: GetProjectThumbnail200
+  status: 200
+}
+
+export type getProjectThumbnailResponseSuccess = (getProjectThumbnailResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getProjectThumbnailResponse = (getProjectThumbnailResponseSuccess)
+
+export const getGetProjectThumbnailUrl = (projectId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/thumbnail`
+}
+
+export const getProjectThumbnail = async (projectId: string, options?: RequestInit): Promise<getProjectThumbnailResponse> => {
+
+  return customInstance<getProjectThumbnailResponse>(getGetProjectThumbnailUrl(projectId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetProjectThumbnailQueryKey = (projectId: string,) => {
+    return [
+    `/api/projects/${projectId}/thumbnail`
+    ] as const;
+    }
+
+
+export const getGetProjectThumbnailQueryOptions = <TData = Awaited<ReturnType<typeof getProjectThumbnail>>, TError = unknown>(projectId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetProjectThumbnailQueryKey(projectId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getProjectThumbnail>>> = ({ signal }) => getProjectThumbnail(projectId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(projectId), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetProjectThumbnailQueryResult = NonNullable<Awaited<ReturnType<typeof getProjectThumbnail>>>
+export type GetProjectThumbnailQueryError = unknown
+
+
+export function useGetProjectThumbnail<TData = Awaited<ReturnType<typeof getProjectThumbnail>>, TError = unknown>(
+ projectId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectThumbnail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProjectThumbnail<TData = Awaited<ReturnType<typeof getProjectThumbnail>>, TError = unknown>(
+ projectId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getProjectThumbnail>>,
+          TError,
+          Awaited<ReturnType<typeof getProjectThumbnail>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetProjectThumbnail<TData = Awaited<ReturnType<typeof getProjectThumbnail>>, TError = unknown>(
+ projectId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetProjectThumbnail<TData = Awaited<ReturnType<typeof getProjectThumbnail>>, TError = unknown>(
+ projectId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getProjectThumbnail>>, TError, TData>>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetProjectThumbnailQueryOptions(projectId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export type updateProjectWorkspaceResponse200 = {
+  data: UpdateProjectWorkspace200
+  status: 200
+}
+
+export type updateProjectWorkspaceResponseSuccess = (updateProjectWorkspaceResponse200) & {
+  headers: Headers;
+};
+;
+
+export type updateProjectWorkspaceResponse = (updateProjectWorkspaceResponseSuccess)
+
+export const getUpdateProjectWorkspaceUrl = (projectId: string,) => {
+
+
+
+
+  return `/api/projects/${projectId}/workspace`
+}
+
+export const updateProjectWorkspace = async (projectId: string,
+    updateProjectWorkspaceBody: UpdateProjectWorkspaceBody, options?: RequestInit): Promise<updateProjectWorkspaceResponse> => {
+
+  return customInstance<updateProjectWorkspaceResponse>(getUpdateProjectWorkspaceUrl(projectId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      updateProjectWorkspaceBody,)
+  }
+);}
+
+
+
+
+export const getUpdateProjectWorkspaceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProjectWorkspace>>, TError,{projectId: string;data: UpdateProjectWorkspaceBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateProjectWorkspace>>, TError,{projectId: string;data: UpdateProjectWorkspaceBody}, TContext> => {
+
+const mutationKey = ['updateProjectWorkspace'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateProjectWorkspace>>, {projectId: string;data: UpdateProjectWorkspaceBody}> = (props) => {
+          const {projectId,data} = props ?? {};
+
+          return  updateProjectWorkspace(projectId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateProjectWorkspaceMutationResult = NonNullable<Awaited<ReturnType<typeof updateProjectWorkspace>>>
+    export type UpdateProjectWorkspaceMutationBody = UpdateProjectWorkspaceBody
+    export type UpdateProjectWorkspaceMutationError = unknown
+
+    export const useUpdateProjectWorkspace = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProjectWorkspace>>, TError,{projectId: string;data: UpdateProjectWorkspaceBody}, TContext>, request?: SecondParameter<typeof customInstance>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateProjectWorkspace>>,
+        TError,
+        {projectId: string;data: UpdateProjectWorkspaceBody},
+        TContext
+      > => {
+      return useMutation(getUpdateProjectWorkspaceMutationOptions(options), queryClient);
+    }
 
 export type updateProjectMetadataResponse204 = {
   data: void

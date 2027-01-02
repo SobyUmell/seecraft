@@ -3,6 +3,8 @@
 import { Frame } from "@craftjs/core"
 import {
   Background,
+  useReactFlow,
+  useStore,
   Controls,
   MiniMap,
   ReactFlow,
@@ -12,7 +14,7 @@ import {
   type NodeProps,
 } from "@xyflow/react"
 import "@xyflow/react/dist/style.css"
-import { useCallback, useState } from "react"
+import { useCallback, useState, useEffect } from "react"
 import { Icons } from "@workspace/ui/icons"
 
 type EditorVisualCanvasProps = {
@@ -36,7 +38,7 @@ function RegularCanvasCard({
 }) {
   return (
     <div
-      className="visual-node overflow-hidden rounded-2xl border border-border bg-card shadow-2xl"
+      className="visual-node overflow-hidden rounded-lg border border-border bg-card shadow-lg"
       onPointerDownCapture={onSelectPage}
     >
       <div
@@ -73,6 +75,21 @@ const nodeTypes = {
   pageCanvas: PageCanvasNode,
 }
 
+// Refit on workspace or device changes, never on edits, panning or zooming.
+function FitOnResize({ stageWidth }: { stageWidth: number }) {
+  const { fitView } = useReactFlow()
+  const width = useStore((state) => state.width)
+  const height = useStore((state) => state.height)
+  useEffect(() => {
+    if (!width || !height) return
+    const frame = requestAnimationFrame(() => {
+      void fitView({ padding: 0.16 })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [fitView, width, height, stageWidth])
+  return null
+}
+
 export function EditorVisualCanvas({
   stageWidth,
   onSelectPage,
@@ -100,7 +117,7 @@ export function EditorVisualCanvas({
   )
 
   return (
-    <div className="relative h-full min-h-0 overflow-hidden bg-background">
+    <div className="relative h-full min-h-0 overflow-hidden bg-[#edf0f2]">
       <ReactFlow
         nodes={nodes.map((node) => ({
           ...node,
@@ -111,15 +128,26 @@ export function EditorVisualCanvas({
         onNodesChange={handleNodesChange}
         onPaneClick={onSelectPage}
         fitView
-        fitViewOptions={{ padding: 0.25 }}
-        minZoom={0.25}
+        fitViewOptions={{ padding: 0.16 }}
+        minZoom={0.12}
         maxZoom={2}
         defaultViewport={{ x: 24, y: 24, zoom: 0.8 }}
-        className="bg-[radial-gradient(circle_at_1px_1px,hsl(var(--border))_1px,transparent_0)] [background-size:24px_24px]"
       >
-        <Background gap={24} size={0.5} />
-        <MiniMap pannable zoomable />
-        <Controls fitViewOptions={{ padding: 0.25 }} />
+        <FitOnResize stageWidth={stageWidth} />
+        <Background gap={20} size={1} color="#c5cdd1" />
+        <MiniMap
+          className="hidden sm:block"
+          style={{ width: 144, height: 94 }}
+          nodeColor="#87afa9"
+          maskColor="#e0e7e9aa"
+          pannable
+          zoomable
+        />
+        <Controls
+          position="bottom-center"
+          orientation="horizontal"
+          fitViewOptions={{ padding: 0.16 }}
+        />
       </ReactFlow>
     </div>
   )

@@ -166,3 +166,46 @@ test.describe("Russian block library", () => {
     await expect(page.getByText("Ежедневно с 10:00")).toBeVisible()
   })
 })
+
+test("only the hovered block preview changes, and the inspector leaves room for the canvas", async ({
+  page,
+}) => {
+  const { api } = await createAuthenticatedApi(page.request)
+  const project = await createProject(api, { title: "Inspector test" })
+  await page.goto("/projects/" + project.id)
+  const cards = page.locator("[data-preset]")
+  await expect(cards.first()).toBeVisible()
+  const backgrounds = () =>
+    cards.evaluateAll((items) =>
+      items.map(
+        (item) => getComputedStyle(item.firstElementChild!).backgroundColor
+      )
+    )
+  await page.mouse.move(1, 1)
+  const initial = await backgrounds()
+  await cards.first().hover()
+  await expect.poll(async () => (await backgrounds())[0]).not.toBe(initial[0])
+  await expect
+    .poll(async () => (await backgrounds()).slice(1))
+    .toEqual(initial.slice(1))
+  const panel = page.locator('[data-slot="sidebar-container"]')
+  const canvas = page.locator(".react-flow").first()
+  const stage = await canvas.boundingBox()
+  expect(stage!.x + stage!.width).toBeLessThanOrEqual(
+    (await panel.boundingBox())!.x + 1
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeInViewport({
+    ratio: 1,
+  })
+  await expect(page.locator(".visual-node")).toBeInViewport({ ratio: 0.99 })
+  await expect(
+    page.getByRole("button", { name: "Publish", exact: true })
+  ).toBeInViewport({ ratio: 1 })
+  await expect(
+    page.getByRole("button", { name: "Feedback", exact: true })
+  ).toBeInViewport({ ratio: 1 })
+  await page.locator('[data-slot="sidebar-trigger"]:visible').first().click()
+  await expect(cards.first()).toBeVisible()
+  await expect(page.getByRole("dialog")).toBeVisible()
+})

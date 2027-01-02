@@ -219,3 +219,20 @@ export function starterLibrary(t: Messages) {
     ],
   }
 }
+
+export function createWorkspaceDraft(
+  section?: EditorProjectContent
+): EditorProjectContent {
+  const draft = documentFrom({
+    kind: "CanvasBlock",
+    props: { padding: 24 },
+    children: [],
+  })
+  if (section) {
+    const { page, events, rootId } = instantiateSection(section)
+    draft.page.ROOT!.nodes = [rootId]
+    Object.assign(draft.page, page)
+    draft.logic.events = events
+  }
+  return draft
+}

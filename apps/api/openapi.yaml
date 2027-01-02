@@ -92,8 +92,14 @@ components:
             $ref: "#/components/schemas/Project"
     ProjectSummary:
       type: object
-      required: [id, ownerId, title, isPublished, createdAt, updatedAt]
+      required: [id, ownerId, title, isPublished, createdAt, updatedAt, favorite, feedbackCount, unread]
       properties:
+        favorite:
+          type: boolean
+        feedbackCount:
+          type: integer
+        unread:
+          type: boolean
         id:
           type: string
         ownerId:
@@ -319,6 +325,55 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProjectSummariesResponse"
+  /api/projects/{projectId}/thumbnail:
+    get:
+      operationId: getProjectThumbnail
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Owner workspace data
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+  /api/projects/{projectId}/workspace:
+    patch:
+      operationId: updateProjectWorkspace
+      security:
+        - cookieAuth: []
+      parameters:
+        - name: projectId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                favorite:
+                  type: boolean
+                seenSubmissionId:
+                  type: string
+      responses:
+        "200":
+          description: Owner workspace data
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
   /api/projects/{projectId}:
     patch:
       operationId: updateProjectMetadata

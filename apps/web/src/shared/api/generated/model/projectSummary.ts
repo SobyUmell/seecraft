@@ -6,6 +6,9 @@
  */
 
 export interface ProjectSummary {
+  favorite: boolean;
+  feedbackCount: number;
+  unread: boolean;
   id: string;
   ownerId: string;
   title: string;

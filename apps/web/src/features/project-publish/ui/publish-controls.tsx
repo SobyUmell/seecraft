@@ -61,8 +61,8 @@ export function PublishControls({ project, onMessage }: PublishControlsProps) {
         }}
         disabled={mutation.isPending}
       >
-        <Icons.sparkles className="size-3.5" />
-        {project.isPublished ? t.projectLive : t.projectPublish}
+        <Icons.sparkles className="hidden size-3.5 sm:block" />
+        <span>{project.isPublished ? t.projectLive : t.projectPublish}</span>
       </Button>
       <IconButton
         variant="outline"
